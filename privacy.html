@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golemworks privacy policy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-mDwStoGVS+KyDIfcTyk8YSwCzMvVipOZbuoipENtKNKRcSe+L9tS2W1ypK0iqLyh">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a></nav>
+  <main class="text">
+    <h1>Privacy policy</h1>
+    <p>This covers the Golemworks waitlist, run by Ambergate Software LLC.</p>
+    <h2>What we keep</h2>
+    <p>Your email address and the time you signed up. Nothing else. Your email address is encrypted before it is stored.</p>
+    <h2>What we use it for</h2>
+    <p>Only to tell you about the Golemworks launch.</p>
+    <h2>Who gets it</h2>
+    <p>We never share or sell it. It is stored on our own server.</p>
+    <h2>Cookies and tracking</h2>
+    <p>These pages set no cookies and load no analytics or third-party scripts. To limit abuse, our server keeps your internet address in memory only. It is never written down or saved with your email. Our hosting provider may keep ordinary server logs.</p>
+    <h2>Deleting your email</h2>
+    <p>Enter it here and it is removed from the list right away.</p>
+    <div class="signup">
+      <form method="post" data-post="https://hub.golemworks.app/api/waitlist/remove" data-done="Done. That address is not on the list." novalidate>
+        <label for="email" class="fine">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <button class="btn" type="submit">Remove my email</button>
+      </form>
+      <p class="result" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+  <footer><span>Ambergate Software LLC · <a href="/">Back to Golemworks</a></span></footer>
+</div>
+<script src="/waitlist/assets/form.js" integrity="sha384-68NFyUO+M38I9jZpvCnlkazIVIl7F/uZn5zLuAw+PQPdy46bM6qyomqdU4lxFoWr"></script>
+</body>
+</html>

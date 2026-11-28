@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Waitlist signups</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-mDwStoGVS+KyDIfcTyk8YSwCzMvVipOZbuoipENtKNKRcSe+L9tS2W1ypK0iqLyh">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a></nav>
+  <main class="text">
+    <h1>Waitlist signups</h1>
+    <p class="muted state">Loading.</p>
+    <p><a class="btn" href="https://hub.golemworks.app/api/waitlist/signups.csv">Export CSV</a> <a href="/app.html">Open the app</a></p>
+    <div class="table"><table>
+      <thead><tr><th>Email</th><th>Signed up (UTC)</th></tr></thead>
+      <tbody data-hub="https://hub.golemworks.app"></tbody>
+    </table></div>
+    <p class="fine">To delete one, use the form on the <a href="/privacy.html">privacy page</a>.</p>
+  </main>
+</div>
+<script src="/waitlist/assets/signups.js" integrity="sha384-oozzFhaL3ZIZckVEHvZhS4KfaBYC+IpJVwhx8As174YO3qxutSXHDul3vWybPL5+"></script>
+</body>
+</html>

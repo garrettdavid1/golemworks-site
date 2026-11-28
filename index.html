@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golemworks: run a crew of Claude Code agents</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-mDwStoGVS+KyDIfcTyk8YSwCzMvVipOZbuoipENtKNKRcSe+L9tS2W1ypK0iqLyh">
+<script src="/waitlist/assets/gate.js" integrity="sha384-EWYnzX1f24pM0RuAs8ucpWFiHrPMrEzwEavoMLbZkTQe59+QDPq/6Qe9hNHuiC0p"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <span class="brand"><span class="gem" aria-hidden="true"></span>Golemworks</span>
+    <a class="signin" href="/app.html">Sign in</a>
+  </nav>
+
+  <section class="hero" id="join">
+    <h1>Get more done with Claude Code. Step in only when it needs you.</h1>
+    <p class="lede">Golemworks runs many Claude Code agents at once. Its Orchestrator sends the decisions that need you to your phone.</p>
+    <div class="signup">
+      <form method="post" data-post="https://hub.golemworks.app/api/waitlist" data-done="You are on the list." novalidate>
+        <label for="email" class="fine">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <button class="btn" type="submit">Join the waitlist</button>
+      </form>
+      <p class="result" role="status" aria-live="polite"></p>
+      <p class="fine">Not on sale yet. We use your email only to tell you about the launch. <a href="/privacy.html">Privacy policy</a></p>
+    </div>
+  </section>
+
+  <section class="demo" aria-label="Demo video">
+    <figure>
+      <video aria-label="Golemworks demo" controls muted playsinline preload="metadata" poster="/waitlist/assets/demo-poster.jpg" width="1280" height="800" aria-describedby="demo-caption">
+        <source src="/waitlist/assets/demo.mp4" type="video/mp4">
+      </video>
+      <figcaption id="demo-caption">A short demo with sample projects, no sound: start an agent on a task, answer its question from your phone, get a pull request back.</figcaption>
+    </figure>
+  </section>
+
+  <section class="text" aria-labelledby="how-title">
+    <p class="eyebrow">Desktop app for Windows and Mac</p>
+    <h2 id="how-title">How it works</h2>
+    <p class="muted">Each agent (a golem) gets its own task. The Board shows where every one is in its steps, and an Orchestrator agent keeps the rest moving while you are away.</p>
+    <figure>
+      <img src="/waitlist/assets/board.png" alt="The Golemworks Board: an Orchestrator at the top and golems below, each with its workspace, its flow and a bar showing progress through its steps." width="1440" height="900">
+      <figcaption>The Board, shown with sample projects: every golem, its workspace and how far it is through its steps.</figcaption>
+    </figure>
+  </section>
+
+  <section class="claims" aria-label="What it does">
+    <div class="claim"><h2>Many agents, one view</h2><p>Launch a golem per task. Each runs in its own terminal, and the Board shows what it is doing and what it is waiting on.</p></div>
+    <div class="claim"><h2>Steps you define</h2><p>A flow is the checklist a golem follows: understand, plan, do, verify, hand off. Edit it, or write your own.</p></div>
+    <div class="claim"><h2>Answer from your phone</h2><p>The phone web app shows your golems and their questions. Answer or send a message from anywhere, end-to-end encrypted.</p></div>
+  </section>
+
+  <section class="split">
+    <div class="text">
+      <h2>Your process, written down once</h2>
+      <p class="muted">Golemworks tracks the time each step takes, so you can see where work stalls and fix the step.</p>
+      <p class="needs">You use your own Claude plan (or API key) with Claude Code. Golemworks does not include or resell Claude usage. You also need git.</p>
+    </div>
+    <figure>
+      <img src="/waitlist/assets/flows.png" alt="The Flows page: the Standard task flow and its steps, each with instructions and an Edit button." width="1440" height="900" loading="lazy">
+      <figcaption>Flows: the steps a golem follows, editable like any document.</figcaption>
+    </figure>
+  </section>
+
+  <section class="pricing" aria-labelledby="price-title">
+    <h2 id="price-title">Pricing</h2>
+    <p class="price">$299 <span class="muted">one-time</span></p>
+    <p>Includes 12 months of updates. Renewing after that is optional.</p>
+    <p class="early">$199 for the first 50 people.</p>
+    <p class="fine">Your Claude plan is separate. There is no checkout yet.</p>
+  </section>
+
+  <footer>
+    <span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span>
+    <span>Ambergate Software LLC · <a href="/privacy.html">Privacy</a></span>
+  </footer>
+</div>
+<script src="/waitlist/assets/form.js" integrity="sha384-68NFyUO+M38I9jZpvCnlkazIVIl7F/uZn5zLuAw+PQPdy46bM6qyomqdU4lxFoWr"></script>
+</body>
+</html>
