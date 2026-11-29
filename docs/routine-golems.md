@@ -18,6 +18,12 @@ gw routine add "Disk check" --every 30 --instructions "Check free disk space. As
 
 Times are your computer's local time. `--brief <file>` hands the golem a file instead of typed instructions. `gw routine` also lists, shows, edits, pauses, resumes, runs now and deletes them.
 
+## One golem that stays
+
+A new golem for each run starts clean and costs less, and it is the default. For a job that needs to remember earlier runs, or a signed-in browser, pick **One golem that stays** under **Each run goes to** (`--standing`). Golemworks starts that golem for the first run, then sends it a message for each later one. If you close it, the next run starts a new one. Deleting the routine golem, or switching it back to a new golem each run, closes it.
+
+A golem can also put itself on a timetable. Ask it to, and it runs `gw routine add "Slack check" --every 30 --self --instructions "Check Slack."`. Golemworks messages it each time and never starts it, so while it is closed its runs count as missed. A golem can do this only for itself. You and your Overlord can point a routine golem at an open golem with `--golem <name>`.
+
 ## How a run ends
 
 | Result | Meaning |
@@ -29,7 +35,7 @@ Times are your computer's local time. `--brief <file>` hands the golem a file in
 | skipped | The previous run's golem was still open |
 | missed | The run did not start in time, for example while the computer was off or asleep |
 
-The golem closes after it reports. The Overlord is told about every result except ok and skipped. After time off, Golemworks runs at most once to catch up. It cannot run or wake a computer that is off. `gw routine runs "Disk check"` shows the history.
+A new golem closes after it reports; a golem that stays does not. The Overlord is told about every result except ok and skipped. After time off, Golemworks runs at most once to catch up. It cannot run or wake a computer that is off. `gw routine runs "Disk check"` shows the history.
 
 These are separate from Claude's own routines, which run in Anthropic's cloud.
 
@@ -58,4 +64,4 @@ A golem reports each check with `gw tick self "<what it found>" --every <minutes
 
 ## What this does not do yet
 
-Every run starts a new golem: one golem that stays and does each run is not offered yet. Mobile does not show saved routine golems yet.
+Mobile does not show saved routine golems yet.

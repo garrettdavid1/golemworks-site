@@ -42,6 +42,9 @@
 </tbody>
 </table></div>
 <p>Times are your computer's local time. <code>--brief &lt;file&gt;</code> hands the golem a file instead of typed instructions. <code>gw routine</code> also lists, shows, edits, pauses, resumes, runs now and deletes them.</p>
+<h2>One golem that stays</h2>
+<p>A new golem for each run starts clean and costs less, and it is the default. For a job that needs to remember earlier runs, or a signed-in browser, pick <strong>One golem that stays</strong> under <strong>Each run goes to</strong> (<code>--standing</code>). Golemworks starts that golem for the first run, then sends it a message for each later one. If you close it, the next run starts a new one. Deleting the routine golem, or switching it back to a new golem each run, closes it.</p>
+<p>A golem can also put itself on a timetable. Ask it to, and it runs <code>gw routine add &quot;Slack check&quot; --every 30 --self --instructions &quot;Check Slack.&quot;</code>. Golemworks messages it each time and never starts it, so while it is closed its runs count as missed. A golem can do this only for itself. You and your Overlord can point a routine golem at an open golem with <code>--golem &lt;name&gt;</code>.</p>
 <h2>How a run ends</h2>
 <div class="table"><table>
 <thead>
@@ -77,7 +80,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The golem closes after it reports. The Overlord is told about every result except ok and skipped. After time off, Golemworks runs at most once to catch up. It cannot run or wake a computer that is off. <code>gw routine runs &quot;Disk check&quot;</code> shows the history.</p>
+<p>A new golem closes after it reports; a golem that stays does not. The Overlord is told about every result except ok and skipped. After time off, Golemworks runs at most once to catch up. It cannot run or wake a computer that is off. <code>gw routine runs &quot;Disk check&quot;</code> shows the history.</p>
 <p>These are separate from Claude's own routines, which run in Anthropic's cloud.</p>
 <h2>What a row shows</h2>
 <div class="table"><table>
@@ -121,7 +124,7 @@
 <p>Tell the golem it is a routine golem, or run <code>gw watcher &lt;golem&gt; on</code>. A golem whose status line starts with &quot;watching&quot; is listed too. <code>gw watcher &lt;golem&gt; off</code> takes a golem off, unless its status line still starts with &quot;watching&quot;.</p>
 <p>A golem reports each check with <code>gw tick self &quot;&lt;what it found&gt;&quot; --every &lt;minutes&gt;</code>. If it takes planned breaks, tell it to add <code>--next &lt;HH:MM&gt;</code> before each one, so the row does not turn amber overnight.</p>
 <h2>What this does not do yet</h2>
-<p>Every run starts a new golem: one golem that stays and does each run is not offered yet. Mobile does not show saved routine golems yet.</p>
+<p>Mobile does not show saved routine golems yet.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
