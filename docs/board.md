@@ -6,6 +6,8 @@ The Board is the main screen. Your Overlord is at the top, then any Routine Gole
 
 A card shows the golem's name, workspace, place in the list, last activity, flow, steps, latest activity and STATUS line. Click it to open the golem's terminal. Drag cards to reorder them, or use Alt+Up and Alt+Down. "Open brief" and "Artifacts" open its files. "Park" ends its session to free the computer, and "Resume" continues the conversation. To close a golem, open it, press "Close", then press "Close?".
 
+Two small tags show the model the golem runs (such as "Opus 5.5") and its effort level (such as "effort high"). Hover over one to see where it came from: your launch, the golem itself once it has replied, or token saving. "model default" and "effort default" mean you named none and the golem has not said yet. "effort none" means its model takes no effort level.
+
 | State | Meaning |
 |---|---|
 | Working | It is busy |

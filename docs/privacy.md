@@ -14,7 +14,7 @@ Nothing goes to a hub until you pair. After that, it receives what your phone sh
 
 | Kind | What is in it |
 |---|---|
-| Golems | Names, workspace, flow, steps, state, STATUS line and its history |
+| Golems | Names, workspace, model, effort level, flow, steps, state, STATUS line and its history |
 | Asks | Questions, options, plan text, and permission requests with the command, file path or web address |
 | Overlord chat | Your messages, its replies, question cards, command output and attached file names |
 | Files | The list of published Artifacts. The text of a Markdown file when you open it on your phone |
@@ -38,6 +38,6 @@ If your account requires encryption, the hub takes nothing from a computer that 
 
 Your Overlord's chat is still sent, and it can describe golems in a workspace set this way. To stop that, turn it on for the Overlord's workspace too.
 
-Turn this on for a workspace under Settings > Mobile. Its golems still send names, workspace, flow, steps and state. They leave out the STATUS line, the text of questions and results, and file contents. You cannot approve their permissions or send them attachments from the phone.
+Turn this on for a workspace under Settings > Mobile. Its golems still send names, workspace, model, effort level, flow, steps and state. They leave out the STATUS line, the text of questions and results, and file contents. You cannot approve their permissions or send them attachments from the phone.
 
 Names and titles can still be seen, so keep private details out of them. Once paired, you turn this off under Settings > Account or in Mobile, with Windows Hello or Touch ID.

@@ -27,4 +27,4 @@
 - [Updates, moving and uninstalling](https://golemworks.app/docs/updates.md): Get new versions, change computers or remove Golemworks.
 - [When something is wrong](https://golemworks.app/docs/troubleshooting.md): Common problems and what to try.
 - [Privacy and encryption](https://golemworks.app/docs/privacy.md): What stays on your computer and what your phone hub receives.
-- [Routine Golems](https://golemworks.app/docs/routine-golems.md): Golems that check something again and again, and where the Board shows them.
+- [Routine Golems](https://golemworks.app/docs/routine-golems.md): Golems that do a job again and again, on a timetable Golemworks keeps.

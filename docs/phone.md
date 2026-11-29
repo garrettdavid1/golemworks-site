@@ -1,6 +1,6 @@
 # Phone
 
-Mobile shows your golems away from your desk and lets you answer them. It is optional.
+Mobile shows your golems away from your desk and lets you answer them. It is optional. Each golem in its list shows the model it runs and its effort level, as its card does on the computer.
 
 ## Pair
 
@@ -27,6 +27,6 @@ Mobile's chat shows the same conversation as Chat on the computer. A question yo
 
 ## What your phone receives
 
-Your hub receives what Mobile shows: each golem's name, workspace, flow, steps, state and STATUS line; the text of questions, plans and permission requests, including the command Claude Code wants to run; your Overlord's chat, including its replies and updates, question cards with your answers, command output and the names of files you attached; your tasks; Markdown files golems publish as artifacts; the purpose and result of finished golems; and your usage and Claude account name. Approving a computer sets up the encryption for it.
+Your hub receives what Mobile shows: each golem's name, workspace, model, effort level, flow, steps, state and STATUS line; the text of questions, plans and permission requests, including the command Claude Code wants to run; your Overlord's chat, including its replies and updates, question cards with your answers, command output and the names of files you attached; your tasks; Markdown files golems publish as artifacts; the purpose and result of finished golems; and your usage and Claude account name. Approving a computer sets up the encryption for it.
 
 See "Privacy and encryption". "Names and steps only", a per-workspace setting under Settings > Mobile, leaves out the STATUS line and the text of questions.

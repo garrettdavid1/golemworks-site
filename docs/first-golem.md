@@ -27,6 +27,8 @@ Claude Code may ask whether you trust the folder the first time. Answer in the g
 | Parked | It was stopped to free the computer. Resume continues the conversation |
 | Exited | Its session ended |
 
+The card also has two small tags: the model the golem runs (such as "Opus 5.5") and its effort level (such as "effort high"). See "The Board".
+
 Click a card to see the golem's terminal and type to it.
 
 Parked and waiting golems move from the Board to the Standby page. A done golem with nothing left over is closed after 10 quiet minutes and listed under Completed.

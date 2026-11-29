@@ -22,6 +22,19 @@ To talk to it:
 3. Use "Attach files" to send files with your message.
 4. Press Stop, or Esc, to stop its turn.
 
+If the Overlord is busy when you send, your message waits and shows Queued. It goes in as soon as the Overlord finishes, before any golem's message, and your messages go in the order you sent them.
+
+Each message you send shows how it went:
+
+| Label | Meaning |
+|---|---|
+| Queued | Waiting for the Overlord to finish its turn |
+| ✓ Sent | The Overlord has it |
+| Not sent | It could not go in, and the label says why: send it again |
+| Not confirmed | It left the input box, but the Overlord's record never showed it: check Terminal |
+
+A message reads Not sent when, for example, text you left in the Overlord's input box or an open menu kept it out for 5 minutes. Clear the box or answer the menu in the Terminal view, then send it again.
+
 When it asks something, a card shows the options. Pick one or answer in your own words. "Not now" puts the question at the end of the queue. If Chat says a menu is open that it cannot show, open the Terminal view and answer there.
 
 You can also chat from a terminal with `gw chat`. To chat from your phone:

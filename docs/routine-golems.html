@@ -13,8 +13,72 @@
   <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
   <main class="text">
     <h1>Routine Golems</h1>
-    <p class="lede">Golems that check something again and again, and where the Board shows them.</p>
+    <p class="lede">Golems that do a job again and again, on a timetable Golemworks keeps.</p>
 <p>A routine golem does a job over and over: checks a channel every half hour, or watches your computer's health. The Board lists these on their own strip, named Routine Golems, above your other golems.</p>
+<h2>Save a routine golem</h2>
+<p>Golemworks can run the job for you: it keeps the timetable, starts a golem each time and records how it went. Ask your Overlord to set one up (&quot;check my disk every 30 minutes&quot;), or type it yourself:</p>
+<pre><code>gw routine add &quot;Disk check&quot; --every 30 --instructions &quot;Check free disk space. Ask for help under 20 GB.&quot;
+</code></pre>
+<div class="table"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>How to say it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Every so often, 5 minutes or more</td>
+<td><code>--every 30</code>, with <code>--from 08:00 --to 23:00</code> and <code>--days mon,tue</code> if you like</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td><code>--daily 07:00</code></td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td><code>--weekly mon,fri --at 19:00</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Times are your computer's local time. <code>--brief &lt;file&gt;</code> hands the golem a file instead of typed instructions. <code>gw routine</code> also lists, shows, edits, pauses, resumes, runs now and deletes them.</p>
+<h2>How a run ends</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ok</td>
+<td>Nothing to do</td>
+</tr>
+<tr>
+<td>attention</td>
+<td>It needs you or the Overlord</td>
+</tr>
+<tr>
+<td>failed</td>
+<td>It could not do the job</td>
+</tr>
+<tr>
+<td>no report</td>
+<td>The golem said nothing within an hour (<code>--limit</code> changes this) or closed first</td>
+</tr>
+<tr>
+<td>skipped</td>
+<td>The previous run's golem was still open</td>
+</tr>
+<tr>
+<td>missed</td>
+<td>The run did not start in time, for example while the computer was off or asleep</td>
+</tr>
+</tbody>
+</table></div>
+<p>The golem closes after it reports. The Overlord is told about every result except ok and skipped. After time off, Golemworks runs at most once to catch up. It cannot run or wake a computer that is off. <code>gw routine runs &quot;Disk check&quot;</code> shows the history.</p>
+<p>These are separate from Claude's own routines, which run in Anthropic's cloud.</p>
 <h2>What a row shows</h2>
 <div class="table"><table>
 <thead>
@@ -51,7 +115,7 @@
 <p>Tell the golem it is a routine golem, or run <code>gw watcher &lt;golem&gt; on</code>. A golem whose status line starts with &quot;watching&quot; is listed too. <code>gw watcher &lt;golem&gt; off</code> takes a golem off, unless its status line still starts with &quot;watching&quot;.</p>
 <p>A golem reports each check with <code>gw tick self &quot;&lt;what it found&gt;&quot; --every &lt;minutes&gt;</code>. If it takes planned breaks, tell it to add <code>--next &lt;HH:MM&gt;</code> before each one, so the row does not turn amber overnight.</p>
 <h2>What this does not do yet</h2>
-<p>The golem keeps its own timer. Golemworks does not start the checks for it.</p>
+<p>The Board has no form or history for saved routine golems yet: use <code>gw routine</code> or ask the Overlord. A golem you put on the strip by hand still keeps its own timer.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
