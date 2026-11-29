@@ -17,6 +17,8 @@
 | Follow-up | Something to check again | Done, or Snooze 3 days |
 | PR, Draft, Ask | Posted by your Overlord or by Golemworks | Pick an option, reply, or Dismiss |
 
+A web address in a question, in what an option does or in its background is a link. On the computer it opens in your browser; on your phone, in a new tab. Selecting the link does not pick the option around it.
+
 A golem never approves its own gate. A golem only proposes your tasks as done. The Overlord closes one when you tell it to.
 
 On your phone the same items show under Waiting on you, and many approvals, plans and dialogs can be answered there.

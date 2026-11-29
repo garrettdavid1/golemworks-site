@@ -52,4 +52,6 @@ Turn it on in Settings > General, or run `gw tokens save on`. It is off by defau
 | Idle golems | Are asked to close out after 15 minutes |
 | Watchers (golems that keep checking on something) | Check half as often |
 
-Running golems keep their model. Turn it off with `gw tokens save off`.
+Running golems keep their model. Turn it off with `gw tokens save off`. `gw tokens` says whether it is on, since when, and who turned it on.
+
+The "At N% weekly, move everything to" rule also turns token saving on. Token saving the rule turned on goes off by itself once that account's weekly limit resets, or once its usage is back under the rule (say you raised the percent). The Overlord gets one Chat message saying so. Token saving you turned on yourself stays on until you turn it off. If the rule turned it on and you then run `gw tokens save on`, it counts as yours.
