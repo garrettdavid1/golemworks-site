@@ -18,6 +18,18 @@ gw routine add "Disk check" --every 30 --instructions "Check free disk space. As
 
 Times are your computer's local time. `--brief <file>` hands the golem a file instead of typed instructions. `gw routine` also lists, shows, edits, pauses, resumes, runs now and deletes them.
 
+## Check with a command first
+
+A job that mostly finds nothing does not need a golem each time. Give the routine golem a command (**Check with a command first**, or `--command`) and Golemworks runs it on the timetable with no golem and no Claude use. The command says what happened with its exit code:
+
+| Exit code | What happens |
+|---|---|
+| 0 | Nothing to do. Recorded as ok |
+| 10 | It found something. A golem gets your instructions and the command's output. With no instructions, it needs you |
+| Anything else, or running past the time limit | Failed |
+
+The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once. Only you and your Overlord can set a command.
+
 ## One golem that stays
 
 A new golem for each run starts clean and costs less, and it is the default. For a job that needs to remember earlier runs, or a signed-in browser, pick **One golem that stays** under **Each run goes to** (`--standing`). Golemworks starts that golem for the first run, then sends it a message for each later one. If you close it, the next run starts a new one. Deleting the routine golem, or switching it back to a new golem each run, closes it.

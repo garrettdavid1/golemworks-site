@@ -42,6 +42,31 @@
 </tbody>
 </table></div>
 <p>Times are your computer's local time. <code>--brief &lt;file&gt;</code> hands the golem a file instead of typed instructions. <code>gw routine</code> also lists, shows, edits, pauses, resumes, runs now and deletes them.</p>
+<h2>Check with a command first</h2>
+<p>A job that mostly finds nothing does not need a golem each time. Give the routine golem a command (<strong>Check with a command first</strong>, or <code>--command</code>) and Golemworks runs it on the timetable with no golem and no Claude use. The command says what happened with its exit code:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Exit code</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Nothing to do. Recorded as ok</td>
+</tr>
+<tr>
+<td>10</td>
+<td>It found something. A golem gets your instructions and the command's output. With no instructions, it needs you</td>
+</tr>
+<tr>
+<td>Anything else, or running past the time limit</td>
+<td>Failed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once. Only you and your Overlord can set a command.</p>
 <h2>One golem that stays</h2>
 <p>A new golem for each run starts clean and costs less, and it is the default. For a job that needs to remember earlier runs, or a signed-in browser, pick <strong>One golem that stays</strong> under <strong>Each run goes to</strong> (<code>--standing</code>). Golemworks starts that golem for the first run, then sends it a message for each later one. If you close it, the next run starts a new one. Deleting the routine golem, or switching it back to a new golem each run, closes it.</p>
 <p>A golem can also put itself on a timetable. Ask it to, and it runs <code>gw routine add &quot;Slack check&quot; --every 30 --self --instructions &quot;Check Slack.&quot;</code>. Golemworks messages it each time and never starts it, so while it is closed its runs count as missed. A golem can do this only for itself. You and your Overlord can point a routine golem at an open golem with <code>--golem &lt;name&gt;</code>.</p>
