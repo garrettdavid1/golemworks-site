@@ -4,7 +4,7 @@ A routine golem does a job over and over: checks a channel every half hour, or w
 
 ## Save a routine golem
 
-Golemworks can run the job for you: it keeps the timetable, starts a golem each time and records how it went. Ask your Overlord to set one up ("check my disk every 30 minutes"), or type it yourself:
+Golemworks can run the job for you: it keeps the timetable, starts a golem each time and records how it went. Click **New routine golem** at the top of the Board, give it a name, instructions (typed, or a brief file) and a schedule, and save. You can also ask your Overlord ("check my disk every 30 minutes"), or type it yourself:
 
 ```
 gw routine add "Disk check" --every 30 --instructions "Check free disk space. Ask for help under 20 GB."
@@ -37,13 +37,18 @@ These are separate from Claude's own routines, which run in Anthropic's cloud.
 
 | Part | Meaning |
 |---|---|
-| Dot | Green: checks are on time. Amber: a check is late. Red: it needs you. Grey: no timed check reported yet |
-| Name and workspace | Which golem it is |
-| Status | What it last said about its job |
-| Memory | Memory the golem and its processes use now. Blank until the first reading, about a minute |
-| Time | The last check and the next one, or the command Golemworks keeps running for it |
+| Dot | Green: the last run was fine, or one is running. Amber: a run was missed, skipped or never reported. Red: it failed or needs you. Grey: paused or not run yet |
+| Name and workspace | Which routine golem it is |
+| Status | When it runs, and how the last run went |
+| Memory | Memory its golem uses while one is open. Blank otherwise |
+| Next | When it runs next, or paused |
+| Buttons | Run now, Pause or Resume, Edit, Delete |
 
-Click a row to open the golem.
+Click a row for its run history, and to open its golem while one is running. Delete waits until no run is going.
+
+## Golems that keep their own timer
+
+A golem you list on the strip yourself shows "not scheduled yet": it starts its own checks, and Golemworks only shows what it reports. Its dot is green while checks are on time, amber when one is late, red when it needs you, and grey before the first. Click its row to open it.
 
 ## Put a golem on the strip
 
@@ -53,4 +58,4 @@ A golem reports each check with `gw tick self "<what it found>" --every <minutes
 
 ## What this does not do yet
 
-The Board has no form or history for saved routine golems yet: use `gw routine` or ask the Overlord. A golem you put on the strip by hand still keeps its own timer.
+Every run starts a new golem: one golem that stays and does each run is not offered yet. Mobile does not show saved routine golems yet.
