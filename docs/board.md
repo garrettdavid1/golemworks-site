@@ -1,6 +1,6 @@
 # The Board
 
-The Board is the main screen. Your Overlord is at the top, then any watchers (golems that keep an eye on something), then your golems.
+The Board is the main screen. Your Overlord is at the top, then any Routine Golems (golems that check something again and again), then your golems.
 
 ## A card
 

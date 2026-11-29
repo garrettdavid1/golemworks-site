@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Routine Golems · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Routine Golems</h1>
+    <p class="lede">Golems that check something again and again, and where the Board shows them.</p>
+<p>A routine golem does a job over and over: checks a channel every half hour, or watches your computer's health. The Board lists these on their own strip, named Routine Golems, above your other golems.</p>
+<h2>What a row shows</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dot</td>
+<td>Green: checks are on time. Amber: a check is late. Red: it needs you. Grey: no timed check reported yet</td>
+</tr>
+<tr>
+<td>Name and workspace</td>
+<td>Which golem it is</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>What it last said about its job</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>Memory the golem and its processes use now. Blank until the first reading, about a minute</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>The last check and the next one, or the command Golemworks keeps running for it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Click a row to open the golem.</p>
+<h2>Put a golem on the strip</h2>
+<p>Tell the golem it is a routine golem, or run <code>gw watcher &lt;golem&gt; on</code>. A golem whose status line starts with &quot;watching&quot; is listed too. <code>gw watcher &lt;golem&gt; off</code> takes a golem off, unless its status line still starts with &quot;watching&quot;.</p>
+<p>A golem reports each check with <code>gw tick self &quot;&lt;what it found&gt;&quot; --every &lt;minutes&gt;</code>. If it takes planned breaks, tell it to add <code>--next &lt;HH:MM&gt;</code> before each one, so the row does not turn amber overnight.</p>
+<h2>What this does not do yet</h2>
+<p>The golem keeps its own timer. Golemworks does not start the checks for it.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

@@ -50,7 +50,7 @@ Turn it on in Settings > General, or run `gw tokens save on`. It is off by defau
 | New golems | Use Sonnet, one effort level lower. Work such as review, diagnosis or planning keeps its model |
 | Automatic launches | Wait |
 | Idle golems | Are asked to close out after 15 minutes |
-| Watchers (golems that keep checking on something) | Check half as often |
+| Routine Golems (golems that keep checking on something) | Check half as often |
 
 Running golems keep their model. Turn it off with `gw tokens save off`. `gw tokens` says whether it is on, since when, and who turned it on.
 
