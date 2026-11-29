@@ -6,7 +6,7 @@
 
 - [Start here](https://golemworks.app/docs/start-here.md): What Golemworks is and the words it uses.
 - [Before you install](https://golemworks.app/docs/before-you-install.md): Your Claude plan, Claude Code and git.
-- [Buying and signing up](https://golemworks.app/docs/sign-up.md): The sign-up link, your account, passkeys and a lost phone.
+- [Buying and signing up](https://golemworks.app/docs/sign-up.md): The sign-up link, your account, refunds, passkeys and a lost phone.
 - [Install on Windows](https://golemworks.app/docs/install-windows.md): The install command, the zip download, unsigned-app warnings and uninstall.
 - [Install on a Mac](https://golemworks.app/docs/install-mac.md): The install command, the zip download, unsigned-app warnings and uninstall.
 - [First run](https://golemworks.app/docs/first-run.md): What each setup step asks for.

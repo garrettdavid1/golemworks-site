@@ -14,6 +14,12 @@ You then see "Your account is ready. Install Golemworks on your computer next."
 
 Next, on Windows: See "Install on Windows". On a Mac: See "Install on a Mac".
 
+## Refunds
+
+A refunded purchase ends its license. Your computers are removed from Mobile, install commands stop working, no new computer can pair and Golemworks gets no more updates. Mobile's Settings > Mobile and the download page then say "This license was refunded". You can still sign in, for example to delete your account.
+
+A refunded renewal takes back only the months it added. Your updates then end on the date they would have without it.
+
 ## Passkeys
 
 A passkey is a sign-in saved on your device or in your password manager. You unlock it the way you unlock the device. There is no password or email. To come back, open golemworks.app/app.html and press "Sign in with passkey".
