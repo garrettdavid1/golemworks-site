@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flows and gates · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Flows and gates</h1>
+    <p class="lede">Steps a golem follows, and the points where it waits for your approval.</p>
+<p>A flow is a list of steps a golem follows. A gate is a step that holds the golem until you approve it.</p>
+<h2>Flows you start with</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Flow</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard task</td>
+<td>The built-in flow, used when a workspace has no default</td>
+</tr>
+<tr>
+<td>Change in a repo</td>
+<td>A code change in its own worktree, tested, opened as a pull request</td>
+</tr>
+<tr>
+<td>Research and write up</td>
+<td>A question answered from sources and written up</td>
+</tr>
+<tr>
+<td>Quick task</td>
+<td>A small, clear job done and checked</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last three are added by first-time setup. None of these four has a gate until you add one.</p>
+<h2>Use a flow</h2>
+<p>Pick it in &quot;Flow&quot; when you press &quot;Launch Golem&quot;, or choose &quot;None&quot;. On a running golem's card, use &quot;Start flow&quot; or &quot;Change flow&quot;, and choose a starting step or &quot;Let the golem decide&quot;. &quot;Pause flow&quot;, &quot;Resume flow&quot; and &quot;Open flow&quot; are on the card too. To take a flow off, press &quot;Change flow&quot;, then &quot;Remove flow&quot;. The card shows the step the golem is on.</p>
+<h2>Make or change one</h2>
+<p>Open the Flows page. Use &quot;New flow&quot; or &quot;New step&quot;, or &quot;Edit&quot;, &quot;Duplicate&quot; and &quot;Delete&quot; on a row. A flow has a name, a description, an optional workspace and its steps in order. Flows share steps, so editing a step changes every flow that uses it. A golem already running keeps the version it started with.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Step field</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What the step does</td>
+<td>Instructions, One skill, Skills in order, Loop, or Gate</td>
+</tr>
+<tr>
+<td>Instructions</td>
+<td>What to do. For a gate, what you are approving</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>How the golem knows the step is finished</td>
+</tr>
+<tr>
+<td>Warn after</td>
+<td>Minutes before the step's time is highlighted. Empty means 30</td>
+</tr>
+<tr>
+<td>Check command</td>
+<td>Optional. The step is done only when this command succeeds. Not for gates</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Add a gate</h2>
+<ol>
+<li>Create a step and set &quot;What the step does&quot; to &quot;Gate (the operator approves)&quot;. The operator is you.</li>
+<li>Say in &quot;Instructions&quot; what you want to approve.</li>
+<li>Add it to a flow where the golem should stop, such as before it pushes.</li>
+</ol>
+<h2>Answer a gate</h2>
+<p>The golem stops and its card shows the gate. It cannot approve its own gate.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Approve</th>
+<th>Send back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The card</td>
+<td>&quot;Approve&quot;</td>
+<td>&quot;Reject&quot;, then say what to change</td>
+</tr>
+<tr>
+<td>Waiting on you</td>
+<td>&quot;Approve&quot;</td>
+<td>Type the reason and press &quot;Send&quot;</td>
+</tr>
+<tr>
+<td>A terminal</td>
+<td><code>gw flow &lt;golem&gt; approve</code></td>
+<td><code>gw flow &lt;golem&gt; reject --note &quot;&lt;what to change&gt;&quot;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>After a rejection the golem reworks the step and asks again. See <a href="/docs/asks-and-approvals.html">Asks and approvals</a>.</p>
+<h2>Share flows</h2>
+<p><code>gw flows export &lt;file&gt;</code> saves your flows and <code>gw flows import &lt;file&gt;</code> adds them.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

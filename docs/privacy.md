@@ -1,0 +1,43 @@
+# Privacy and encryption
+
+## What stays on your computer
+
+Your repositories, golem terminals, settings and history stay on your computer, except as listed below. Golemworks does not read your Claude credentials. For accounts you add, Claude Code keeps its sign-in in a folder Golemworks creates.
+
+## What goes to other services
+
+Claude Code sends your work to Anthropic under your own sign-in. With Remote Control on, golems are also reachable through it. Update checks, plugin sources and pull request checks contact their servers. Spoken replies send the reply text to ElevenLabs, only if you add your own key.
+
+## What your phone hub receives
+
+Nothing goes to a hub until you pair. After that, it receives what your phone shows, including some code and file content.
+
+| Kind | What is in it |
+|---|---|
+| Golems | Names, workspace, flow, steps, state, STATUS line and its history |
+| Asks | Questions, options, plan text, and permission requests with the command, file path or web address |
+| Overlord chat | Your messages, its replies, question cards, command output and attached file names |
+| Files | The list of published Artifacts. The text of a Markdown file when you open it on your phone |
+| Other | Tasks, Waiting on you items, finished golems' purpose and results, command names, usage, disk and memory, Claude account names |
+
+Commands, plan text, command output and published Markdown can contain code.
+
+Files you attach on your phone pass through the hub to your computer, which keeps them for 30 days.
+
+## Encryption and approving devices
+
+You approve each new computer or phone from a device that is already approved. Both screens show a 12-character code. Choose "They match" only if they are the same.
+
+See "Phone".
+
+Once this computer is approved, it encrypts what your phone reads, so the hub stores it without being able to read it. The hub can still tell that your computer is connected and when it sends. Tasks are encrypted when your account requires encryption.
+
+If your account requires encryption, the hub takes nothing from a computer that is not approved. If encryption is off, the information above goes unencrypted. Check Settings > Account.
+
+## "Names and steps only"
+
+Your Overlord's chat is still sent, and it can describe golems in a workspace set this way. To stop that, turn it on for the Overlord's workspace too.
+
+Turn this on for a workspace under Settings > Mobile. Its golems still send names, workspace, flow, steps and state. They leave out the STATUS line, the text of questions and results, and file contents. You cannot approve their permissions or send them attachments from the phone.
+
+Names and titles can still be seen, so keep private details out of them. Once paired, you turn this off under Settings > Account or in Mobile, with Windows Hello or Touch ID.

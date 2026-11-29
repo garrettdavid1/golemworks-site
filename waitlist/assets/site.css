@@ -49,4 +49,13 @@ input[type=email] { flex: 1 1 240px; min-width: 0; font: 400 1rem var(--f-body);
 table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 footer { display: flex; flex-direction: column; gap: 6px; }
+.topics { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.topics li { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); padding: 10px 0; }
+.topics li[hidden] { display: none; }
+.topics a { font-weight: 700; }
+input[type=search] { flex: 1 1 240px; min-width: 0; font: 400 1rem var(--f-body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.text ul, .text ol { margin: 0; padding-left: 22px; }
+.text ul.topics { padding-left: 0; }
+code { overflow-wrap: anywhere; }
+pre { overflow-x: auto; }
 .signin { color: var(--fg); font-weight: 700; }

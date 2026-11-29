@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plans and Claude accounts · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Plans and Claude accounts</h1>
+    <p class="lede">Plan limits, usage meters, several Claude accounts and token saving.</p>
+<p>Golems use your own Claude plan or API key. Many golems working at once reach plan limits sooner, and work then pauses until the limit resets.</p>
+<h2>Usage meters</h2>
+<p>The bottom of the sidebar shows bars for your plan and your computer.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Bar</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weekly</td>
+<td>How much of your weekly plan limit is used</td>
+</tr>
+<tr>
+<td>5-hour window</td>
+<td>The 5-hour limit. Off by default: turn on &quot;Show the 5-hour usage window&quot; in Settings &gt; General</td>
+</tr>
+<tr>
+<td>Disk and Memory</td>
+<td>Space and memory on this computer</td>
+</tr>
+</tbody>
+</table></div>
+<p>The mark on a plan bar is the even pace: where you would be if you spread use evenly. A bar turns amber when you are ahead of it and red at 95%. The numbers come from your golems, so a bar can be empty until a golem has replied. <code>gw usage</code> prints plan usage.</p>
+<p>At 90% usage, launches nobody asked for, such as scheduled ones, are refused. A launch you make yourself only warns.</p>
+<h2>More than one Claude account</h2>
+<p>Open Settings &gt; Claude accounts.</p>
+<ol>
+<li>Choose &quot;Add a Claude account&quot; and give it a name.</li>
+<li>A tab opens. Sign in there.</li>
+<li>Check that the account says &quot;signed in&quot;.</li>
+</ol>
+<div class="table"><table>
+<thead>
+<tr>
+<th>To do this</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Run one workspace on its own account</td>
+<td><code>gw workspace &lt;workspace&gt; --account &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td>Send new launches elsewhere</td>
+<td>&quot;Use for new launches&quot;</td>
+</tr>
+<tr>
+<td>Move every golem to another account</td>
+<td>&quot;Move everything to&quot;, then click again</td>
+</tr>
+<tr>
+<td>Keep an employer's account apart</td>
+<td>Tick &quot;Employer account&quot; and list its workspaces</td>
+</tr>
+<tr>
+<td>Remove an added account</td>
+<td>Remove. It signs out and moves that account's folder aside</td>
+</tr>
+</tbody>
+</table></div>
+<p>Golemworks does not switch accounts on its own. You can set &quot;At N% weekly, move everything to&quot; an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it.</p>
+<p>Check two settings on each account:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Permission mode</td>
+<td>How much golems may do without asking. Until you pick one, golems use Claude Code's normal mode, shown as &quot;Ask before tools&quot;. &quot;Bypass permissions&quot; lets them act without asking</td>
+</tr>
+<tr>
+<td>Remote Control for its golems</td>
+<td>Turns on Claude Code's Remote Control for those golems. It is on for the built-in account and off for added ones</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Token saving</h2>
+<p>Turn it on in Settings &gt; General, or run <code>gw tokens save on</code>. It is off by default. While it is on:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New golems</td>
+<td>Use Sonnet, one effort level lower. Work such as review, diagnosis or planning keeps its model</td>
+</tr>
+<tr>
+<td>Automatic launches</td>
+<td>Wait</td>
+</tr>
+<tr>
+<td>Idle golems</td>
+<td>Are asked to close out after 15 minutes</td>
+</tr>
+<tr>
+<td>Watchers (golems that keep checking on something)</td>
+<td>Check half as often</td>
+</tr>
+</tbody>
+</table></div>
+<p>Running golems keep their model. Turn it off with <code>gw tokens save off</code>.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

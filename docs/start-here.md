@@ -1,0 +1,25 @@
+# Start here
+
+Golemworks is a desktop app that runs several Claude Code sessions at once and shows you which ones need you. It runs Claude Code as you, with your own Claude sign-in. It does not include or resell Claude usage.
+
+## Words
+
+| Word | Meaning |
+|---|---|
+| Golem | One Claude Code session that Golemworks started, with its own terminal |
+| Board | The main screen, one card per golem |
+| Overlord | One golem that stays on and manages the others. It starts when setup finishes. Settings > Overlord renames it or stops it from being started again |
+| Workspace | A named group of golems on the Board, with the folder they start in |
+| Brief | A text file that tells a golem what to do |
+| Flow | A list of steps a golem follows |
+| Gate | A step that waits for your approval |
+| Waiting on you | The page listing everything that needs your answer |
+| golemd | The background program that keeps golems running when the window is closed |
+| Workshop | One computer running Golemworks, as your phone sees it |
+| Hub | The server that connects your phone to your computers |
+| Mobile | Golemworks on your phone |
+| gw | The command that drives Golemworks from a terminal |
+
+## Where to go next
+
+Read "Before you install", then "Your first golem". To read these pages from a terminal (setup's "gw on PATH" step puts `gw` there), run `gw docs` for the list and `gw docs search <words>` to search.

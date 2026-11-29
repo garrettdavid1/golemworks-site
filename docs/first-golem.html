@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your first golem · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Your first golem</h1>
+    <p class="lede">Launch one and read what the Board says about it.</p>
+<h2>Launch</h2>
+<p>Press &quot;Launch Golem&quot; in the sidebar (Ctrl+Shift+G), or finish setup, which opens the window for you.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What to put</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prompt</td>
+<td>What you want done. If you fill it in, the golem gets it instead of the brief</td>
+</tr>
+<tr>
+<td>Workspace</td>
+<td>Where it starts and where its card sits</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>Which Claude model it uses</td>
+</tr>
+<tr>
+<td>Flow</td>
+<td>The steps it follows. &quot;Quick task&quot; suits a small, clear job</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>The path of a text file with the task, for anything longer than a few lines. Leave Prompt empty to use it</td>
+</tr>
+</tbody>
+</table></div>
+<p>Claude Code may ask whether you trust the folder the first time. Answer in the golem's terminal.</p>
+<h2>Reading its card</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Working</td>
+<td>It is busy</td>
+</tr>
+<tr>
+<td>Idle</td>
+<td>It is waiting for input</td>
+</tr>
+<tr>
+<td>Needs you</td>
+<td>It needs an answer or an approval: a question, a permission, a gate, folder trust or a blocked brief. See <a href="/docs/asks-and-approvals.html">Asks and approvals</a></td>
+</tr>
+<tr>
+<td>Waiting</td>
+<td>It is waiting on something it named, such as a review or a time</td>
+</tr>
+<tr>
+<td>Queued for Heavy Load</td>
+<td>It is waiting its turn to run tests or a build</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>Its task is finished</td>
+</tr>
+<tr>
+<td>Parked</td>
+<td>It was stopped to free the computer. Resume continues the conversation</td>
+</tr>
+<tr>
+<td>Exited</td>
+<td>Its session ended</td>
+</tr>
+</tbody>
+</table></div>
+<p>Click a card to see the golem's terminal and type to it.</p>
+<p>Parked and waiting golems move from the Board to the Standby page. A done golem with nothing left over is closed after 10 quiet minutes and listed under Completed.</p>
+<h2>The STATUS line</h2>
+<p>Make the first line of a brief <code>STATUS: &lt;state&gt;: &lt;one line&gt;</code>, and ask the golem to keep it up to date. The card shows it. States are <code>working</code>, <code>waiting: &lt;what&gt;</code>, <code>needs you: &lt;ask&gt;</code>, <code>blocked: &lt;why&gt;</code> and <code>done: &lt;result&gt;</code>.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

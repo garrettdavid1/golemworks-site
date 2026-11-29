@@ -1,0 +1,32 @@
+# Phone
+
+Mobile shows your golems away from your desk and lets you answer them. It is optional.
+
+## Pair
+
+1. First time: open the sign-up link you were given and choose "Create my account". This saves a passkey, a sign-in kept on your device and unlocked with Face ID, Touch ID or Windows Hello. There is no password or email.
+2. After that, open golemworks.app/app.html and sign in with your passkey.
+3. In Mobile, open Settings > Mobile and tap "Pair a workshop". It shows a hub address and a code that works once, for 10 minutes.
+4. On the computer, open Settings > Mobile, enter both and click "Pair with Mobile".
+
+## Approve the computer
+
+Pairing alone shows nothing until you approve the computer, so that nobody can add a device of their own.
+
+1. On the computer, open Settings > Account. If it offers "Ask Mobile to approve it", click that.
+2. In Mobile, tap Start on the request.
+3. Check that both screens show the same 12-character code, then choose "They match" on both. The computer opens a small window: click "They match" there too.
+
+## Home Screen and notifications (iPhone)
+
+Notifications on iPhone need Mobile on the Home Screen: Share > Add to Home Screen, then open Golemworks from the new icon. The Home Screen app may ask you to approve it as a new device from a device that is already approved. Then, in Mobile, open Settings > General and turn on Notifications.
+
+## Chat with your Overlord
+
+Mobile's chat shows the same conversation as Chat on the computer. A question your Overlord asked stays in it as a yellow card, with its options, what you picked and your notes.
+
+## What your phone receives
+
+Your hub receives what Mobile shows: each golem's name, workspace, flow, steps, state and STATUS line; the text of questions, plans and permission requests, including the command Claude Code wants to run; your Overlord's chat, including its replies and updates, question cards with your answers, command output and the names of files you attached; your tasks; Markdown files golems publish as artifacts; the purpose and result of finished golems; and your usage and Claude account name. Approving a computer sets up the encryption for it.
+
+See "Privacy and encryption". "Names and steps only", a per-workspace setting under Settings > Mobile, leaves out the STATUS line and the text of questions.

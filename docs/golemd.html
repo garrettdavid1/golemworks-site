@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>golemd, the background service · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>golemd, the background service</h1>
+    <p class="lede">What keeps golems running, and how to start and stop it.</p>
+<p>golemd is the background program that keeps your golems running. Closing the Golemworks window does not stop it or your golems.</p>
+<h2>Start</h2>
+<p>Open Golemworks. It starts golemd if it is not running. To have golemd start when you log in, so golems come back after a reboot, run <code>gw autostart on</code>. Turn that off with <code>gw autostart off</code>.</p>
+<h2>Stop</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw stop</code></td>
+<td>Stops golemd and ends your golems' sessions. They resume when golemd next starts</td>
+</tr>
+<tr>
+<td><code>gw stop --all</code></td>
+<td>Stops golemd and the golems</td>
+</tr>
+</tbody>
+</table></div>
+<p>Check with <code>gw status</code>.</p>
+<h2>Restart</h2>
+<p>In the app, open Settings &gt; golemd and press &quot;Restart golemd&quot;. It shows what each golem is doing first. Or run <code>gw restart</code> in a terminal.</p>
+<p>Restart it when it seems stuck, or when the app says an update is ready. Read the list in the restart window before you confirm. If it offers &quot;Wait for quiet, then restart&quot;, choose that. &quot;Restart now&quot; cuts off work in progress.</p>
+<h2>What the app tells you</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>golemd connected</td>
+<td>All is well</td>
+</tr>
+<tr>
+<td>golemd unreachable, retrying</td>
+<td>The app cannot reach golemd. Wait a moment</td>
+</tr>
+<tr>
+<td>Reconnecting to golemd</td>
+<td>It may be restarting. The window comes back on its own</td>
+</tr>
+<tr>
+<td>Update ready: restart golemd</td>
+<td>A new version is waiting. It applies itself at a quiet moment, or click to apply now</td>
+</tr>
+<tr>
+<td>Applying the update</td>
+<td>Wait until it finishes</td>
+</tr>
+<tr>
+<td>Restarting golemd: input and messages to golems wait</td>
+<td>A restart is waiting for golems to finish their turns</td>
+</tr>
+</tbody>
+</table></div>
+<p>If it stays unreachable:</p>
+<p>See <a href="/docs/troubleshooting.html">When something is wrong</a>.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

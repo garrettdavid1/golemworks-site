@@ -1,0 +1,46 @@
+# Tasks
+
+The Tasks page is your list of things to do, grouped by workspace. A task gets a number such as G-12.
+
+## Add and find
+
+Type a title in "New task", pick a workspace, priority and due date if you like, and press "Add". The list shows open tasks. Filter it by workspace or status, or search it.
+
+## Edit
+
+Click a task's title, change the fields and press "Save".
+
+| Field | Use |
+|---|---|
+| Priority | Urgent, High, Normal or Low |
+| Due | A date |
+| Status | To do, Doing, Waiting, Done or Canceled |
+| For | Who it is for. Empty means you |
+| Waiting on, Follow up | Who you wait on and when to check again |
+| Area, Notes | Your own grouping and details |
+
+## Start a golem
+
+Press "Start golem". The golem gets the title and notes as its brief and starts in the task's workspace (General if it has none). The task changes to Doing. Write notes the golem can act on. See "Writing a brief".
+
+The button is missing if the task is closed, already has a golem, or belongs to a workspace this computer does not have.
+
+## Finish
+
+A golem does not close your task. It says the work is done and shows why. Press "Confirm done" if you agree. "Done" closes a task yourself, and "Reopen" brings it back. Your Overlord can close one when you tell it to.
+
+## Where else tasks show
+
+Due and high priority tasks also appear on Waiting on you. When your computer is paired, tasks are shared with Mobile and your other computers. Changes made offline wait until the connection returns. An urgent or high task of yours notifies your phone once.
+
+To hide some workspaces' tasks on this computer, use Settings > General, "Task workspaces shown". Nothing is deleted.
+
+## From a terminal
+
+| Command | What it does |
+|---|---|
+| `gw task add "<title>"` | Adds a task |
+| `gw task list` | Lists tasks |
+| `gw task show <key>` | Shows one |
+| `gw task start <key>` | Starts a golem on it |
+| `gw task done <key>` | Closes it |

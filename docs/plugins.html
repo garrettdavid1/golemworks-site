@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plugins and skills · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Plugins and skills</h1>
+    <p class="lede">Give your golems extra skills.</p>
+<p>A skill is a set of instructions Claude Code can follow for one kind of job. Skills come in plugins. A plugin that is on is available to every golem in every workspace, unless a workspace limit leaves it out. Open Plugins in the sidebar.</p>
+<h2>What ships with Golemworks</h2>
+<p>One plugin is built in and stays on. Its skills:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fleet</td>
+<td>Lets a golem launch, message and close other golems</td>
+</tr>
+<tr>
+<td>close-session</td>
+<td>Checks the work, then closes the golem when you ask</td>
+</tr>
+<tr>
+<td>golemworks-help</td>
+<td>Answers questions about Golemworks from this guide</td>
+</tr>
+<tr>
+<td>walkthrough-pr</td>
+<td>Walks you through a pull request's changes</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Add a plugin</h2>
+<p>Only add plugins from people you trust. Their instructions guide your golems.</p>
+<ol>
+<li>On the Plugins page, under &quot;Plugin sources&quot;, enter a name and a git URL or a folder. A branch or tag is optional.</li>
+<li>Press &quot;Add source&quot;. Private repositories use your own git sign-in.</li>
+<li>Press Browse on the source, then Load on the plugin you want.</li>
+</ol>
+<h2>Versions</h2>
+<p>Each plugin is pinned to one version. Golems already running keep the version they started with.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On or Off</td>
+<td>Makes the plugin available or not</td>
+</tr>
+<tr>
+<td>Update</td>
+<td>Takes the source's current version for new golems</td>
+</tr>
+<tr>
+<td>Unload</td>
+<td>Removes the plugin</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Limit a workspace</h2>
+<p>Under &quot;Workspace limits&quot;, untick plugins a workspace should not get. You can also list <code>plugin:skill</code> names to keep only those skills there. Limits only take away.</p>
+<h2>&quot;shadowed by ~/.claude&quot;</h2>
+<p>You also have this plugin turned on in your own Claude Code settings, so golems run that copy. Turn it off there to use the version pinned here.</p>
+<h2>From a terminal</h2>
+<p><code>gw plugins</code> lists loaded plugins, sources and limits.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

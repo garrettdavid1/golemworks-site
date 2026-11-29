@@ -1,0 +1,37 @@
+# golemd, the background service
+
+golemd is the background program that keeps your golems running. Closing the Golemworks window does not stop it or your golems.
+
+## Start
+
+Open Golemworks. It starts golemd if it is not running. To have golemd start when you log in, so golems come back after a reboot, run `gw autostart on`. Turn that off with `gw autostart off`.
+
+## Stop
+
+| Command | What it does |
+|---|---|
+| `gw stop` | Stops golemd and ends your golems' sessions. They resume when golemd next starts |
+| `gw stop --all` | Stops golemd and the golems |
+
+Check with `gw status`.
+
+## Restart
+
+In the app, open Settings > golemd and press "Restart golemd". It shows what each golem is doing first. Or run `gw restart` in a terminal.
+
+Restart it when it seems stuck, or when the app says an update is ready. Read the list in the restart window before you confirm. If it offers "Wait for quiet, then restart", choose that. "Restart now" cuts off work in progress.
+
+## What the app tells you
+
+| You see | What it means |
+|---|---|
+| golemd connected | All is well |
+| golemd unreachable, retrying | The app cannot reach golemd. Wait a moment |
+| Reconnecting to golemd | It may be restarting. The window comes back on its own |
+| Update ready: restart golemd | A new version is waiting. It applies itself at a quiet moment, or click to apply now |
+| Applying the update | Wait until it finishes |
+| Restarting golemd: input and messages to golems wait | A restart is waiting for golems to finish their turns |
+
+If it stays unreachable:
+
+See "When something is wrong".

@@ -1,0 +1,46 @@
+# Updates, moving and uninstalling
+
+## Updates
+
+Open Settings > golemd to see your version.
+
+| Control | What it does |
+|---|---|
+| Update automatically | Off by default. Installs new versions at a quiet moment and keeps your golems. If a new version does not start, you go back to the old one |
+| Check now | Looks for a new version |
+
+Only a Windows install made with the install command updates itself, through your paired hub, so pair your phone to receive updates. Once paired, switch "Update automatically" in Settings > Account or on your phone. On a Mac, finish your golems' work, quit Golemworks, run `gw stop`, then run a new install command. For a zip, download the new one. If the app says "restart the app to load its new code", restart it.
+
+See "Phone".
+
+## The year of updates
+
+A purchase includes 12 months of updates, and renewing is optional. When they end, the app shows "Updates ended on (date). Renew to get newer versions." The version you have keeps working. The download page offers the newest version your updates cover.
+
+## Move to another computer
+
+Golems, their conversations and your history stay on the old computer.
+
+1. Finish or close your golems. Copy your briefs, documents and repositories.
+2. To keep your flows, run `gw flows export flows.json` and copy the file.
+3. In Mobile, remove the old computer.
+4. On the new computer, install Golemworks and sign in to Claude Code.
+5. Run `gw flows import flows.json`.
+6. Pair and approve the new computer.
+
+## Uninstall
+
+There is no uninstall button. First remove the computer in Mobile and remove the browser extension. Then:
+
+1. Run `gw autostart off`.
+2. Close the window, then run `gw stop --all`.
+3. Remove the items below.
+
+| Windows | Mac |
+|---|---|
+| `%LOCALAPPDATA%\Programs\Golemworks`, or the folder you unzipped into | `Golemworks.app` in `~/Applications` (install command) or `/Applications` (zip), and `~/Library/Application Support/Golemworks Builds` |
+| The Golemworks Start menu shortcut | `~/.local/bin/gw` |
+| The Golemworks `bin` folder in your user Path | `~/.local/bin/gw`. A Golemworks line in `~/.zprofile` can stay: remove it only if nothing else, such as `claude`, is in `~/.local/bin` |
+| Your data: `%APPDATA%\Golemworks` | Your data: `~/Library/Application Support/Golemworks` |
+
+Deleting your data removes your settings, flows, history, files sent from your phone and the sign-in folders of added Claude accounts. If you added the guide skill for your own Claude Code, delete `skills/golemworks-help` in your `.claude` folder.

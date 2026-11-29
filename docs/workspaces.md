@@ -1,0 +1,45 @@
+# Workspaces
+
+A workspace is a named group of golems with the folder they start in. One per project or repository works well. "General" is used when you pick nothing.
+
+## Add one
+
+| Where | How |
+|---|---|
+| Settings > Workspaces | Under "Add new workspace", give it a name and the folder it starts in |
+| "Launch Golem" | In the Workspace list, choose "+ Add new workspace" and type a name |
+
+Add it in Settings if you want to keep it. That saves its folder and keeps it in the list.
+
+## Settings for each workspace
+
+Open Settings > Workspaces.
+
+| Setting | What it does |
+|---|---|
+| Starts in | The folder its golems start in. Empty means the working directory for new golems |
+| Default flow | The flow chosen for a golem launched here with a task. With none set, "Standard task" is used |
+| Claude account | Shown when you have more than one. Its golems run on that account |
+| Launch defaults | Shown for reading only. They are set with `gw workspace` |
+
+The Launch Golem window shows "Starts in", so you can check the folder before you launch.
+
+Other pages hold more choices for a workspace:
+
+| What | Where |
+|---|---|
+| Which plugins and skills its golems get | Plugins page, "Workspace limits" |
+| Send only names and steps to your phone | Settings > Mobile. See "Phone" |
+| Whether its tasks show on this computer | Settings > General, "Task workspaces shown" |
+
+## Limit how many golems are active
+
+Set a cap from a terminal:
+
+    gw workspace <name> --max 3
+
+Use `none` instead of the number to remove it. A golem counts while it is working, holds a heavy job slot or is still starting. Waiting golems do not count. A launch over the cap is refused. The Board shows each capped workspace under "Caps". See "The Board".
+
+## Move a golem
+
+Run `gw move <golem> --workspace <name>`. The golem keeps running.

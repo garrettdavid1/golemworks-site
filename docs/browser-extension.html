@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser extension · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Browser extension</h1>
+    <p class="lede">Close finished walkthrough and Artifact tabs in your browser.</p>
+<p>The &quot;Golemworks tab cleanup&quot; extension is optional. It closes browser tabs you no longer need:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>It closes</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PR walkthrough pages</td>
+<td>The pull request is merged or closed, or a newer walkthrough replaced it</td>
+</tr>
+<tr>
+<td>Claude Artifact pages from golems</td>
+<td>Every golem that used the page has closed</td>
+</tr>
+</tbody>
+</table></div>
+<p>It does not close the tab you are on or a pinned tab, and it does not bring the browser forward. A tab you are on may close after you switch away. It works in Chrome, Edge and Brave.</p>
+<h2>Install</h2>
+<ol>
+<li>In Golemworks, open Settings &gt; Browser and turn on &quot;Close finished walkthrough tabs&quot;.</li>
+<li>Find the folder shown under &quot;Load the extension in Chrome&quot;.</li>
+<li>In your browser, open <code>chrome://extensions</code>.</li>
+<li>Turn on Developer mode, top right.</li>
+<li>Choose &quot;Load unpacked&quot; and pick that folder.</li>
+</ol>
+<p>On Windows, after Golemworks updates, remove the extension and load it again from the folder Settings &gt; Browser then shows.</p>
+<h2>Connect</h2>
+<p>There is no code to type. The extension connects to Golemworks on the same computer by itself, within 5 minutes. To check sooner, open the extension's options and press &quot;Check now&quot;. Settings &gt; Browser then shows &quot;Connected&quot;.</p>
+<h2>What it may access</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Permission</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tabs</td>
+<td>To read the address and title of your open tabs and close the finished ones. It sends this list to Golemworks on your computer</td>
+</tr>
+<tr>
+<td>Alarms</td>
+<td>To check every 5 minutes</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>To remember its connection and its last check</td>
+</tr>
+<tr>
+<td>Access to 127.0.0.1</td>
+<td>To talk to Golemworks. That address means your own computer</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Undo a close</h2>
+<p>Settings &gt; Browser lists closed tabs. &quot;Reopen&quot; opens one again. &quot;Keep&quot; also stops it being closed again. Pages on the keep list are never closed.</p>
+<h2>Troubleshooting</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not connected yet</td>
+<td>Check the extension is loaded and turned on, then press &quot;Check now&quot;</td>
+</tr>
+<tr>
+<td>Off in Golemworks</td>
+<td>Turn the setting on in Settings &gt; Browser</td>
+</tr>
+<tr>
+<td>Can't reach Golemworks on this port</td>
+<td>Make sure golemd is running. Change the port in the options only if you changed it in Golemworks</td>
+</tr>
+<tr>
+<td>A walkthrough tab stays open</td>
+<td>It may be active, pinned or kept, or its pull request is still open. Checking pull requests needs the GitHub CLI (<code>gh</code>), signed in</td>
+</tr>
+</tbody>
+</table></div>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

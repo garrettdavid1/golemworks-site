@@ -1,0 +1,39 @@
+# The gw command
+
+`gw` drives Golemworks from a terminal. You do not need it to use the app. Setup's "gw on PATH" step makes it available. Open a new terminal after adding it.
+
+## Look around
+
+| Command | What it does |
+|---|---|
+| `gw docs` | Lists these guide pages |
+| `gw docs search <words>` | Searches them |
+| `gw status` | Says whether golemd is running and how many golems need you |
+| `gw list` | Lists your golems and their states |
+| `gw usage` | Shows plan usage |
+| `gw waiting` | Lists what is waiting on you |
+
+## Work with golems
+
+| Command | What it does |
+|---|---|
+| `gw launch --brief <file> --workspace <name>` | Starts a golem on a brief |
+| `gw chat` | Chat with the Overlord in the terminal. Ctrl+C leaves |
+| `gw resume <golem>` | Starts an exited or parked golem again |
+| `gw park <golem>` | Stops a golem to free the computer. It stays on the Board |
+| `gw close <golem>` | Ends a golem and removes it from the Board |
+
+Use the golem's name as `gw list` shows it.
+
+## Look after the app
+
+| Command | What it does |
+|---|---|
+| `gw restart` | Restarts golemd safely |
+| `gw stop` | Stops golemd |
+| `gw autostart on` | Starts golemd when you log in |
+| `gw update` | Shows the version and the last update |
+| `gw doctor` | Looks for stray processes and says how to end them |
+| `gw tokens save on` | Turns token saving on |
+
+Golems use many more commands among themselves. You can ignore those.

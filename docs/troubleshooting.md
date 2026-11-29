@@ -1,0 +1,50 @@
+# When something is wrong
+
+Start with `gw status`. It says whether golemd is running and how many golems need you.
+
+## The app and golemd
+
+| Problem | Try this |
+|---|---|
+| "golemd unreachable, retrying" | Wait a minute. Close the window and open Golemworks again. Then try `gw restart` |
+| Golemworks seems stuck | Settings > golemd > "Restart golemd" |
+| Still failing | Settings > golemd shows where the log file is |
+| Stray processes slow the computer | Run `gw doctor` |
+| An update failed | The app goes back to the previous version. Settings > golemd shows the reason |
+
+## Setup and golems
+
+| Problem | Try this |
+|---|---|
+| Claude Code "Not found" | Install it from code.claude.com, open a new terminal, run `claude` once, then press "Check again" |
+| "Not signed in" | Run `claude` and sign in, then press "Check again" |
+| git "Not found" | Install it from git-scm.com |
+| `gw` is not recognized | Open a new terminal. Add it in setup's "gw on PATH" step |
+| Golems fail to start on Windows | Smart App Control may be blocking this build, which is not code-signed |
+| A golem says Needs you | Open it and answer. It may be asking you to trust a folder |
+| A golem stopped working | Check the usage bars. At a plan limit, work pauses until the limit resets |
+| A golem exited or is Parked | Press Resume, or run `gw resume <golem>` |
+| Several exited without you closing them | Run `gw resume --all` |
+| Golems did not come back after a restart | Resume each from its card |
+| A "Golems paused" banner shows | Unpause |
+| Tests or a build wait in a queue | Only so many run at once. See the "Heavy-job slots" setting under Settings > General |
+
+## Phone
+
+| Message | Try this |
+|---|---|
+| Not paired | Pair in Settings > Mobile |
+| Not connected, retrying | Check this computer's internet connection and that golemd is running |
+| Revoked from Mobile | Pair again |
+| This computer isn't approved yet | Approve it in Settings > Account |
+| A pairing code is refused | A code works once, for 10 minutes. Get a new one |
+
+## More help
+
+See "Asks and approvals".
+
+See "Plans and Claude accounts".
+
+See "Phone".
+
+See "Browser extension".

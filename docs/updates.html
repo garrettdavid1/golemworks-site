@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Updates, moving and uninstalling · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Updates, moving and uninstalling</h1>
+    <p class="lede">Get new versions, change computers or remove Golemworks.</p>
+<h2>Updates</h2>
+<p>Open Settings &gt; golemd to see your version.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Update automatically</td>
+<td>Off by default. Installs new versions at a quiet moment and keeps your golems. If a new version does not start, you go back to the old one</td>
+</tr>
+<tr>
+<td>Check now</td>
+<td>Looks for a new version</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only a Windows install made with the install command updates itself, through your paired hub, so pair your phone to receive updates. Once paired, switch &quot;Update automatically&quot; in Settings &gt; Account or on your phone. On a Mac, finish your golems' work, quit Golemworks, run <code>gw stop</code>, then run a new install command. For a zip, download the new one. If the app says &quot;restart the app to load its new code&quot;, restart it.</p>
+<p>See <a href="/docs/phone.html">Phone</a>.</p>
+<h2>The year of updates</h2>
+<p>A purchase includes 12 months of updates, and renewing is optional. When they end, the app shows &quot;Updates ended on (date). Renew to get newer versions.&quot; The version you have keeps working. The download page offers the newest version your updates cover.</p>
+<h2>Move to another computer</h2>
+<p>Golems, their conversations and your history stay on the old computer.</p>
+<ol>
+<li>Finish or close your golems. Copy your briefs, documents and repositories.</li>
+<li>To keep your flows, run <code>gw flows export flows.json</code> and copy the file.</li>
+<li>In Mobile, remove the old computer.</li>
+<li>On the new computer, install Golemworks and sign in to Claude Code.</li>
+<li>Run <code>gw flows import flows.json</code>.</li>
+<li>Pair and approve the new computer.</li>
+</ol>
+<h2>Uninstall</h2>
+<p>There is no uninstall button. First remove the computer in Mobile and remove the browser extension. Then:</p>
+<ol>
+<li>Run <code>gw autostart off</code>.</li>
+<li>Close the window, then run <code>gw stop --all</code>.</li>
+<li>Remove the items below.</li>
+</ol>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Windows</th>
+<th>Mac</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>%LOCALAPPDATA%\Programs\Golemworks</code>, or the folder you unzipped into</td>
+<td><code>Golemworks.app</code> in <code>~/Applications</code> (install command) or <code>/Applications</code> (zip), and <code>~/Library/Application Support/Golemworks Builds</code></td>
+</tr>
+<tr>
+<td>The Golemworks Start menu shortcut</td>
+<td><code>~/.local/bin/gw</code></td>
+</tr>
+<tr>
+<td>The Golemworks <code>bin</code> folder in your user Path</td>
+<td><code>~/.local/bin/gw</code>. A Golemworks line in <code>~/.zprofile</code> can stay: remove it only if nothing else, such as <code>claude</code>, is in <code>~/.local/bin</code></td>
+</tr>
+<tr>
+<td>Your data: <code>%APPDATA%\Golemworks</code></td>
+<td>Your data: <code>~/Library/Application Support/Golemworks</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Deleting your data removes your settings, flows, history, files sent from your phone and the sign-in folders of added Claude accounts. If you added the guide skill for your own Claude Code, delete <code>skills/golemworks-help</code> in your <code>.claude</code> folder.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Overlord and Chat · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>The Overlord and Chat</h1>
+    <p class="lede">The golem that manages the others, and how you talk to it.</p>
+<p>The Overlord is one golem that stays on and manages the others. It starts when setup finishes. It runs on your Claude plan like any golem.</p>
+<h2>What it does</h2>
+<p>It tells you which golems need you and what each one asks. It keeps the others moving. It answers a golem itself only when the answer is already settled. Golem reports that are not urgent reach it in batches, every 10 minutes by default.</p>
+<h2>Chat</h2>
+<p>The Overlord's tab has two views.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>View</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chat</td>
+<td>Your messages, its replies, notes it raises for you and its question cards</td>
+</tr>
+<tr>
+<td>Terminal</td>
+<td>Its full Claude Code screen, including messages from golems</td>
+</tr>
+</tbody>
+</table></div>
+<p>To talk to it:</p>
+<ol>
+<li>Open the Overlord from the Board.</li>
+<li>Type in the message box and send.</li>
+<li>Use &quot;Attach files&quot; to send files with your message.</li>
+<li>Press Stop, or Esc, to stop its turn.</li>
+</ol>
+<p>When it asks something, a card shows the options. Pick one or answer in your own words. &quot;Not now&quot; puts the question at the end of the queue. If Chat says a menu is open that it cannot show, open the Terminal view and answer there.</p>
+<p>You can also chat from a terminal with <code>gw chat</code>. To chat from your phone:</p>
+<p>See <a href="/docs/phone.html">Phone</a>.</p>
+<h2>Change or turn off</h2>
+<p>Settings &gt; Overlord has these:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>What you call it</td>
+</tr>
+<tr>
+<td>Run the Overlord</td>
+<td>Starts it and keeps it running. Untick it to stop it being started again</td>
+</tr>
+<tr>
+<td>Starts in</td>
+<td>The folder it works in</td>
+</tr>
+</tbody>
+</table></div>
+<p>Closing the Overlord ends its conversation. A fresh one starts the next time golemd starts.</p>
+<h2>Pause all golems</h2>
+<p>Press &quot;Pause all golems&quot; to hold everything. Each golem is interrupted at a safe point. A merge, push or deploy already running finishes first. Messages, launches and scheduled runs are held. The Overlord keeps running and you can still talk to it. Only you can unpause.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

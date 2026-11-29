@@ -1,0 +1,29 @@
+# Golemworks
+
+> A desktop app that runs several Claude Code sessions at once. With the app installed, `gw docs` prints this guide for the installed version.
+
+## Guide
+
+- [Start here](https://golemworks.app/docs/start-here.md): What Golemworks is and the words it uses.
+- [Before you install](https://golemworks.app/docs/before-you-install.md): Your Claude plan, Claude Code and git.
+- [Buying and signing up](https://golemworks.app/docs/sign-up.md): The sign-up link, your account, passkeys and a lost phone.
+- [Install on Windows](https://golemworks.app/docs/install-windows.md): The install command, the zip download, unsigned-app warnings and uninstall.
+- [Install on a Mac](https://golemworks.app/docs/install-mac.md): The install command, the zip download, unsigned-app warnings and uninstall.
+- [First run](https://golemworks.app/docs/first-run.md): What each setup step asks for.
+- [Your first golem](https://golemworks.app/docs/first-golem.md): Launch one and read what the Board says about it.
+- [Asks and approvals](https://golemworks.app/docs/asks-and-approvals.md): What Waiting on you shows and what each answer does.
+- [Phone](https://golemworks.app/docs/phone.md): Open Mobile, pair your computer, approve it and turn on notifications.
+- [Workspaces](https://golemworks.app/docs/workspaces.md): Group golems, set where they start and limit how many are active.
+- [Writing a brief](https://golemworks.app/docs/briefs.md): A text file that tells a golem what to do, and its STATUS line.
+- [The Board](https://golemworks.app/docs/board.md): Golem cards and states, Standby, Completed, slots, caps, usage and the sidebar.
+- [Tasks](https://golemworks.app/docs/tasks.md): Your to-do list, starting a golem from a task and confirming it is done.
+- [Flows and gates](https://golemworks.app/docs/flows.md): Steps a golem follows, and the points where it waits for your approval.
+- [The Overlord and Chat](https://golemworks.app/docs/overlord.md): The golem that manages the others, and how you talk to it.
+- [Plans and Claude accounts](https://golemworks.app/docs/plans-and-accounts.md): Plan limits, usage meters, several Claude accounts and token saving.
+- [Plugins and skills](https://golemworks.app/docs/plugins.md): Give your golems extra skills.
+- [The gw command](https://golemworks.app/docs/gw.md): The few commands you are likely to type.
+- [golemd, the background service](https://golemworks.app/docs/golemd.md): What keeps golems running, and how to start and stop it.
+- [Browser extension](https://golemworks.app/docs/browser-extension.md): Close finished walkthrough and Artifact tabs in your browser.
+- [Updates, moving and uninstalling](https://golemworks.app/docs/updates.md): Get new versions, change computers or remove Golemworks.
+- [When something is wrong](https://golemworks.app/docs/troubleshooting.md): Common problems and what to try.
+- [Privacy and encryption](https://golemworks.app/docs/privacy.md): What stays on your computer and what your phone hub receives.

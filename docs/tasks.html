@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tasks · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Tasks</h1>
+    <p class="lede">Your to-do list, starting a golem from a task and confirming it is done.</p>
+<p>The Tasks page is your list of things to do, grouped by workspace. A task gets a number such as G-12.</p>
+<h2>Add and find</h2>
+<p>Type a title in &quot;New task&quot;, pick a workspace, priority and due date if you like, and press &quot;Add&quot;. The list shows open tasks. Filter it by workspace or status, or search it.</p>
+<h2>Edit</h2>
+<p>Click a task's title, change the fields and press &quot;Save&quot;.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Priority</td>
+<td>Urgent, High, Normal or Low</td>
+</tr>
+<tr>
+<td>Due</td>
+<td>A date</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>To do, Doing, Waiting, Done or Canceled</td>
+</tr>
+<tr>
+<td>For</td>
+<td>Who it is for. Empty means you</td>
+</tr>
+<tr>
+<td>Waiting on, Follow up</td>
+<td>Who you wait on and when to check again</td>
+</tr>
+<tr>
+<td>Area, Notes</td>
+<td>Your own grouping and details</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Start a golem</h2>
+<p>Press &quot;Start golem&quot;. The golem gets the title and notes as its brief and starts in the task's workspace (General if it has none). The task changes to Doing. Write notes the golem can act on. See <a href="/docs/briefs.html">Writing a brief</a>.</p>
+<p>The button is missing if the task is closed, already has a golem, or belongs to a workspace this computer does not have.</p>
+<h2>Finish</h2>
+<p>A golem does not close your task. It says the work is done and shows why. Press &quot;Confirm done&quot; if you agree. &quot;Done&quot; closes a task yourself, and &quot;Reopen&quot; brings it back. Your Overlord can close one when you tell it to.</p>
+<h2>Where else tasks show</h2>
+<p>Due and high priority tasks also appear on Waiting on you. When your computer is paired, tasks are shared with Mobile and your other computers. Changes made offline wait until the connection returns. An urgent or high task of yours notifies your phone once.</p>
+<p>To hide some workspaces' tasks on this computer, use Settings &gt; General, &quot;Task workspaces shown&quot;. Nothing is deleted.</p>
+<h2>From a terminal</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw task add &quot;&lt;title&gt;&quot;</code></td>
+<td>Adds a task</td>
+</tr>
+<tr>
+<td><code>gw task list</code></td>
+<td>Lists tasks</td>
+</tr>
+<tr>
+<td><code>gw task show &lt;key&gt;</code></td>
+<td>Shows one</td>
+</tr>
+<tr>
+<td><code>gw task start &lt;key&gt;</code></td>
+<td>Starts a golem on it</td>
+</tr>
+<tr>
+<td><code>gw task done &lt;key&gt;</code></td>
+<td>Closes it</td>
+</tr>
+</tbody>
+</table></div>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

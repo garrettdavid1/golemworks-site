@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing a brief · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Writing a brief</h1>
+    <p class="lede">A text file that tells a golem what to do, and its STATUS line.</p>
+<p>A brief is a text file with a golem's task. Use one for anything longer than a few lines. Markdown works well.</p>
+<h2>What to put in it</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A STATUS line, first</td>
+<td>STATUS: working: not started</td>
+</tr>
+<tr>
+<td>The goal</td>
+<td>Fix the date shown on the invoice page</td>
+</tr>
+<tr>
+<td>What done looks like</td>
+<td>The page shows the due date, and the tests pass</td>
+</tr>
+<tr>
+<td>Where to look</td>
+<td>The folder, files, links or error message</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>Do not change the database. Ask before pushing</td>
+</tr>
+<tr>
+<td>When to ask</td>
+<td>Ask me before adding a new library</td>
+</tr>
+</tbody>
+</table></div>
+<p>Write down what only you know. The golem cannot read your mind or your meetings.</p>
+<h2>The STATUS line</h2>
+<p>Make it the first line, written as <code>STATUS: &lt;state&gt;: &lt;one line&gt;</code>. Ask the golem to keep it up to date. Its card on the Board shows it.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>working</code></td>
+<td>The golem is busy</td>
+</tr>
+<tr>
+<td><code>waiting: &lt;what&gt;</code></td>
+<td>It waits on something other than you, such as a review or a time</td>
+</tr>
+<tr>
+<td><code>needs you: &lt;ask&gt;</code></td>
+<td>It needs an answer from you</td>
+</tr>
+<tr>
+<td><code>blocked: &lt;why&gt;</code></td>
+<td>It cannot go on</td>
+</tr>
+<tr>
+<td><code>done: &lt;result&gt;</code></td>
+<td>The task is finished</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Give it to a golem</h2>
+<ol>
+<li>Save the file somewhere that will not be cleaned up. Do not use a temporary folder.</li>
+<li>Press &quot;Launch Golem&quot;.</li>
+<li>Put the file's full path in &quot;Brief&quot; and leave &quot;Prompt&quot; empty. If you fill in both, the golem gets the prompt instead.</li>
+<li>Pick the workspace and flow, then press &quot;Launch&quot;.</li>
+</ol>
+<p>From a terminal, use <code>gw launch --brief &lt;file&gt; --workspace &lt;name&gt;</code>. To attach a brief to a golem that was launched without one, use <code>gw brief &lt;golem&gt; &lt;path&gt;</code>.</p>
+<p>&quot;Open brief&quot; on a card opens the file beside the golem's terminal.</p>
+<h2>One brief, one golem</h2>
+<p>Write a new file for each task. A launch is refused while another golem on the Board has the same brief. A line such as <code>Task: G-12</code> links the brief to that task, and a second golem for the same task is refused too. See <a href="/docs/tasks.html">Tasks</a>.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

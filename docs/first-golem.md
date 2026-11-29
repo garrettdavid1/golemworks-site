@@ -1,0 +1,36 @@
+# Your first golem
+
+## Launch
+
+Press "Launch Golem" in the sidebar (Ctrl+Shift+G), or finish setup, which opens the window for you.
+
+| Field | What to put |
+|---|---|
+| Prompt | What you want done. If you fill it in, the golem gets it instead of the brief |
+| Workspace | Where it starts and where its card sits |
+| Model | Which Claude model it uses |
+| Flow | The steps it follows. "Quick task" suits a small, clear job |
+| Brief | The path of a text file with the task, for anything longer than a few lines. Leave Prompt empty to use it |
+
+Claude Code may ask whether you trust the folder the first time. Answer in the golem's terminal.
+
+## Reading its card
+
+| State | Meaning |
+|---|---|
+| Working | It is busy |
+| Idle | It is waiting for input |
+| Needs you | It needs an answer or an approval: a question, a permission, a gate, folder trust or a blocked brief. See "Asks and approvals" |
+| Waiting | It is waiting on something it named, such as a review or a time |
+| Queued for Heavy Load | It is waiting its turn to run tests or a build |
+| Done | Its task is finished |
+| Parked | It was stopped to free the computer. Resume continues the conversation |
+| Exited | Its session ended |
+
+Click a card to see the golem's terminal and type to it.
+
+Parked and waiting golems move from the Board to the Standby page. A done golem with nothing left over is closed after 10 quiet minutes and listed under Completed.
+
+## The STATUS line
+
+Make the first line of a brief `STATUS: <state>: <one line>`, and ask the golem to keep it up to date. The card shows it. States are `working`, `waiting: <what>`, `needs you: <ask>`, `blocked: <why>` and `done: <result>`.

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When something is wrong · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>When something is wrong</h1>
+    <p class="lede">Common problems and what to try.</p>
+<p>Start with <code>gw status</code>. It says whether golemd is running and how many golems need you.</p>
+<h2>The app and golemd</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;golemd unreachable, retrying&quot;</td>
+<td>Wait a minute. Close the window and open Golemworks again. Then try <code>gw restart</code></td>
+</tr>
+<tr>
+<td>Golemworks seems stuck</td>
+<td>Settings &gt; golemd &gt; &quot;Restart golemd&quot;</td>
+</tr>
+<tr>
+<td>Still failing</td>
+<td>Settings &gt; golemd shows where the log file is</td>
+</tr>
+<tr>
+<td>Stray processes slow the computer</td>
+<td>Run <code>gw doctor</code></td>
+</tr>
+<tr>
+<td>An update failed</td>
+<td>The app goes back to the previous version. Settings &gt; golemd shows the reason</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Setup and golems</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code &quot;Not found&quot;</td>
+<td>Install it from code.claude.com, open a new terminal, run <code>claude</code> once, then press &quot;Check again&quot;</td>
+</tr>
+<tr>
+<td>&quot;Not signed in&quot;</td>
+<td>Run <code>claude</code> and sign in, then press &quot;Check again&quot;</td>
+</tr>
+<tr>
+<td>git &quot;Not found&quot;</td>
+<td>Install it from git-scm.com</td>
+</tr>
+<tr>
+<td><code>gw</code> is not recognized</td>
+<td>Open a new terminal. Add it in setup's &quot;gw on PATH&quot; step</td>
+</tr>
+<tr>
+<td>Golems fail to start on Windows</td>
+<td>Smart App Control may be blocking this build, which is not code-signed</td>
+</tr>
+<tr>
+<td>A golem says Needs you</td>
+<td>Open it and answer. It may be asking you to trust a folder</td>
+</tr>
+<tr>
+<td>A golem stopped working</td>
+<td>Check the usage bars. At a plan limit, work pauses until the limit resets</td>
+</tr>
+<tr>
+<td>A golem exited or is Parked</td>
+<td>Press Resume, or run <code>gw resume &lt;golem&gt;</code></td>
+</tr>
+<tr>
+<td>Several exited without you closing them</td>
+<td>Run <code>gw resume --all</code></td>
+</tr>
+<tr>
+<td>Golems did not come back after a restart</td>
+<td>Resume each from its card</td>
+</tr>
+<tr>
+<td>A &quot;Golems paused&quot; banner shows</td>
+<td>Unpause</td>
+</tr>
+<tr>
+<td>Tests or a build wait in a queue</td>
+<td>Only so many run at once. See the &quot;Heavy-job slots&quot; setting under Settings &gt; General</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Phone</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not paired</td>
+<td>Pair in Settings &gt; Mobile</td>
+</tr>
+<tr>
+<td>Not connected, retrying</td>
+<td>Check this computer's internet connection and that golemd is running</td>
+</tr>
+<tr>
+<td>Revoked from Mobile</td>
+<td>Pair again</td>
+</tr>
+<tr>
+<td>This computer isn't approved yet</td>
+<td>Approve it in Settings &gt; Account</td>
+</tr>
+<tr>
+<td>A pairing code is refused</td>
+<td>A code works once, for 10 minutes. Get a new one</td>
+</tr>
+</tbody>
+</table></div>
+<h2>More help</h2>
+<p>See <a href="/docs/asks-and-approvals.html">Asks and approvals</a>.</p>
+<p>See <a href="/docs/plans-and-accounts.html">Plans and Claude accounts</a>.</p>
+<p>See <a href="/docs/phone.html">Phone</a>.</p>
+<p>See <a href="/docs/browser-extension.html">Browser extension</a>.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

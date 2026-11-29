@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install on Windows · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Install on Windows</h1>
+    <p class="lede">The install command, the zip download, unsigned-app warnings and uninstall.</p>
+<p>You need 64-bit Windows 10 or 11. First set up Claude Code and git. See <a href="/docs/before-you-install.html">Before you install</a>.</p>
+<h2>Install with the command (recommended)</h2>
+<ol>
+<li>In Mobile on your phone, open Settings &gt; Install on a computer.</li>
+<li>Press &quot;Show install command&quot; and copy the Windows (PowerShell) line.</li>
+<li>Get that line to your computer. You can also open Mobile in a browser on the computer and sign in there with your phone's passkey.</li>
+<li>Open PowerShell, paste the line and press Enter.</li>
+</ol>
+<p>No administrator prompt is needed. Golemworks starts when it finishes and appears in the Start menu, and <code>gw</code> works in new terminals. The command works for 24 hours and 3 downloads. Do not share it. If it has expired, show a new one. An install made this way can also update itself, if you turn on &quot;Update automatically&quot;.</p>
+<h2>Install from the zip</h2>
+<p>Golemworks also has a download page for signed-in accounts, with a zip for Windows. A zip you unpack by hand does not update itself.</p>
+<ol>
+<li>Right-click the zip, choose Properties, check Unblock and click OK.</li>
+<li>Unzip into a folder you will keep, then run Golemworks.exe.</li>
+</ol>
+<h2>Warnings for an unsigned app</h2>
+<p>These builds are not code signed, so Windows cannot tell you who published them. Only continue with a file or command from your own account.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Windows protected your PC&quot;</td>
+<td>Click &quot;More info&quot;, then &quot;Run anyway&quot;</td>
+</tr>
+<tr>
+<td>The install command says Smart App Control is on</td>
+<td>Nothing was installed. Windows blocks unsigned apps and cannot allow just this one</td>
+</tr>
+<tr>
+<td>A warning that Smart App Control is evaluating</td>
+<td>It installs now, but Windows may block it later</td>
+</tr>
+</tbody>
+</table></div>
+<p>You can turn Smart App Control off under Windows Security &gt; App &amp; browser control. That lowers protection for the whole PC. If you are not comfortable with that, wait for a signed build.</p>
+<h2>Uninstall</h2>
+<p>There is no uninstaller. Finish or close your golems first.</p>
+<ol>
+<li>If the computer is paired, press &quot;Revoke&quot; for it in Mobile under Settings &gt; Workshops.</li>
+<li>In a terminal, run <code>gw autostart off</code>. If you ever ran <code>gw watchdog install</code>, also run <code>gw watchdog uninstall</code>.</li>
+<li>Close the Golemworks window, then run <code>gw stop --all</code>.</li>
+<li>Delete the folder %LOCALAPPDATA%\Programs\Golemworks (or the folder you unzipped into) and the Golemworks shortcut in the Start menu.</li>
+<li>Search Windows for &quot;environment variables for your account&quot; and remove any Golemworks entry from Path.</li>
+</ol>
+<p>Your settings, flows and history are in %APPDATA%\Golemworks. Deleting it removes your settings, flows, history, files sent from your phone and the sign-in folders of added Claude accounts. Delete it only if you want them gone, and first copy out any documents you keep there. If you let your own Claude Code sessions use this guide, also delete the golemworks-help folder in your Claude Code skills folder.</p>
+<p>Done installing? See <a href="/docs/first-run.html">First run</a>.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,44 @@
+# Plugins and skills
+
+A skill is a set of instructions Claude Code can follow for one kind of job. Skills come in plugins. A plugin that is on is available to every golem in every workspace, unless a workspace limit leaves it out. Open Plugins in the sidebar.
+
+## What ships with Golemworks
+
+One plugin is built in and stays on. Its skills:
+
+| Skill | What it does |
+|---|---|
+| fleet | Lets a golem launch, message and close other golems |
+| close-session | Checks the work, then closes the golem when you ask |
+| golemworks-help | Answers questions about Golemworks from this guide |
+| walkthrough-pr | Walks you through a pull request's changes |
+
+## Add a plugin
+
+Only add plugins from people you trust. Their instructions guide your golems.
+
+1. On the Plugins page, under "Plugin sources", enter a name and a git URL or a folder. A branch or tag is optional.
+2. Press "Add source". Private repositories use your own git sign-in.
+3. Press Browse on the source, then Load on the plugin you want.
+
+## Versions
+
+Each plugin is pinned to one version. Golems already running keep the version they started with.
+
+| Button | What it does |
+|---|---|
+| On or Off | Makes the plugin available or not |
+| Update | Takes the source's current version for new golems |
+| Unload | Removes the plugin |
+
+## Limit a workspace
+
+Under "Workspace limits", untick plugins a workspace should not get. You can also list `plugin:skill` names to keep only those skills there. Limits only take away.
+
+## "shadowed by ~/.claude"
+
+You also have this plugin turned on in your own Claude Code settings, so golems run that copy. Turn it off there to use the version pinned here.
+
+## From a terminal
+
+`gw plugins` lists loaded plugins, sources and limits.

@@ -1,0 +1,49 @@
+# The Board
+
+The Board is the main screen. Your Overlord is at the top, then any watchers (golems that keep an eye on something), then your golems.
+
+## A card
+
+A card shows the golem's name, workspace, place in the list, last activity, flow, steps, latest activity and STATUS line. Click it to open the golem's terminal. Drag cards to reorder them, or use Alt+Up and Alt+Down. "Open brief" and "Artifacts" open its files. "Park" ends its session to free the computer, and "Resume" continues the conversation. To close a golem, open it, press "Close", then press "Close?".
+
+| State | Meaning |
+|---|---|
+| Working | It is busy |
+| Idle | It is waiting for input |
+| Listening | Your Overlord is waiting for your next message |
+| Needs you | It needs your answer or approval |
+| Waiting | It is waiting on something it named |
+| Queued for Heavy Load | It is waiting for a slot to run tests or a build |
+| Done | Its task is finished |
+| Parked | Stopped on purpose until you press "Resume" |
+| Exited | Its session ended |
+
+## Standby and Completed
+
+Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with `gw standby add`. A golem that needs you stays on the Board.
+
+Completed lists closed golems, newest first, with Purpose, Did, Result and "Details". A Done golem closes by itself after 10 quiet minutes. Change this in Settings > General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.
+
+## Slots and caps
+
+Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The "Slots" meters appear when jobs use them. Set "Heavy-job slots" in Settings > General. The default is 2. "Caps" show active golems against each workspace's limit. See "Workspaces".
+
+## Usage meters
+
+At the bottom of the sidebar, "Weekly" shows how much of your Claude plan's week is used, with a mark for an even pace. If your plan has a 5-hour limit, turn on "Show the 5-hour usage window" in Settings. "stale" means no golem has replied lately. "System" shows disk and memory.
+
+## Sidebar
+
+| Item | What it holds |
+|---|---|
+| Board | Active, Standby, Completed and Other Tabs (documents and plain terminals) |
+| PR Walkthroughs | Guided reviews of pull requests golems opened. You can turn it off in Settings |
+| Waiting on you | Everything that needs your answer. See "Asks and approvals" |
+| Tasks | Your to-do list. See "Tasks" |
+| Artifacts | Pages and documents golems published |
+| Flows | Steps golems follow. See "Flows and gates" |
+| Plugins | Skills your golems can use |
+| Files | Your documents folder |
+| Settings | App settings |
+
+Lower down are "Pause all golems", "Launch Golem" (the arrow beside it offers a plain terminal) and "Open document".

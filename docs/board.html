@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Board · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>The Board</h1>
+    <p class="lede">Golem cards and states, Standby, Completed, slots, caps, usage and the sidebar.</p>
+<p>The Board is the main screen. Your Overlord is at the top, then any watchers (golems that keep an eye on something), then your golems.</p>
+<h2>A card</h2>
+<p>A card shows the golem's name, workspace, place in the list, last activity, flow, steps, latest activity and STATUS line. Click it to open the golem's terminal. Drag cards to reorder them, or use Alt+Up and Alt+Down. &quot;Open brief&quot; and &quot;Artifacts&quot; open its files. &quot;Park&quot; ends its session to free the computer, and &quot;Resume&quot; continues the conversation. To close a golem, open it, press &quot;Close&quot;, then press &quot;Close?&quot;.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Working</td>
+<td>It is busy</td>
+</tr>
+<tr>
+<td>Idle</td>
+<td>It is waiting for input</td>
+</tr>
+<tr>
+<td>Listening</td>
+<td>Your Overlord is waiting for your next message</td>
+</tr>
+<tr>
+<td>Needs you</td>
+<td>It needs your answer or approval</td>
+</tr>
+<tr>
+<td>Waiting</td>
+<td>It is waiting on something it named</td>
+</tr>
+<tr>
+<td>Queued for Heavy Load</td>
+<td>It is waiting for a slot to run tests or a build</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>Its task is finished</td>
+</tr>
+<tr>
+<td>Parked</td>
+<td>Stopped on purpose until you press &quot;Resume&quot;</td>
+</tr>
+<tr>
+<td>Exited</td>
+<td>Its session ended</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Standby and Completed</h2>
+<p>Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with <code>gw standby add</code>. A golem that needs you stays on the Board.</p>
+<p>Completed lists closed golems, newest first, with Purpose, Did, Result and &quot;Details&quot;. A Done golem closes by itself after 10 quiet minutes. Change this in Settings &gt; General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.</p>
+<h2>Slots and caps</h2>
+<p>Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The &quot;Slots&quot; meters appear when jobs use them. Set &quot;Heavy-job slots&quot; in Settings &gt; General. The default is 2. &quot;Caps&quot; show active golems against each workspace's limit. See <a href="/docs/workspaces.html">Workspaces</a>.</p>
+<h2>Usage meters</h2>
+<p>At the bottom of the sidebar, &quot;Weekly&quot; shows how much of your Claude plan's week is used, with a mark for an even pace. If your plan has a 5-hour limit, turn on &quot;Show the 5-hour usage window&quot; in Settings. &quot;stale&quot; means no golem has replied lately. &quot;System&quot; shows disk and memory.</p>
+<h2>Sidebar</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board</td>
+<td>Active, Standby, Completed and Other Tabs (documents and plain terminals)</td>
+</tr>
+<tr>
+<td>PR Walkthroughs</td>
+<td>Guided reviews of pull requests golems opened. You can turn it off in Settings</td>
+</tr>
+<tr>
+<td>Waiting on you</td>
+<td>Everything that needs your answer. See <a href="/docs/asks-and-approvals.html">Asks and approvals</a></td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>Your to-do list. See <a href="/docs/tasks.html">Tasks</a></td>
+</tr>
+<tr>
+<td>Artifacts</td>
+<td>Pages and documents golems published</td>
+</tr>
+<tr>
+<td>Flows</td>
+<td>Steps golems follow. See <a href="/docs/flows.html">Flows and gates</a></td>
+</tr>
+<tr>
+<td>Plugins</td>
+<td>Skills your golems can use</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>Your documents folder</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>App settings</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lower down are &quot;Pause all golems&quot;, &quot;Launch Golem&quot; (the arrow beside it offers a plain terminal) and &quot;Open document&quot;.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

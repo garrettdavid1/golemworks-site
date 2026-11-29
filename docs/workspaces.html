@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workspaces · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Workspaces</h1>
+    <p class="lede">Group golems, set where they start and limit how many are active.</p>
+<p>A workspace is a named group of golems with the folder they start in. One per project or repository works well. &quot;General&quot; is used when you pick nothing.</p>
+<h2>Add one</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Settings &gt; Workspaces</td>
+<td>Under &quot;Add new workspace&quot;, give it a name and the folder it starts in</td>
+</tr>
+<tr>
+<td>&quot;Launch Golem&quot;</td>
+<td>In the Workspace list, choose &quot;+ Add new workspace&quot; and type a name</td>
+</tr>
+</tbody>
+</table></div>
+<p>Add it in Settings if you want to keep it. That saves its folder and keeps it in the list.</p>
+<h2>Settings for each workspace</h2>
+<p>Open Settings &gt; Workspaces.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Starts in</td>
+<td>The folder its golems start in. Empty means the working directory for new golems</td>
+</tr>
+<tr>
+<td>Default flow</td>
+<td>The flow chosen for a golem launched here with a task. With none set, &quot;Standard task&quot; is used</td>
+</tr>
+<tr>
+<td>Claude account</td>
+<td>Shown when you have more than one. Its golems run on that account</td>
+</tr>
+<tr>
+<td>Launch defaults</td>
+<td>Shown for reading only. They are set with <code>gw workspace</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The Launch Golem window shows &quot;Starts in&quot;, so you can check the folder before you launch.</p>
+<p>Other pages hold more choices for a workspace:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which plugins and skills its golems get</td>
+<td>Plugins page, &quot;Workspace limits&quot;</td>
+</tr>
+<tr>
+<td>Send only names and steps to your phone</td>
+<td>Settings &gt; Mobile. See <a href="/docs/phone.html">Phone</a></td>
+</tr>
+<tr>
+<td>Whether its tasks show on this computer</td>
+<td>Settings &gt; General, &quot;Task workspaces shown&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Limit how many golems are active</h2>
+<p>Set a cap from a terminal:</p>
+<pre><code>gw workspace &lt;name&gt; --max 3
+</code></pre>
+<p>Use <code>none</code> instead of the number to remove it. A golem counts while it is working, holds a heavy job slot or is still starting. Waiting golems do not count. A launch over the cap is refused. The Board shows each capped workspace under &quot;Caps&quot;. See <a href="/docs/board.html">The Board</a>.</p>
+<h2>Move a golem</h2>
+<p>Run <code>gw move &lt;golem&gt; --workspace &lt;name&gt;</code>. The golem keeps running.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The gw command · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>The gw command</h1>
+    <p class="lede">The few commands you are likely to type.</p>
+<p><code>gw</code> drives Golemworks from a terminal. You do not need it to use the app. Setup's &quot;gw on PATH&quot; step makes it available. Open a new terminal after adding it.</p>
+<h2>Look around</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw docs</code></td>
+<td>Lists these guide pages</td>
+</tr>
+<tr>
+<td><code>gw docs search &lt;words&gt;</code></td>
+<td>Searches them</td>
+</tr>
+<tr>
+<td><code>gw status</code></td>
+<td>Says whether golemd is running and how many golems need you</td>
+</tr>
+<tr>
+<td><code>gw list</code></td>
+<td>Lists your golems and their states</td>
+</tr>
+<tr>
+<td><code>gw usage</code></td>
+<td>Shows plan usage</td>
+</tr>
+<tr>
+<td><code>gw waiting</code></td>
+<td>Lists what is waiting on you</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Work with golems</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw launch --brief &lt;file&gt; --workspace &lt;name&gt;</code></td>
+<td>Starts a golem on a brief</td>
+</tr>
+<tr>
+<td><code>gw chat</code></td>
+<td>Chat with the Overlord in the terminal. Ctrl+C leaves</td>
+</tr>
+<tr>
+<td><code>gw resume &lt;golem&gt;</code></td>
+<td>Starts an exited or parked golem again</td>
+</tr>
+<tr>
+<td><code>gw park &lt;golem&gt;</code></td>
+<td>Stops a golem to free the computer. It stays on the Board</td>
+</tr>
+<tr>
+<td><code>gw close &lt;golem&gt;</code></td>
+<td>Ends a golem and removes it from the Board</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use the golem's name as <code>gw list</code> shows it.</p>
+<h2>Look after the app</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw restart</code></td>
+<td>Restarts golemd safely</td>
+</tr>
+<tr>
+<td><code>gw stop</code></td>
+<td>Stops golemd</td>
+</tr>
+<tr>
+<td><code>gw autostart on</code></td>
+<td>Starts golemd when you log in</td>
+</tr>
+<tr>
+<td><code>gw update</code></td>
+<td>Shows the version and the last update</td>
+</tr>
+<tr>
+<td><code>gw doctor</code></td>
+<td>Looks for stray processes and says how to end them</td>
+</tr>
+<tr>
+<td><code>gw tokens save on</code></td>
+<td>Turns token saving on</td>
+</tr>
+</tbody>
+</table></div>
+<p>Golems use many more commands among themselves. You can ignore those.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

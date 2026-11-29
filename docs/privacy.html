@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy and encryption · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Privacy and encryption</h1>
+    <p class="lede">What stays on your computer and what your phone hub receives.</p>
+<h2>What stays on your computer</h2>
+<p>Your repositories, golem terminals, settings and history stay on your computer, except as listed below. Golemworks does not read your Claude credentials. For accounts you add, Claude Code keeps its sign-in in a folder Golemworks creates.</p>
+<h2>What goes to other services</h2>
+<p>Claude Code sends your work to Anthropic under your own sign-in. With Remote Control on, golems are also reachable through it. Update checks, plugin sources and pull request checks contact their servers. Spoken replies send the reply text to ElevenLabs, only if you add your own key.</p>
+<h2>What your phone hub receives</h2>
+<p>Nothing goes to a hub until you pair. After that, it receives what your phone shows, including some code and file content.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>What is in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Golems</td>
+<td>Names, workspace, flow, steps, state, STATUS line and its history</td>
+</tr>
+<tr>
+<td>Asks</td>
+<td>Questions, options, plan text, and permission requests with the command, file path or web address</td>
+</tr>
+<tr>
+<td>Overlord chat</td>
+<td>Your messages, its replies, question cards, command output and attached file names</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>The list of published Artifacts. The text of a Markdown file when you open it on your phone</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>Tasks, Waiting on you items, finished golems' purpose and results, command names, usage, disk and memory, Claude account names</td>
+</tr>
+</tbody>
+</table></div>
+<p>Commands, plan text, command output and published Markdown can contain code.</p>
+<p>Files you attach on your phone pass through the hub to your computer, which keeps them for 30 days.</p>
+<h2>Encryption and approving devices</h2>
+<p>You approve each new computer or phone from a device that is already approved. Both screens show a 12-character code. Choose &quot;They match&quot; only if they are the same.</p>
+<p>See <a href="/docs/phone.html">Phone</a>.</p>
+<p>Once this computer is approved, it encrypts what your phone reads, so the hub stores it without being able to read it. The hub can still tell that your computer is connected and when it sends. Tasks are encrypted when your account requires encryption.</p>
+<p>If your account requires encryption, the hub takes nothing from a computer that is not approved. If encryption is off, the information above goes unencrypted. Check Settings &gt; Account.</p>
+<h2>&quot;Names and steps only&quot;</h2>
+<p>Your Overlord's chat is still sent, and it can describe golems in a workspace set this way. To stop that, turn it on for the Overlord's workspace too.</p>
+<p>Turn this on for a workspace under Settings &gt; Mobile. Its golems still send names, workspace, flow, steps and state. They leave out the STATUS line, the text of questions and results, and file contents. You cannot approve their permissions or send them attachments from the phone.</p>
+<p>Names and titles can still be seen, so keep private details out of them. Once paired, you turn this off under Settings &gt; Account or in Mobile, with Windows Hello or Touch ID.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>

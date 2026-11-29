@@ -1,0 +1,52 @@
+# Flows and gates
+
+A flow is a list of steps a golem follows. A gate is a step that holds the golem until you approve it.
+
+## Flows you start with
+
+| Flow | For |
+|---|---|
+| Standard task | The built-in flow, used when a workspace has no default |
+| Change in a repo | A code change in its own worktree, tested, opened as a pull request |
+| Research and write up | A question answered from sources and written up |
+| Quick task | A small, clear job done and checked |
+
+The last three are added by first-time setup. None of these four has a gate until you add one.
+
+## Use a flow
+
+Pick it in "Flow" when you press "Launch Golem", or choose "None". On a running golem's card, use "Start flow" or "Change flow", and choose a starting step or "Let the golem decide". "Pause flow", "Resume flow" and "Open flow" are on the card too. To take a flow off, press "Change flow", then "Remove flow". The card shows the step the golem is on.
+
+## Make or change one
+
+Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "Delete" on a row. A flow has a name, a description, an optional workspace and its steps in order. Flows share steps, so editing a step changes every flow that uses it. A golem already running keeps the version it started with.
+
+| Step field | Use |
+|---|---|
+| What the step does | Instructions, One skill, Skills in order, Loop, or Gate |
+| Instructions | What to do. For a gate, what you are approving |
+| Done when | How the golem knows the step is finished |
+| Warn after | Minutes before the step's time is highlighted. Empty means 30 |
+| Check command | Optional. The step is done only when this command succeeds. Not for gates |
+
+## Add a gate
+
+1. Create a step and set "What the step does" to "Gate (the operator approves)". The operator is you.
+2. Say in "Instructions" what you want to approve.
+3. Add it to a flow where the golem should stop, such as before it pushes.
+
+## Answer a gate
+
+The golem stops and its card shows the gate. It cannot approve its own gate.
+
+| Where | Approve | Send back |
+|---|---|---|
+| The card | "Approve" | "Reject", then say what to change |
+| Waiting on you | "Approve" | Type the reason and press "Send" |
+| A terminal | `gw flow <golem> approve` | `gw flow <golem> reject --note "<what to change>"` |
+
+After a rejection the golem reworks the step and asks again. See "Asks and approvals".
+
+## Share flows
+
+`gw flows export <file>` saves your flows and `gw flows import <file>` adds them.
