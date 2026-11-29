@@ -37,6 +37,8 @@ A message reads Not sent when, for example, text you left in the Overlord's inpu
 
 When it asks something, a card shows the options. Pick one or answer in your own words. "Not now" puts the question at the end of the queue. If Chat says a menu is open that it cannot show, open the Terminal view and answer there.
 
+When the Overlord's header reads "Needs you: ..." with its question, click it: Chat opens with that question on the card, with what it is about, what each option does and costs, and which one it recommends. Your answer goes to the Overlord as your message, and its Needs you clears.
+
 You can also chat from a terminal with `gw chat`. To chat from your phone:
 
 See "Phone".

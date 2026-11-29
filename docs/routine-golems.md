@@ -74,6 +74,6 @@ Tell the golem it is a routine golem, or run `gw watcher <golem> on`. A golem wh
 
 A golem reports each check with `gw tick self "<what it found>" --every <minutes>`. If it takes planned breaks, tell it to add `--next <HH:MM>` before each one, so the row does not turn amber overnight.
 
-## What this does not do yet
+## On your phone
 
-Mobile does not show saved routine golems yet.
+On Mobile, each routine golem shows under Routine Golems on the Active view with **Run now** and **Pause** or **Resume** (Face ID, like Unpause). Adding and changing them stays on your computer. Output from a command check stays on your computer, and so does a run's result line where the workspace sends names and steps only.
