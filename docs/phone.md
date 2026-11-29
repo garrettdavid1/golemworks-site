@@ -2,6 +2,14 @@
 
 Mobile shows your golems away from your desk and lets you answer them. It is optional. Each golem in its list shows the model it runs and its effort level, as its card does on the computer.
 
+## The tour
+
+A new account with no computer paired is walked through Mobile once: Fleet, Waiting on you, Tasks, pairing, installing, approving and notifications. Skip it any time, and run it again from Settings > General with "Take the tour".
+
+## Get Golemworks onto a computer
+
+Settings > Mobile > Install on a computer gives a command to run there, and links the download page with the builds and a setup guide. On the computer, sign in to Mobile in its browser first, then open that page.
+
 ## Pair
 
 1. First time: open the sign-up link you were given and choose "Create my account". This saves a passkey, a sign-in kept on your device and unlocked with Face ID, Touch ID or Windows Hello. There is no password or email.
