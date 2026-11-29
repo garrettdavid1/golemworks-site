@@ -4,7 +4,7 @@ There are builds for Apple silicon (M1 or newer) and for Intel Macs. First set u
 
 ## Install with the command (recommended)
 
-1. In Mobile on your phone, open Settings > Install on a computer.
+1. In Mobile on your phone, open Settings > Mobile > Install on a computer.
 2. Press "Show install command" and copy the Mac (Terminal) line.
 3. Get that line to your Mac. You can also open Mobile in a browser on the Mac and sign in there with your phone's passkey.
 4. Open Terminal, paste the line and press Return.
@@ -33,7 +33,7 @@ If macOS says the app is damaged, run this in Terminal, then open it again. Only
 
 There is no uninstaller. Finish or close your golems first.
 
-1. If the Mac is paired, press "Revoke" for it in Mobile under Settings > Workshops.
+1. If the Mac is paired, press "Revoke" for it in Mobile under Settings > Mobile.
 2. In Terminal, run `gw autostart off`.
 3. Quit Golemworks, then run `gw stop --all`.
 4. Move Golemworks.app to the Trash, from the Applications folder it is in.

@@ -24,7 +24,7 @@ Do this on the first day, so a lost phone does not lock you out.
 
 | To add | Do this |
 |---|---|
-| Another phone or tablet | In Mobile, under Settings > This device, press "Invite a device" and open the link on the other device. The link works once |
+| Another phone or tablet | In Mobile, under Settings > Account > This device, press "Invite a device" and open the link on the other device. The link works once |
 | Your computer | After pairing it, open Settings > Account on the computer. Press "Add this computer" if it is offered, then approve it in Mobile |
 
 A new device may also need approval before it can show your golems. Approve it from a device you already use, and check that both show the same code. See "Phone".
@@ -33,9 +33,9 @@ A new device may also need approval before it can show your golems. Approve it f
 
 If you still have another signed-in device:
 
-1. In Mobile, open Settings > This device. On the computer, it is "Passkeys" under Settings > Account.
+1. In Mobile, open Settings > Account. On the computer, it is "Passkeys" under Settings > Account.
 2. Press "Remove" beside the lost phone's passkey. This signs it out.
-3. In Mobile, under Settings > Your devices, press "Remove" beside the lost phone.
+3. In Mobile, under Settings > Account > Your devices, press "Remove" beside the lost phone.
 
 You cannot remove your last passkey, so add another one first. If your new phone shares the lost phone's passkey through a password manager, add a new passkey before you remove the old one.
 

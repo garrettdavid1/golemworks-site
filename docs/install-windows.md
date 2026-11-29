@@ -4,7 +4,7 @@ You need 64-bit Windows 10 or 11. First set up Claude Code and git. See "Before 
 
 ## Install with the command (recommended)
 
-1. In Mobile on your phone, open Settings > Install on a computer.
+1. In Mobile on your phone, open Settings > Mobile > Install on a computer.
 2. Press "Show install command" and copy the Windows (PowerShell) line.
 3. Get that line to your computer. You can also open Mobile in a browser on the computer and sign in there with your phone's passkey.
 4. Open PowerShell, paste the line and press Enter.
@@ -34,7 +34,7 @@ You can turn Smart App Control off under Windows Security > App & browser contro
 
 There is no uninstaller. Finish or close your golems first.
 
-1. If the computer is paired, press "Revoke" for it in Mobile under Settings > Workshops.
+1. If the computer is paired, press "Revoke" for it in Mobile under Settings > Mobile.
 2. In a terminal, run `gw autostart off`. If you ever ran `gw watchdog install`, also run `gw watchdog uninstall`.
 3. Close the Golemworks window, then run `gw stop --all`.
 4. Delete the folder %LOCALAPPDATA%\Programs\Golemworks (or the folder you unzipped into) and the Golemworks shortcut in the Start menu.
