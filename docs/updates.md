@@ -13,9 +13,15 @@ A new Windows version reaches the hub once each change passes its tests, usually
 
 See "Phone".
 
+## Instructions from your hub
+
+Your Overlord's full instructions and some golem skills, such as PR walkthroughs, come from your hub rather than the app. Once this computer is paired, Golemworks downloads the newest ones and checks every few hours for newer ones, so they can improve between app updates. Your Overlord is told when its instructions change.
+
+Before you pair, the app uses shorter starter instructions. Golemworks keeps the last instructions it downloaded and uses them when the hub can't be reached.
+
 ## The year of updates
 
-A purchase includes 12 months of updates, and renewing is optional. When they end, the app shows "Updates ended on (date). Renew to get newer versions." The version you have keeps working. The download page offers the newest version your updates cover.
+A purchase includes 12 months of updates and hub service, and renewing is optional. When they end, the app shows "Updates ended on (date). Renew to get newer versions." The version you have, and the instructions it already downloaded, keep working. New versions, new instructions and the phone app stop until you renew. The download page offers the newest version your updates cover.
 
 ## Move to another computer
 

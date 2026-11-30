@@ -31,7 +31,7 @@ A golem does not close your task. It says the work is done and shows why. Press 
 
 ## Where else tasks show
 
-Due and high priority tasks also appear on Waiting on you. When your computer is paired, tasks are shared with Mobile and your other computers. Changes made offline wait until the connection returns. An urgent or high task of yours notifies your phone once.
+Due and high priority tasks also appear on Waiting on you. When your computer is paired, tasks are shared with Mobile and your other computers. Changes made offline wait until the connection returns. An urgent task of yours notifies your phone once, when it is made or raised to urgent; high ones come together in one notification at the summary times (8 AM and 5 PM unless you change them). A task made over a day ago never notifies on its own, and when more than 3 arrive within a minute they come as one notification that says how many.
 
 To hide some workspaces' tasks on this computer, use Settings > General, "Task workspaces shown". Nothing is deleted.
 

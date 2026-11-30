@@ -19,11 +19,11 @@ Settings > Mobile > Install on a computer gives a command to run there, and link
 
 ## Approve the computer
 
-Pairing alone shows nothing until you approve the computer, so that nobody can add a device of their own.
+Pairing alone shows nothing until you approve the computer, so that nobody can add a device of their own. Pairing asks Mobile for approval itself, and the screen you paired from (setup's Mobile step or Settings > Mobile) goes straight on to approving.
 
-1. On the computer, open Settings > Account. If it offers "Ask Mobile to approve it", click that.
-2. In Mobile, tap Start on the request.
-3. Check that both screens show the same 12-character code, then choose "They match" on both. The computer opens a small window: click "They match" there too.
+1. In Mobile, tap Start on the request.
+2. Check that both screens show the same 12-character code, then choose "They match" on both. The computer opens a small window: click "They match" there too.
+3. If Mobile shows no request, or it was dropped (They don't match, Not mine, or nobody finished it within 10 minutes), click "Try again" or "Ask Mobile to approve it" on the computer. Settings > Account shows the same steps any time until the computer is approved.
 
 ## Home Screen and notifications (iPhone)
 

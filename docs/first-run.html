@@ -16,16 +16,20 @@
     <p class="lede">What each setup step asks for.</p>
 <p>The first time Golemworks opens, it walks you through setup.</p>
 <ol>
+<li><strong>License agreement.</strong> The Golemworks End User License Agreement. Read it, then tick &quot;I have read and agree&quot;. The box starts unticked, and setup goes no further until you tick it. Golemworks keeps which version you agreed to and the date.</li>
 <li><strong>Claude Code and git.</strong> Checks that Claude Code is installed and signed in and that git is there. Fix anything marked &quot;Not found&quot; or &quot;Not signed in&quot; for those two, then press Check again. Next stays off until they pass. The GitHub CLI line is optional and may stay &quot;Not found&quot;.</li>
 <li><strong>Plan limits.</strong> A note about running many golems on one plan. Press &quot;I understand&quot;.</li>
 <li><strong>Smart App Control</strong> (Windows only). If it is on, it blocks apps that are not code-signed, and golems may fail to start.</li>
 <li><strong>You and your workspace.</strong> What golems should call you (optional), the folder where your repositories live, and your first workspace with its folder.</li>
 <li><strong>gw on PATH.</strong> Lets you type <code>gw</code> in a terminal. Golems find it without this. You can skip it. On the same screen you can let your own Claude Code sessions, outside Golemworks, use this guide: it adds one small skill to your Claude Code skills folder.</li>
-<li><strong>Mobile.</strong> Pair your phone now, or press &quot;Skip for now&quot; and pair later in Settings &gt; Mobile. See the <a href="/docs/phone.html">Phone</a> page.</li>
+<li><strong>Mobile.</strong> Pair your phone now, or press &quot;Skip for now&quot; and pair later in Settings &gt; Mobile. After pairing, the same screen asks Mobile to approve this computer: tap Start in Mobile, check the 12-character code is the same on both screens, and choose &quot;They match&quot; on both. Next opens once the computer is approved. &quot;Skip for now&quot; leaves approving for later, in Settings &gt; Account. See the <a href="/docs/phone.html">Phone</a> page.</li>
 <li><strong>Starter flows.</strong> Three starter flows are added. Press &quot;Finish and launch a golem&quot;.</li>
 </ol>
 <p>Finishing starts the Overlord and opens the launch window with a sample brief: a read-only tour of your workspace folder.</p>
 <p>When you close that window, a short tour points out the main parts of Golemworks. Press &quot;Skip the tour&quot; to leave it.</p>
+<h2>When the license changes</h2>
+<p>If you set Golemworks up before it had a license agreement, or an update brings a new version of it, Golemworks shows only the agreement when it next opens, over the Board. Tick the box and press &quot;Agree and continue&quot;. The rest of setup is not repeated.</p>
+<p>A short license notice ships with Golemworks as the LICENSE file in its install folder.</p>
 <h2>Doing it again</h2>
 <p>Settings &gt; General has &quot;Take the tour&quot; and &quot;Open setup again&quot;. Reopened setup shows the checks, &quot;gw on PATH&quot; and Mobile; &quot;Close setup&quot; or Escape leaves it.</p>
     <p><a href="/docs/">All topics</a></p>

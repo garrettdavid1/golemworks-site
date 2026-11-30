@@ -6,8 +6,11 @@ The "Golemworks tab cleanup" extension is optional. It closes browser tabs you n
 |---|---|
 | PR walkthrough pages | The pull request is merged or closed, or a newer walkthrough replaced it |
 | Claude Artifact pages from golems | Every golem that used the page has closed |
+| Any page in a golem's Claude in Chrome tab group, such as Slack | The golem that browsed in that group has closed, within the last week |
 
-It does not close the tab you are on or a pinned tab, and it does not bring the browser forward. A tab you are on may close after you switch away. It works in Chrome, Edge and Brave.
+It does not close the tab you are on or a pinned tab, and it does not bring the browser forward. A tab you are on may close after you switch away. Tabs outside a tab group, and your own tab groups, are never closed: only a group a golem's own browser tool reported as its own. Drag a tab out of a golem's group to keep it. It works in Chrome, Edge and Brave.
+
+After an update that changes the extension, reload it once in `chrome://extensions` (the round arrow on its card).
 
 ## Install
 

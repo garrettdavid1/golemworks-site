@@ -6,7 +6,7 @@ Your repositories, golem terminals, settings and history stay on your computer, 
 
 ## What goes to other services
 
-Claude Code sends your work to Anthropic under your own sign-in. With Remote Control on, golems are also reachable through it. Update checks, plugin sources and pull request checks contact their servers. Spoken replies send the reply text to ElevenLabs, only if you add your own key.
+Claude Code sends your work to Anthropic under your own sign-in. With Remote Control on, golems are also reachable through it. Update checks, plugin sources and pull request checks contact their servers. Once paired, this computer downloads Golemworks' instructions for your Overlord and golems from your hub. The hub sees that you downloaded them, and nothing of yours goes with the request. Spoken replies send the reply text to ElevenLabs, only if you add your own key.
 
 ## What your phone hub receives
 
