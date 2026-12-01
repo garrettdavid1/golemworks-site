@@ -41,11 +41,13 @@ When the Overlord's header reads "Needs you: ..." with its question, click it: C
 
 ### Threads
 
-Point at any message and click **Reply in thread**, at its top or beside its time, to keep a conversation about it together. The thread opens beside the chat (over it in a narrow window). What you write there goes to the Overlord with the message you're answering, and its reply lands in the thread, not at the bottom of the chat.
+Point at any message and click **Reply in thread**, at its top or beside its time, to keep a conversation about it together. The thread opens beside the chat (over it in a narrow window); drag its left edge to make it wider for a long thread (see "Resize panels" under "The Board"). What you write there goes to the Overlord with the message you're answering, and its reply lands in the thread, not at the bottom of the chat.
 
-The message that starts a thread shows a row under it: how many replies, when the last one came, and a dot when the Overlord has replied since you last looked. It also says "Question waiting" when the Overlord asked you something there. Click the row to open the thread. Esc or ✕ closes it.
+The message that starts a thread shows a row under it: how many replies, when the last one came, and a dot when the Overlord has replied since you last looked. It also says "Question waiting" when the Overlord asked you something there. Click the row to open the thread. The thread shows that message at the top, full width, then a line with the number of replies, then the replies. Esc or ✕ closes it.
 
-Reports from golems stay in the main chat. When the Overlord answers something you asked in a thread, it puts that answer in the thread.
+**Threads**, beside Terminal and Waiting at the top of the Overlord's Chat, lists every thread with replies, newest reply first: its first message, its newest reply, how many replies and when. Its count is how many threads have replies you haven't seen. Click a thread to open it; opening one marks it read here and on your phone.
+
+When you send a message in the main chat, the Overlord's answer goes in that message's thread, with its notes and any question it asks you: your message shows how many replies it has, so each conversation stays together. Reports from golems stay in the main chat. When the Overlord later answers something you asked, it puts that answer in the thread.
 
 ### Thumbs-up
 

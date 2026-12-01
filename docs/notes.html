@@ -23,12 +23,31 @@
 <p>Click &quot;Finish&quot;, or press Ctrl+Enter (⌘Enter on a Mac). The Overlord gets the note as your own message, the same way a message typed in Chat reaches it, and replies in Chat.</p>
 <p>If the Overlord is busy, the note waits its turn, as a Chat message does. The list shows it as &quot;Queued for the Overlord&quot;, then &quot;Sent&quot;.</p>
 <p>If the note cannot go, for example because no Overlord is running or its terminal has a question open, the note stays as it was and the page says why. Fix that, then click &quot;Finish&quot; again.</p>
+<h2>Tie a note to a meeting</h2>
+<p>Connect Google Calendar once (below), and each draft gets a &quot;Meeting:&quot; line under its title.</p>
+<ul>
+<li>When a meeting is in progress, or ended in the last 45 minutes, or starts in the next 15, the line suggests it. Click &quot;Use it&quot; to attach it. Nothing is attached until you choose.</li>
+<li>&quot;Change…&quot; lists today's meetings, the suggested one first. Type in its search box to find a meeting from the last 14 days or the next 7.</li>
+<li>The × takes the meeting off the note.</li>
+</ul>
+<p>All-day events, meetings you declined, focus time and working-location entries are left out.</p>
+<p>When you click &quot;Finish&quot;, Golemworks reads the meeting once more, so a last-minute change goes in. Your Overlord gets the meeting's title, time, calendar, organizer, attendees, call link and description with the note. Chat and your phone show only the meeting's title and time.</p>
+<p>If Google stops accepting the connection, for example after you remove Golemworks' access in your Google account, the line says &quot;Reconnect Google Calendar&quot;. The note itself still saves and sends.</p>
+<h2>Connect Google Calendar</h2>
+<p>Open Settings, then Connections.</p>
+<ol>
+<li>One time only: &quot;Google client (advanced)&quot; needs a Google &quot;Desktop app&quot; OAuth client file. Create one in Google Cloud Console (APIs &amp; Services, Credentials, Create OAuth client ID, Desktop app), download its JSON, then click &quot;Choose client file…&quot; and pick it. In a terminal: <code>gw calendar client set &lt;file&gt;</code>.</li>
+<li>Click &quot;Connect Google Calendar&quot;. Your browser opens Google's sign-in. Pick the account and allow both calendar permissions. The browser then says &quot;Connected&quot;, and you can close that tab.</li>
+<li>The account shows in Connections with its calendars. Your main calendar is checked; check any others the picker should read.</li>
+</ol>
+<p>Golemworks can only read your calendars, never change them. To add another Google account, click &quot;Connect another account&quot;. &quot;Disconnect&quot; removes Golemworks' access at Google and forgets the account here.</p>
+<p>In a terminal: <code>gw calendar</code> shows the connection, <code>gw calendar connect</code> signs in, and <code>gw calendar disconnect &lt;email&gt;</code> removes an account.</p>
 <h2>Past notes</h2>
 <p>The list keeps every note, newest first, marked &quot;Draft&quot;, &quot;Queued for the Overlord&quot;, &quot;Sent&quot; or &quot;Not sent&quot;. &quot;Sent, not confirmed&quot; means the Overlord's record never showed the note: check Chat, and use &quot;Send again&quot; if it is missing.</p>
 <p>A sent note can be read and copied but not changed. &quot;Send again&quot; opens a copy you can edit and send as a new note. &quot;Delete&quot; removes a note from this computer. Click it twice to confirm.</p>
 <p>In a terminal, <code>gw notes</code> lists your notes and <code>gw notes show N-3</code> prints one. Your Overlord can read them the same way. Other golems cannot.</p>
 <h2>Where notes are kept</h2>
-<p>Notes stay on this computer. A sent note shows in Chat as your message: its title and its text, folded to two lines with &quot;More&quot;. Like the rest of Chat, that message reaches your phone only end-to-end encrypted, once this computer is approved. See <a href="/docs/privacy.html">Privacy and encryption</a>.</p>
+<p>Notes stay on this computer. Your Google sign-in is kept in this computer's credential store (Credential Manager on Windows, the Keychain on a Mac) and is never sent to your hub. A sent note shows in Chat as your message: its title and its text, folded to two lines with &quot;More&quot;. Like the rest of Chat, that message reaches your phone only end-to-end encrypted, once this computer is approved. See <a href="/docs/privacy.html">Privacy and encryption</a>.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>

@@ -50,3 +50,11 @@ At the bottom of the sidebar, "Weekly" shows how much of your Claude plan's week
 | Settings | App settings |
 
 Lower down are "Pause all golems", "Launch Golem" (the arrow beside it offers a plain terminal) and "Open document".
+
+## Resize panels
+
+On the desktop, drag the thin line between two side-by-side panels to change their widths: the sidebar, a Chat thread, the Notes list, the Tasks and Artifacts lists beside what you are reading, the file tree and the editor beside its preview in Artifacts and documents, and two terminals in one tab. The pointer turns into a resize arrow over the line. Each panel keeps the width you give it on this computer, and stops before it squeezes the other side out.
+
+To use the keyboard, press Tab until the line is focused, then press the Left and Right arrows (hold Shift for bigger steps; Home and End go to the narrowest and widest). Double-click the line or press Enter to put the panel back to its usual width.
+
+On a narrow window or on your phone, panels stack instead of sitting side by side, so there is nothing to resize.
