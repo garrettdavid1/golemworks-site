@@ -42,6 +42,7 @@ At the bottom of the sidebar, "Weekly" shows how much of your Claude plan's week
 | PR Walkthroughs | Guided reviews of pull requests golems opened, each with what was verified and what was not. You can turn it off in Settings |
 | Waiting on you | Everything that needs your answer. See "Asks and approvals" |
 | Tasks | Your to-do list. See "Tasks" |
+| Notes | Notes you type and send to the Overlord with Finish. See "Notes" |
 | Artifacts | Pages and documents golems published |
 | Flows | Steps golems follow. See "Flows and gates" |
 | Plugins | Skills your golems can use |

@@ -20,6 +20,7 @@
 | `gw launch --brief <file> --workspace <name>` | Starts a golem on a brief |
 | `gw chat` | Chat with the Overlord in the terminal. Ctrl+C leaves |
 | `gw chat --thread <n>` | Reply in the thread message #n starts: the Overlord's answer lands there too |
+| `gw notes` | Lists your notes. `gw notes show N-3` prints one |
 | `gw resume <golem>` | Starts an exited or parked golem again |
 | `gw park <golem>` | Stops a golem to free the computer. It stays on the Board |
 | `gw close <golem>` | Ends a golem and removes it from the Board |

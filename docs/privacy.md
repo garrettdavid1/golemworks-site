@@ -2,7 +2,7 @@
 
 ## What stays on your computer
 
-Your repositories, golem terminals, settings and history stay on your computer, except as listed below. Golemworks does not read your Claude credentials. For accounts you add, Claude Code keeps its sign-in in a folder Golemworks creates.
+Your repositories, golem terminals, notes, settings and history stay on your computer, except as listed below. Golemworks does not read your Claude credentials. For accounts you add, Claude Code keeps its sign-in in a folder Golemworks creates.
 
 ## What goes to other services
 
@@ -16,7 +16,7 @@ Nothing goes to a hub until you pair. After that, it receives what your phone sh
 |---|---|
 | Golems | Names, workspace, model, effort level, flow, steps, state, STATUS line and its history |
 | Asks | Questions, options, plan text, and permission requests with the command, file path or web address |
-| Overlord chat | Your messages, its replies, question cards, command output and attached file names |
+| Overlord chat | Your messages, its replies, question cards, command output and attached file names. A note you send shows as your message: its title and text |
 | Files | The list of published Artifacts. The text of a Markdown file when you open it on your phone |
 | Other | Tasks, Waiting on you items, finished golems' purpose and results, command names, usage, disk and memory, Claude account names |
 

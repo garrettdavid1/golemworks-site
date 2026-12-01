@@ -33,7 +33,7 @@ Notifications on iPhone need Mobile on the Home Screen: Share > Add to Home Scre
 
 Mobile's chat shows the same conversation as Chat on the computer. A question your Overlord asked stays in it as a yellow card, with its options, what you picked and your notes.
 
-Tap **Reply** under any message to answer it in a thread. The thread opens full screen: the message, its replies, and a box that replies there; **‹ Chat** goes back. Your Overlord's answer lands in the thread, not at the bottom of the chat. The message that starts a thread shows how many replies it has, when the last one came, and a dot when there are new ones; tap that line to open it. A notification about an answer in a thread opens that thread. Threads are the same on the phone and the computer, and opening one on either marks it read on both.
+Tap **Reply** at the top of any message, or under it, to answer it in a thread. The thread opens full screen: the message, its replies, and a box that replies there; **‹ Chat** goes back. Your Overlord's answer lands in the thread, not at the bottom of the chat. The message that starts a thread shows how many replies it has, when the last one came, and a dot when there are new ones; tap that line to open it. A notification about an answer in a thread opens that thread. Threads are the same on the phone and the computer, and opening one on either marks it read on both. Tap 👍 under any of your Overlord's messages to say you saw it, with no answer needed: "Acknowledged" goes in its thread and the 👍 shows on both. It approves nothing.
 
 ## What your phone receives
 

@@ -41,11 +41,15 @@ When the Overlord's header reads "Needs you: ..." with its question, click it: C
 
 ### Threads
 
-Point at any message and click **Reply in thread** to keep a conversation about it together. The thread opens beside the chat (over it in a narrow window). What you write there goes to the Overlord with the message you're answering, and its reply lands in the thread, not at the bottom of the chat.
+Point at any message and click **Reply in thread**, at its top or beside its time, to keep a conversation about it together. The thread opens beside the chat (over it in a narrow window). What you write there goes to the Overlord with the message you're answering, and its reply lands in the thread, not at the bottom of the chat.
 
 The message that starts a thread shows a row under it: how many replies, when the last one came, and a dot when the Overlord has replied since you last looked. It also says "Question waiting" when the Overlord asked you something there. Click the row to open the thread. Esc or ✕ closes it.
 
 Reports from golems stay in the main chat. When the Overlord answers something you asked in a thread, it puts that answer in the thread.
+
+### Thumbs-up
+
+Point at any of the Overlord's messages and click 👍 to tell it you saw it, with no answer needed. "Acknowledged" goes in that message's thread, and the 👍 stays on the message, on your phone too. A thumbs-up approves nothing: to say yes to something the Overlord asked, answer it. Clicking 👍 again sends nothing.
 
 You can also chat from a terminal with `gw chat`. `gw chat --thread <n>` shows one thread and replies in it: the Overlord's answer lands in that thread, not at the bottom of the chat. To chat from your phone:
 

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Notes</h1>
+    <p class="lede">Type a note, then send it to your Overlord with Finish.</p>
+<p>Notes is a page in the sidebar for anything you want to write down: meeting notes, a list of thoughts, a long instruction. When you are done, Finish sends the note to your Overlord, which reads it and answers in Chat.</p>
+<h2>Write a note</h2>
+<p>Click &quot;New note&quot;. Give it a title if you like; without one, the note is named after its first line. Then type.</p>
+<p>The note saves as you type, and again when you leave it or close the app. A crash or a restart loses nothing.</p>
+<p>If a save fails, for example while golemd restarts, the page says why and keeps trying. The note stays open until it saves.</p>
+<h2>Send it</h2>
+<p>Click &quot;Finish&quot;, or press Ctrl+Enter (⌘Enter on a Mac). The Overlord gets the note as your own message, the same way a message typed in Chat reaches it, and replies in Chat.</p>
+<p>If the Overlord is busy, the note waits its turn, as a Chat message does. The list shows it as &quot;Queued for the Overlord&quot;, then &quot;Sent&quot;.</p>
+<p>If the note cannot go, for example because no Overlord is running or its terminal has a question open, the note stays as it was and the page says why. Fix that, then click &quot;Finish&quot; again.</p>
+<h2>Past notes</h2>
+<p>The list keeps every note, newest first, marked &quot;Draft&quot;, &quot;Queued for the Overlord&quot;, &quot;Sent&quot; or &quot;Not sent&quot;. &quot;Sent, not confirmed&quot; means the Overlord's record never showed the note: check Chat, and use &quot;Send again&quot; if it is missing.</p>
+<p>A sent note can be read and copied but not changed. &quot;Send again&quot; opens a copy you can edit and send as a new note. &quot;Delete&quot; removes a note from this computer. Click it twice to confirm.</p>
+<p>In a terminal, <code>gw notes</code> lists your notes and <code>gw notes show N-3</code> prints one. Your Overlord can read them the same way. Other golems cannot.</p>
+<h2>Where notes are kept</h2>
+<p>Notes stay on this computer. A sent note shows in Chat as your message: its title and its text, folded to two lines with &quot;More&quot;. Like the rest of Chat, that message reaches your phone only end-to-end encrypted, once this computer is approved. See <a href="/docs/privacy.html">Privacy and encryption</a>.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>
