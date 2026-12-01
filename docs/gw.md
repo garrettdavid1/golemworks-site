@@ -19,11 +19,21 @@
 |---|---|
 | `gw launch --brief <file> --workspace <name>` | Starts a golem on a brief |
 | `gw chat` | Chat with the Overlord in the terminal. Ctrl+C leaves |
+| `gw chat --thread <n>` | Reply in the thread message #n starts: the Overlord's answer lands there too |
 | `gw resume <golem>` | Starts an exited or parked golem again |
 | `gw park <golem>` | Stops a golem to free the computer. It stays on the Board |
 | `gw close <golem>` | Ends a golem and removes it from the Board |
 
 Use the golem's name as `gw list` shows it.
+
+## Wait on a pull request's checks
+
+| Command | What it does |
+|---|---|
+| `gw ci wait <pr>` | Waits until the pull request's checks pass, or says which one failed |
+| `gw watch <name> --ci <pr>,<pr> --for self` | Keeps watching one or more pull requests in the background, checking every 3 minutes, and tells the golem once when all pass or one fails |
+
+The background watch survives a restart of the app and slows down by itself when GitHub asks it to.
 
 ## Look after the app
 

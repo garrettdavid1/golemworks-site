@@ -27,7 +27,7 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 | Several exited without you closing them | Run `gw resume --all` |
 | Golems did not come back after a restart | Resume each from its card |
 | A "Golems paused" banner shows | Unpause |
-| Tests or a build wait in a queue | Only so many run at once. See the "Heavy-job slots" setting under Settings > General |
+| Tests or a build wait in a queue | Only so many run at once. See the "Heavy-job slots" setting under Settings > General. Short runs (up to 8 test files) and installs whose packages are already downloaded use a separate quick line, so they rarely wait behind long ones. After a few stuck jobs Golemworks lowers how many run at once for a while; `gw slot` says so, and `gw settings --heavy-floor 2` keeps that limit from dropping below two (it never goes above Heavy-job slots, and a second job still waits while memory is short) |
 | A golem says it can't share how Golemworks is built | Golems help you use Golemworks and do your own work, but they don't explain, show or copy how Golemworks itself works inside. For how to use it, run `gw docs` or ask a golem to look it up there |
 
 ## Phone

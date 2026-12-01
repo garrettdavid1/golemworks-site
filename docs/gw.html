@@ -68,6 +68,10 @@
 <td>Chat with the Overlord in the terminal. Ctrl+C leaves</td>
 </tr>
 <tr>
+<td><code>gw chat --thread &lt;n&gt;</code></td>
+<td>Reply in the thread message #n starts: the Overlord's answer lands there too</td>
+</tr>
+<tr>
 <td><code>gw resume &lt;golem&gt;</code></td>
 <td>Starts an exited or parked golem again</td>
 </tr>
@@ -82,6 +86,26 @@
 </tbody>
 </table></div>
 <p>Use the golem's name as <code>gw list</code> shows it.</p>
+<h2>Wait on a pull request's checks</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw ci wait &lt;pr&gt;</code></td>
+<td>Waits until the pull request's checks pass, or says which one failed</td>
+</tr>
+<tr>
+<td><code>gw watch &lt;name&gt; --ci &lt;pr&gt;,&lt;pr&gt; --for self</code></td>
+<td>Keeps watching one or more pull requests in the background, checking every 3 minutes, and tells the golem once when all pass or one fails</td>
+</tr>
+</tbody>
+</table></div>
+<p>The background watch survives a restart of the app and slows down by itself when GitHub asks it to.</p>
 <h2>Look after the app</h2>
 <div class="table"><table>
 <thead>

@@ -33,6 +33,8 @@ Notifications on iPhone need Mobile on the Home Screen: Share > Add to Home Scre
 
 Mobile's chat shows the same conversation as Chat on the computer. A question your Overlord asked stays in it as a yellow card, with its options, what you picked and your notes.
 
+Tap **Reply** under any message to answer it in a thread. The thread opens full screen: the message, its replies, and a box that replies there; **‹ Chat** goes back. Your Overlord's answer lands in the thread, not at the bottom of the chat. The message that starts a thread shows how many replies it has, when the last one came, and a dot when there are new ones; tap that line to open it. A notification about an answer in a thread opens that thread. Threads are the same on the phone and the computer, and opening one on either marks it read on both.
+
 ## What your phone receives
 
 Your hub receives what Mobile shows: each golem's name, workspace, model, effort level, flow, steps, state and STATUS line; the text of questions, plans and permission requests, including the command Claude Code wants to run; your Overlord's chat, including its replies and updates, question cards with your answers, command output and the names of files you attached; your tasks; Markdown files golems publish as artifacts; the purpose and result of finished golems; and your usage and Claude account name. Approving a computer sets up the encryption for it.

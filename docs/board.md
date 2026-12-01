@@ -39,7 +39,7 @@ At the bottom of the sidebar, "Weekly" shows how much of your Claude plan's week
 | Item | What it holds |
 |---|---|
 | Board | Active, Standby, Completed and Other Tabs (documents and plain terminals) |
-| PR Walkthroughs | Guided reviews of pull requests golems opened. You can turn it off in Settings |
+| PR Walkthroughs | Guided reviews of pull requests golems opened, each with what was verified and what was not. You can turn it off in Settings |
 | Waiting on you | Everything that needs your answer. See "Asks and approvals" |
 | Tasks | Your to-do list. See "Tasks" |
 | Artifacts | Pages and documents golems published |
