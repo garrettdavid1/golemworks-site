@@ -14,7 +14,7 @@
   <main class="text">
     <h1>Routine Golems</h1>
     <p class="lede">Golems that do a job again and again, on a timetable Golemworks keeps.</p>
-<p>A routine golem does a job over and over: checks a channel every half hour, or watches your computer's health. The Board lists these on their own strip, named Routine Golems, above your other golems.</p>
+<p>A routine golem does a job over and over: checks a channel every half hour, or watches your computer's health. The Board lists these in their own group, named Routine Golems, below your other golems. The group starts closed with its count in the header (Routine Golems · 12); click the header to open it, and the computer or phone remembers your choice. Closed, it still shows any routine golem that needs you or whose last run failed, and the header says how many (· 1 needs you).</p>
 <h2>Save a routine golem</h2>
 <p>Golemworks can run the job for you: it keeps the timetable, starts a golem each time and records how it went. Click <strong>New routine golem</strong> at the top of the Board, give it a name, instructions (typed, or a brief file) and a schedule, and save. You can also ask your Overlord (&quot;check my disk every 30 minutes&quot;), or type it yourself:</p>
 <pre><code>gw routine add &quot;Disk check&quot; --every 30 --instructions &quot;Check free disk space. Ask for help under 20 GB.&quot;
@@ -149,7 +149,7 @@
 <p>Tell the golem it is a routine golem, or run <code>gw watcher &lt;golem&gt; on</code>. A golem whose status line starts with &quot;watching&quot; is listed too. <code>gw watcher &lt;golem&gt; off</code> takes a golem off, unless its status line still starts with &quot;watching&quot;.</p>
 <p>A golem reports each check with <code>gw tick self &quot;&lt;what it found&gt;&quot; --every &lt;minutes&gt;</code>. If it takes planned breaks, tell it to add <code>--next &lt;HH:MM&gt;</code> before each one, so the row does not turn amber overnight.</p>
 <h2>On your phone</h2>
-<p>On Mobile, each routine golem shows under Routine Golems on the Active view with <strong>Run now</strong> and <strong>Pause</strong> or <strong>Resume</strong> (Face ID, like Unpause). Adding and changing them stays on your computer. Output from a command check stays on your computer, and so does a run's result line where the workspace sends names and steps only.</p>
+<p>On Mobile, each routine golem shows under Routine Golems at the bottom of the Active view (closed at first, like the Board's) with <strong>Run now</strong> and <strong>Pause</strong> or <strong>Resume</strong> (Face ID, like Unpause). Adding and changing them stays on your computer. Output from a command check stays on your computer, and so does a run's result line where the workspace sends names and steps only.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>

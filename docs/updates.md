@@ -6,7 +6,7 @@ Open Settings > golemd to see your version.
 
 | Control | What it does |
 |---|---|
-| Update automatically | Off by default. Installs new versions at a quiet moment and keeps your golems. If a new version does not start, you go back to the old one |
+| Update automatically | On by default for a Windows install made with the install command, off on a Mac and for a zip. Installs new versions at a quiet moment and keeps your golems. If a new version does not start, you go back to the old one |
 | Check now | Looks for a new version |
 
 A new Windows version reaches the hub once each change passes its tests, usually within a day of the change. New install commands get it too. Only a Windows install made with the install command updates itself, through your paired hub, so pair your phone to receive updates. Once paired, switch "Update automatically" in Settings > Account or on your phone. On a Mac, finish your golems' work, quit Golemworks, run `gw stop`, then run a new install command. For a zip, download the new one. If the app says "restart the app to load its new code", restart it.

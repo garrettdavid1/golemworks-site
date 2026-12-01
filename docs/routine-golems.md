@@ -1,6 +1,6 @@
 # Routine Golems
 
-A routine golem does a job over and over: checks a channel every half hour, or watches your computer's health. The Board lists these on their own strip, named Routine Golems, above your other golems.
+A routine golem does a job over and over: checks a channel every half hour, or watches your computer's health. The Board lists these in their own group, named Routine Golems, below your other golems. The group starts closed with its count in the header (Routine Golems · 12); click the header to open it, and the computer or phone remembers your choice. Closed, it still shows any routine golem that needs you or whose last run failed, and the header says how many (· 1 needs you).
 
 ## Save a routine golem
 
@@ -76,4 +76,4 @@ A golem reports each check with `gw tick self "<what it found>" --every <minutes
 
 ## On your phone
 
-On Mobile, each routine golem shows under Routine Golems on the Active view with **Run now** and **Pause** or **Resume** (Face ID, like Unpause). Adding and changing them stays on your computer. Output from a command check stays on your computer, and so does a run's result line where the workspace sends names and steps only.
+On Mobile, each routine golem shows under Routine Golems at the bottom of the Active view (closed at first, like the Board's) with **Run now** and **Pause** or **Resume** (Face ID, like Unpause). Adding and changing them stays on your computer. Output from a command check stays on your computer, and so does a run's result line where the workspace sends names and steps only.

@@ -1,6 +1,6 @@
 # The Board
 
-The Board is the main screen. Your Overlord is at the top, then any Routine Golems (golems that check something again and again), then your golems.
+The Board is the main screen. Your Overlord is at the top, then your golems, then any Routine Golems (golems that check something again and again) at the bottom. The Routine Golems header shows how many there are and starts closed; click it to open or close the list, and this computer remembers your choice. While it is closed, a routine golem that needs you or whose last run failed still shows under the header.
 
 ## A card
 

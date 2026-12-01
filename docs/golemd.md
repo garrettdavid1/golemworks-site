@@ -28,6 +28,7 @@ Restart it when it seems stuck, or when the app says an update is ready. Read th
 | golemd connected | All is well |
 | golemd unreachable, retrying | The app cannot reach golemd. Wait a moment |
 | Reconnecting to golemd | It may be restarting. The window comes back on its own |
+| Starting golemd... | golemd has not answered since the app opened. On a Mac, answer any macOS prompt asking whether Golemworks may use a folder. The window keeps trying and opens Golemworks once golemd is up |
 | Update ready: restart golemd | A new version is waiting. It applies itself at a quiet moment, or click to apply now |
 | Applying the update | Wait until it finishes |
 | Restarting golemd: input and messages to golems wait | A restart is waiting for golems to finish their turns |

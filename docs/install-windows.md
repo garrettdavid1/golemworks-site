@@ -9,7 +9,7 @@ You need 64-bit Windows 10 or 11. First set up Claude Code and git. See "Before 
 3. Get that line to your computer. You can also open Mobile in a browser on the computer and sign in there with your phone's passkey.
 4. Open PowerShell, paste the line and press Enter.
 
-No administrator prompt is needed. Golemworks starts when it finishes and appears in the Start menu, and `gw` works in new terminals. The command works for 24 hours and 3 downloads. Do not share it. If it has expired, show a new one. An install made this way can also update itself, if you turn on "Update automatically".
+No administrator prompt is needed. Golemworks starts when it finishes and appears in the Start menu, and `gw` works in new terminals. The command works for 24 hours and 3 downloads. Do not share it. If it has expired, show a new one. An install made this way also updates itself. Turn off "Update automatically" in Settings to stop that.
 
 ## Install from the zip
 
