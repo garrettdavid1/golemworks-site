@@ -36,10 +36,13 @@
 <h2>Connect Google Calendar</h2>
 <p>Open Settings, then Connections.</p>
 <ol>
-<li>One time only: &quot;Google client (advanced)&quot; needs a Google &quot;Desktop app&quot; OAuth client file. Create one in Google Cloud Console (APIs &amp; Services, Credentials, Create OAuth client ID, Desktop app), download its JSON, then click &quot;Choose client file…&quot; and pick it. In a terminal: <code>gw calendar client set &lt;file&gt;</code>.</li>
 <li>Click &quot;Connect Google Calendar&quot;. Your browser opens Google's sign-in. Pick the account and allow both calendar permissions. The browser then says &quot;Connected&quot;, and you can close that tab.</li>
 <li>The account shows in Connections with its calendars. Your main calendar is checked; check any others the picker should read.</li>
 </ol>
+<p>Google may say &quot;Google hasn't verified this app&quot;. Click &quot;Advanced&quot;, then &quot;Go to Golemworks&quot;. Until Google finishes reviewing Golemworks, it also limits how many people can connect it.</p>
+<p>If &quot;Connect Google Calendar&quot; is grayed out and says it is not available yet, your copy of Golemworks has no Google sign-in built in. A later update adds it.</p>
+<h3>Use your own Google client (optional)</h3>
+<p>&quot;Google client (advanced)&quot; lets Golemworks sign in with a Google &quot;Desktop app&quot; OAuth client from your own Google Cloud project instead of its own. Most people never need it. Create one in Google Cloud Console (APIs &amp; Services, Credentials, Create OAuth client ID, Desktop app), download its JSON, then click &quot;Choose client file…&quot; and pick it. In a terminal: <code>gw calendar client set &lt;file&gt;</code>. &quot;Use Golemworks' client&quot; (or <code>gw calendar client remove</code>) goes back. After switching, connect your accounts again.</p>
 <p>Golemworks can only read your calendars, never change them. To add another Google account, click &quot;Connect another account&quot;. &quot;Disconnect&quot; removes Golemworks' access at Google and forgets the account here.</p>
 <p>In a terminal: <code>gw calendar</code> shows the connection, <code>gw calendar connect</code> signs in, and <code>gw calendar disconnect &lt;email&gt;</code> removes an account.</p>
 <h2>Past notes</h2>

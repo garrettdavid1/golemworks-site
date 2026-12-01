@@ -36,9 +36,16 @@ If Google stops accepting the connection, for example after you remove Golemwork
 
 Open Settings, then Connections.
 
-1. One time only: "Google client (advanced)" needs a Google "Desktop app" OAuth client file. Create one in Google Cloud Console (APIs & Services, Credentials, Create OAuth client ID, Desktop app), download its JSON, then click "Choose client file…" and pick it. In a terminal: `gw calendar client set <file>`.
-2. Click "Connect Google Calendar". Your browser opens Google's sign-in. Pick the account and allow both calendar permissions. The browser then says "Connected", and you can close that tab.
-3. The account shows in Connections with its calendars. Your main calendar is checked; check any others the picker should read.
+1. Click "Connect Google Calendar". Your browser opens Google's sign-in. Pick the account and allow both calendar permissions. The browser then says "Connected", and you can close that tab.
+2. The account shows in Connections with its calendars. Your main calendar is checked; check any others the picker should read.
+
+Google may say "Google hasn't verified this app". Click "Advanced", then "Go to Golemworks". Until Google finishes reviewing Golemworks, it also limits how many people can connect it.
+
+If "Connect Google Calendar" is grayed out and says it is not available yet, your copy of Golemworks has no Google sign-in built in. A later update adds it.
+
+### Use your own Google client (optional)
+
+"Google client (advanced)" lets Golemworks sign in with a Google "Desktop app" OAuth client from your own Google Cloud project instead of its own. Most people never need it. Create one in Google Cloud Console (APIs & Services, Credentials, Create OAuth client ID, Desktop app), download its JSON, then click "Choose client file…" and pick it. In a terminal: `gw calendar client set <file>`. "Use Golemworks' client" (or `gw calendar client remove`) goes back. After switching, connect your accounts again.
 
 Golemworks can only read your calendars, never change them. To add another Google account, click "Connect another account". "Disconnect" removes Golemworks' access at Google and forgets the account here.
 

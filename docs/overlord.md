@@ -53,7 +53,11 @@ When you send a message in the main chat, the Overlord's answer goes in that mes
 
 Point at any of the Overlord's messages and click 👍 to tell it you saw it, with no answer needed. "Acknowledged" goes in that message's thread, and the 👍 stays on the message, on your phone too. A thumbs-up approves nothing: to say yes to something the Overlord asked, answer it. Clicking 👍 again sends nothing.
 
-You can also chat from a terminal with `gw chat`. `gw chat --thread <n>` shows one thread and replies in it: the Overlord's answer lands in that thread, not at the bottom of the chat. To chat from your phone:
+### Search
+
+Click **Search**, beside Threads at the top of the Overlord's Chat, or press Ctrl+F (Cmd+F on a Mac) while Chat shows, and type a few words. Chat lists every message that holds all of them, in the main chat and in threads, newest first: who wrote it, when, "In a thread" for a reply, and a line of it with your words marked. Case doesn't matter. Click a result, or press Enter for the newest, to go to that message: a reply opens its thread, and the message is marked for a moment. Up and Down move through the results; Esc or ✕ closes Search, and opening it again keeps your words. Search covers what Chat keeps, about the last 3,000 messages.
+
+You can also chat from a terminal with `gw chat`. `gw chat --search "<words>"` prints the messages that hold them. `gw chat --thread <n>` shows one thread and replies in it: the Overlord's answer lands in that thread, not at the bottom of the chat. To chat from your phone:
 
 See "Phone".
 
