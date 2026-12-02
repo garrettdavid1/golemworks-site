@@ -13,7 +13,7 @@
   <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
   <main class="text">
     <h1>Browser extension</h1>
-    <p class="lede">Close finished walkthrough and Artifact tabs, and closed golems' tab groups, in your browser.</p>
+    <p class="lede">Close finished walkthrough and Artifact tabs, idle golems' pages and closed golems' tab groups, in your browser.</p>
 <p>The &quot;Golemworks tab cleanup&quot; extension is optional. It closes browser tabs you no longer need:</p>
 <div class="table"><table>
 <thead>
@@ -35,10 +35,14 @@
 <td>Any page in a golem's Claude in Chrome tab group, such as Slack</td>
 <td>The golem that browsed in that group has closed, within the last week</td>
 </tr>
+<tr>
+<td>Claude Artifact pages from a golem that is Parked or Waiting</td>
+<td>You have not looked at the tab for a day</td>
+</tr>
 </tbody>
 </table></div>
 <p>It does not close the tab you are on or a pinned tab, and it does not bring the browser forward. A tab you are on may close after you switch away. Tabs outside a tab group, and your own tab groups, are never closed: only a group a golem's own browser tool reported as its own. Drag a tab out of a golem's group to keep it. It works in Chrome, Edge and Brave.</p>
-<p>After an update that changes the extension, reload it once in <code>chrome://extensions</code> (the round arrow on its card).</p>
+<p>The extension reloads itself within 10 minutes when its files change, as long as Developer mode stays on. Versions before 1.0.4 can't: reload one of those once in <code>chrome://extensions</code> (the round arrow on its card).</p>
 <h2>Install</h2>
 <ol>
 <li>In Golemworks, open Settings &gt; Browser and turn on &quot;Close finished walkthrough tabs&quot;.</li>

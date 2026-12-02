@@ -45,7 +45,9 @@ If "Connect Google Calendar" is grayed out and says it is not available yet, you
 
 ### Use your own Google client (optional)
 
-"Google client (advanced)" lets Golemworks sign in with a Google "Desktop app" OAuth client from your own Google Cloud project instead of its own. Most people never need it. Create one in Google Cloud Console (APIs & Services, Credentials, Create OAuth client ID, Desktop app), download its JSON, then click "Choose client file…" and pick it. In a terminal: `gw calendar client set <file>`. "Use Golemworks' client" (or `gw calendar client remove`) goes back. After switching, connect your accounts again.
+Golemworks can sign in with a Google "Desktop app" OAuth client from your own Google Cloud project instead of its own. Most people never need it, so Settings shows no setting for it while Golemworks' own client is in use. Create one in Google Cloud Console (APIs & Services, Credentials, Create OAuth client ID, Desktop app), download its JSON, then in a terminal run `gw calendar client set <file>`. Settings > Connections then shows "Google client (advanced)" with your client and "Use Golemworks' client" (or `gw calendar client remove`) to go back. After switching, connect your accounts again.
+
+A copy of Golemworks with no Google sign-in built in shows "Google client (advanced)" all the time, with "Choose client file…" to pick your JSON.
 
 Golemworks can only read your calendars, never change them. To add another Google account, click "Connect another account". "Disconnect" removes Golemworks' access at Google and forgets the account here.
 
