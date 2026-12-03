@@ -25,4 +25,6 @@ Every question has Listen, in Chat and under Waiting on you, on the computer and
 
 A golem never approves its own gate. A golem only proposes your tasks as done. The Overlord closes one when you tell it to.
 
+A question can wait: press **Later** on its card in the Overlord's Chat, on the computer or your phone, to set it aside and answer it from the Later list when you choose. "The Overlord and Chat" explains it under Answer later.
+
 On your phone the same items show under Waiting on you, and many approvals, plans and dialogs can be answered there.

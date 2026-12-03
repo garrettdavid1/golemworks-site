@@ -37,6 +37,18 @@ A message reads Not sent when, for example, text you left in the Overlord's inpu
 
 When it asks something, a card shows the options. Pick one or answer in your own words. A long question shows its first two lines: More opens the rest in place, and the card stays on that question while you read it. "Not now" puts the question at the end of the queue. If Chat says a menu is open that it cannot show, open the Terminal view and answer there.
 
+### Answer later
+
+Press **Later** on a question to set it aside. Use it when you need the Overlord for something else first, such as a quick question in a meeting: while its own question is open, it cannot take a new message.
+
+- The question goes on the Later list, with what it is about, its options and the recommendation.
+- The Overlord hears that it is not answered: it does not act on it or ask it again, and it takes your next message right away.
+- Under the question card, "2 for later" shows how many wait. See all lists them, marked "for later" with a label such as L1.
+- Open any of them, in any order, whenever you want: pick an option or write an answer and press Send. The Overlord gets it as your message, with the question quoted.
+- Drop takes a question off the list, and the asker hears it will not be answered.
+
+Later works on the Overlord's questions and on golems' questions, on the computer and on your phone. A question a golem asked with gw ask stays open for that golem until you answer it, so it has no Drop.
+
 When the Overlord's header reads "Needs you: ..." with its question, click it: Chat opens with that question on the card, with what it is about, what each option does and costs, and which one it recommends. Your answer goes to the Overlord as your message, and its Needs you clears.
 
 ### Threads
