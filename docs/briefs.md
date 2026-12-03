@@ -27,6 +27,8 @@ Make it the first line, written as `STATUS: <state>: <one line>`. Ask the golem 
 | `blocked: <why>` | It cannot go on |
 | `done: <result>` | The task is finished |
 
+A golem on a flow whose step has run 30 minutes with a STATUS that names no wait is asked once to set one: `waiting:` with who or what it waits on (you, the Overlord, CI, a time, another golem), or `blocked:`. If it goes quiet again with none set, it is asked again after 2 hours, up to 3 times a step.
+
 ## Give it to a golem
 
 1. Save the file somewhere that will not be cleaned up. Do not use a temporary folder.

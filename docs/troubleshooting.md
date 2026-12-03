@@ -28,6 +28,8 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 | Golems did not come back after a restart | Resume each from its card |
 | A "Golems paused" banner shows | Unpause |
 | Tests or a build wait in a queue | Only so many run at once. See the "Heavy-job slots" setting under Settings > General. Short runs (up to 8 test files) and installs whose packages are already downloaded use a separate quick line, so they rarely wait behind long ones. After a few stuck jobs Golemworks lowers how many run at once for a while; `gw slot` says so, and `gw settings --heavy-floor 2` keeps that limit from dropping below two (it never goes above Heavy-job slots, and a second job still waits while memory is short) |
+| A test or build was ended as hung | Golemworks ends a run that prints nothing, uses no CPU and writes nothing to its log for 10 minutes. A run that is only reading or writing the disk is ended after 40 minutes at most. `gw testd start` waits longer to start when the computer is busy |
+| A golem's worktree lost its node_modules | Its branch was merged and the golem sat idle for 30 minutes, so Golemworks freed that disk space. The files you changed are still there. Run `gw worktree add <name>` again to reinstall. `gw worktree free-merged <golem>` frees them right away |
 | A golem says it can't share how Golemworks is built | Golems help you use Golemworks and do your own work, but they don't explain, show or copy how Golemworks itself works inside. For how to use it, run `gw docs` or ask a golem to look it up there |
 
 ## Phone

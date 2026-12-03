@@ -17,6 +17,8 @@
 | Follow-up | Something to check again | Done, or Snooze 3 days |
 | PR, Draft, Ask | Posted by your Overlord or by Golemworks | Pick an option, reply, or Dismiss |
 
+Claude Code sometimes shows a one-time announcement as a golem starts, such as "Autocompact now defaults to 400k tokens", with "Esc to close" at the bottom. Golemworks closes it with Esc, choosing none of its options, and the golem gets its task, so it does not show here as a Dialog. Approvals, folder trust and questions still come to you.
+
 A web address in a question, in what an option does or in its background is a link. On the computer it opens in your browser; on your phone, in a new tab. Selecting the link does not pick the option around it.
 
 Every question has Listen, in Chat and under Waiting on you, on the computer and on your phone: it reads the question, what it is about and each option, and says which one is recommended. Pause and Stop show while it reads.
