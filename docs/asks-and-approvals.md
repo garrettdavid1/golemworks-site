@@ -28,3 +28,5 @@ A golem never approves its own gate. A golem only proposes your tasks as done. T
 A question can wait: press **Later** on its card in the Overlord's Chat, on the computer or your phone, to set it aside and answer it from the Later list when you choose. "The Overlord and Chat" explains it under Answer later.
 
 On your phone the same items show under Waiting on you, and many approvals, plans and dialogs can be answered there.
+
+An answer from your phone goes through your hub. If your computer does not confirm it, for example because Golemworks restarted, or the question changed before your answer arrived, the question opens again on your phone. It shows "Not answered", the reason, and your words, so you can send them again. An answer sent while your computer is offline waits in a queue. Answering the same question again in the meantime says your answer is already queued.
