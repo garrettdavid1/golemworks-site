@@ -37,6 +37,8 @@ Use the golem's name as `gw list` shows it.
 
 The background watch survives a restart of the app and slows down by itself when GitHub asks it to.
 
+When a watch ends, the message about it shows only its last lines. `gw watch output <name>` prints all of it, for 7 days after it ends.
+
 ## Look after the app
 
 | Command | What it does |

@@ -47,6 +47,12 @@ The golem stops and its card shows the gate. It cannot approve its own gate.
 
 After a rejection the golem reworks the step and asks again. See "Asks and approvals".
 
+## Go back or skip a step
+
+A golem that has to redo earlier work, such as a follow-up pull request asked for after merge, moves back with `gw step self <n> --reason "<why>"`. The reason is kept with the flow's history.
+
+A golem can skip only a step it added to its own run. To skip one of the flow's own steps, such as the live check when you close a golem out before its merge, run `gw steps <golem> --skip <n> --reason "<why>"` yourself. The step shows as skipped, not done. Skipping a step behind or ahead of the golem leaves it where it is; skipping the step it is on moves it to the next one. A gate is never skipped: approve or reject it instead.
+
 ## Share flows
 
 `gw flows export <file>` saves your flows and `gw flows import <file>` adds them.

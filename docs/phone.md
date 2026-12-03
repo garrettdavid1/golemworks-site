@@ -29,6 +29,10 @@ Pairing alone shows nothing until you approve the computer, so that nobody can a
 
 Notifications on iPhone need Mobile on the Home Screen: Share > Add to Home Screen, then open Golemworks from the new icon. The Home Screen app may ask you to approve it as a new device from a device that is already approved. Then, in Mobile, open Settings > General and turn on Notifications.
 
+## New versions of Mobile
+
+Mobile updates itself. The first time you open it after a new version comes out, also from the background, it reloads into the new version. It never reloads while you are typing, have words or photos not yet sent, or have a sheet or thread open: it waits until you send or clear them and close it, so nothing you wrote is lost. Each open also tells your computers which version it runs, so `gw hub devices` lists each phone's version, and an update counts as done only once your phone runs it (`gw hub wait-build`). If a golem says your phone still has the old version, close Mobile fully (swipe it away) and open it again.
+
 ## Chat with your Overlord
 
 Mobile's chat shows the same conversation as Chat on the computer. A question your Overlord asked stays in it as a yellow card, with its options, what you picked and your notes.

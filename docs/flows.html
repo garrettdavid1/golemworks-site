@@ -112,6 +112,9 @@
 </tbody>
 </table></div>
 <p>After a rejection the golem reworks the step and asks again. See <a href="/docs/asks-and-approvals.html">Asks and approvals</a>.</p>
+<h2>Go back or skip a step</h2>
+<p>A golem that has to redo earlier work, such as a follow-up pull request asked for after merge, moves back with <code>gw step self &lt;n&gt; --reason &quot;&lt;why&gt;&quot;</code>. The reason is kept with the flow's history.</p>
+<p>A golem can skip only a step it added to its own run. To skip one of the flow's own steps, such as the live check when you close a golem out before its merge, run <code>gw steps &lt;golem&gt; --skip &lt;n&gt; --reason &quot;&lt;why&gt;&quot;</code> yourself. The step shows as skipped, not done. Skipping a step behind or ahead of the golem leaves it where it is; skipping the step it is on moves it to the next one. A gate is never skipped: approve or reject it instead.</p>
 <h2>Share flows</h2>
 <p><code>gw flows export &lt;file&gt;</code> saves your flows and <code>gw flows import &lt;file&gt;</code> adds them.</p>
     <p><a href="/docs/">All topics</a></p>

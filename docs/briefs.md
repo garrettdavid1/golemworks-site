@@ -27,6 +27,8 @@ Make it the first line, written as `STATUS: <state>: <one line>`. Ask the golem 
 | `blocked: <why>` | It cannot go on |
 | `done: <result>` | The task is finished |
 
+A golem can set the line itself from a terminal with `gw status self waiting "<what>"` (or `working`, `blocked`, `watching`, `done`). A golem launched with only a prompt, or only a flow, has no brief: this command makes one for it, so its STATUS still shows.
+
 A golem on a flow whose step has run 30 minutes with a STATUS that names no wait is asked once to set one: `waiting:` with who or what it waits on (you, the Overlord, CI, a time, another golem), or `blocked:`. If it goes quiet again with none set, it is asked again after 2 hours, up to 3 times a step.
 
 ## Give it to a golem
