@@ -27,7 +27,7 @@ Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "D
 | Instructions | What to do. For a gate, what you are approving |
 | Done when | How the golem knows the step is finished |
 | Warn after | Minutes before the step's time is highlighted. Empty means 30 |
-| Check command | Optional. The step is done only when this command succeeds. Not for gates |
+| Check command | Optional. The step is done only when this command succeeds. Run from the golem's starting folder, it runs in the golem's worktree. Not for gates |
 
 ## Add a gate
 

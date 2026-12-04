@@ -4,10 +4,12 @@ You need 64-bit Windows 10 or 11. First set up Claude Code and git. See "Before 
 
 ## Install with the command (recommended)
 
-1. In Mobile on your phone, open Settings > Mobile > Install on a computer.
-2. Press "Show install command" and copy the Windows (PowerShell) line.
-3. Get that line to your computer. You can also open Mobile in a browser on the computer and sign in there with your phone's passkey.
+1. In Mobile on your phone, open "Set up your computer" and go to Install Golemworks. It opens after you create your account. Later, press "Set up your computer" on Fleet, or open Settings > Mobile > Install on a computer.
+2. On the computer, open the address it shows in a browser and press "Sign in with passkey". Choose to use a phone, scan the QR code with your phone and confirm on the phone. Bluetooth must be on, on both. If the browser offers your passkey without a QR code, choose it.
+3. On the computer, choose Windows, press "Show install command", then "Copy".
 4. Open PowerShell, paste the line and press Enter.
+
+If you would rather not sign in on the computer, press "Show the command on this phone instead" and get the line to the computer yourself. Don't send it in a message or email.
 
 No administrator prompt is needed. Golemworks starts when it finishes and appears in the Start menu, and `gw` works in new terminals. The command works for 24 hours and 3 downloads. Do not share it. If it has expired, show a new one. An install made this way also updates itself. Turn off "Update automatically" in Settings to stop that.
 

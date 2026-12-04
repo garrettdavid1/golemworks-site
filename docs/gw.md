@@ -35,6 +35,8 @@ Use the golem's name as `gw list` shows it.
 | `gw ci wait <pr>` | Waits until the pull request's checks pass, or says which one failed |
 | `gw watch <name> --ci <pr>,<pr> --for self` | Keeps watching one or more pull requests in the background, checking every 3 minutes, and tells the golem once when all pass or one fails |
 
+Give each pull request as its number or its link, never a run number. A golem's watch started from its starting folder looks the number up in the golem's own worktree.
+
 The background watch survives a restart of the app and slows down by itself when GitHub asks it to.
 
 When a watch ends, the message about it shows only its last lines. `gw watch output <name>` prints all of it, for 7 days after it ends.

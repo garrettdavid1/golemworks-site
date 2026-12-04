@@ -29,7 +29,7 @@ Make it the first line, written as `STATUS: <state>: <one line>`. Ask the golem 
 
 A golem can set the line itself from a terminal with `gw status self waiting "<what>"` (or `working`, `blocked`, `watching`, `done`). A golem launched with only a prompt, or only a flow, has no brief: this command makes one for it, so its STATUS still shows.
 
-A golem on a flow whose step has run 30 minutes with a STATUS that names no wait is asked once to set one: `waiting:` with who or what it waits on (you, the Overlord, CI, a time, another golem), or `blocked:`. If it goes quiet again with none set, it is asked again after 2 hours, up to 3 times a step.
+A golem on a flow whose step has run 30 minutes, or that has sat idle 15 minutes, with a STATUS that names no wait is asked once to set one: `waiting:` with who or what it waits on (you, the Overlord, CI, a time, another golem), or `blocked:`. While it rests, its card on the Board says "No reason" until it names one or moves to the next step. If it goes quiet again with none set, it is asked again after 2 hours, up to 3 times a step. A golem with no brief is asked too. A parked golem is not asked: its time counts as parked, under the wait its STATUS named.
 
 ## Give it to a golem
 
@@ -38,7 +38,7 @@ A golem on a flow whose step has run 30 minutes with a STATUS that names no wait
 3. Put the file's full path in "Brief" and leave "Prompt" empty. If you fill in both, the golem gets the prompt instead.
 4. Pick the workspace and flow, then press "Launch".
 
-From a terminal, use `gw launch --brief <file> --workspace <name>`. To attach a brief to a golem that was launched without one, use `gw brief <golem> <path>`.
+From a terminal, use `gw launch --brief <file> --workspace <name>`. To attach a brief to a golem that was launched without one, use `gw brief <golem> <path>`. A golem attaches one to itself with `gw brief self <path>`.
 
 "Open brief" on a card opens the file beside the golem's terminal.
 

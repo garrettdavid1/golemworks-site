@@ -4,10 +4,12 @@ There are builds for Apple silicon (M1 or newer) and for Intel Macs. First set u
 
 ## Install with the command (recommended)
 
-1. In Mobile on your phone, open Settings > Mobile > Install on a computer.
-2. Press "Show install command" and copy the Mac (Terminal) line.
-3. Get that line to your Mac. You can also open Mobile in a browser on the Mac and sign in there with your phone's passkey.
+1. In Mobile on your phone, open "Set up your computer" and go to Install Golemworks. It opens after you create your account. Later, press "Set up your computer" on Fleet, or open Settings > Mobile > Install on a computer.
+2. On the Mac, open the address it shows in a browser and press "Sign in with passkey". Choose to use a phone, scan the QR code with your phone and confirm on the phone. Bluetooth must be on, on both. If the browser offers your passkey without a QR code, choose it.
+3. On the Mac, press "Show install command", then "Copy".
 4. Open Terminal, paste the line and press Return.
+
+If you would rather not sign in on the Mac, press "Show the command on this phone instead" and get the line to the Mac yourself, for example with AirDrop. Don't send it in a message or email.
 
 No administrator password is needed. The app goes into the Applications folder inside your home folder and opens, and `gw` works in new terminals. The command picks the right build for your Mac. It works for 24 hours and 3 downloads. Do not share it.
 

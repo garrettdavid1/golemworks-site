@@ -8,7 +8,9 @@ A new account with no computer paired is walked through Mobile once: Fleet, Wait
 
 ## Get Golemworks onto a computer
 
-Settings > Mobile > Install on a computer gives a command to run there, and links the download page with the builds and a setup guide. On the computer, sign in to Mobile in its browser first, then open that page.
+"Set up your computer" walks you from a new account to a paired, approved computer: what the computer needs, the install command, pairing and a second way in. It opens after you create your account, and "Set up your computer" on Fleet brings it back until a computer is paired.
+
+Settings > Mobile > Install on a computer also gives a command to run there, and links the download page with the builds and a setup guide. On the computer, sign in to Mobile in its browser first, then open that page.
 
 ## Pair
 
@@ -31,7 +33,7 @@ Notifications on iPhone need Mobile on the Home Screen: Share > Add to Home Scre
 
 ## New versions of Mobile
 
-Mobile updates itself. The first time you open it after a new version comes out, also from the background, it reloads into the new version. It never reloads while you are typing, have words or photos not yet sent, or have a sheet or thread open: it waits until you send or clear them and close it, so nothing you wrote is lost. Each open also tells your computers which version it runs, so `gw hub devices` lists each phone's version, and an update counts as done only once your phone runs it (`gw hub wait-build`). If a golem says your phone still has the old version, close Mobile fully (swipe it away) and open it again.
+Mobile updates itself. The first time you open it after a new version comes out, also from the background, it reloads into the new version. It never reloads while you are typing, have words or photos not yet sent, or have a sheet or thread open: it waits until you send or clear them and close it, so nothing you wrote is lost. Each open also tells your computers which version it runs, so `gw hub devices` lists each phone's version, and an update counts as done only once your phone runs it (`gw hub wait-build`). When `gw hub devices` lists no device, it says why: no phone has opened Mobile since, your computer is not connected to the hub right now, or Golemworks on your computer is older than this list and needs a restart first. If a golem says your phone still has the old version, close Mobile fully (swipe it away) and open it again.
 
 ## Chat with your Overlord
 

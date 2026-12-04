@@ -84,7 +84,7 @@
 </tbody>
 </table></div>
 <p>A golem can set the line itself from a terminal with <code>gw status self waiting &quot;&lt;what&gt;&quot;</code> (or <code>working</code>, <code>blocked</code>, <code>watching</code>, <code>done</code>). A golem launched with only a prompt, or only a flow, has no brief: this command makes one for it, so its STATUS still shows.</p>
-<p>A golem on a flow whose step has run 30 minutes with a STATUS that names no wait is asked once to set one: <code>waiting:</code> with who or what it waits on (you, the Overlord, CI, a time, another golem), or <code>blocked:</code>. If it goes quiet again with none set, it is asked again after 2 hours, up to 3 times a step.</p>
+<p>A golem on a flow whose step has run 30 minutes, or that has sat idle 15 minutes, with a STATUS that names no wait is asked once to set one: <code>waiting:</code> with who or what it waits on (you, the Overlord, CI, a time, another golem), or <code>blocked:</code>. While it rests, its card on the Board says &quot;No reason&quot; until it names one or moves to the next step. If it goes quiet again with none set, it is asked again after 2 hours, up to 3 times a step. A golem with no brief is asked too. A parked golem is not asked: its time counts as parked, under the wait its STATUS named.</p>
 <h2>Give it to a golem</h2>
 <ol>
 <li>Save the file somewhere that will not be cleaned up. Do not use a temporary folder.</li>
@@ -92,7 +92,7 @@
 <li>Put the file's full path in &quot;Brief&quot; and leave &quot;Prompt&quot; empty. If you fill in both, the golem gets the prompt instead.</li>
 <li>Pick the workspace and flow, then press &quot;Launch&quot;.</li>
 </ol>
-<p>From a terminal, use <code>gw launch --brief &lt;file&gt; --workspace &lt;name&gt;</code>. To attach a brief to a golem that was launched without one, use <code>gw brief &lt;golem&gt; &lt;path&gt;</code>.</p>
+<p>From a terminal, use <code>gw launch --brief &lt;file&gt; --workspace &lt;name&gt;</code>. To attach a brief to a golem that was launched without one, use <code>gw brief &lt;golem&gt; &lt;path&gt;</code>. A golem attaches one to itself with <code>gw brief self &lt;path&gt;</code>.</p>
 <p>&quot;Open brief&quot; on a card opens the file beside the golem's terminal.</p>
 <h2>One brief, one golem</h2>
 <p>Write a new file for each task. A launch is refused while another golem on the Board has the same brief. A line such as <code>Task: G-12</code> links the brief to that task, and a second golem for the same task is refused too. See <a href="/docs/tasks.html">Tasks</a>.</p>

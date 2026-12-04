@@ -10,9 +10,16 @@ There is no checkout inside Golemworks. Whoever sells it to you sends you a sign
 2. Press "Create my account".
 3. Confirm with Face ID, Touch ID, Windows Hello or whatever your device asks for.
 
-You then see "Your account is ready. Install Golemworks on your computer next."
+Mobile then opens "Set up your computer". It walks you through the rest, one step at a time:
 
-Next, on Windows: See "Install on Windows". On a Mac: See "Install on a Mac".
+1. What the computer needs first: Claude Code, signed in, and git.
+2. Installing Golemworks. On your phone it shows an address to open on the computer, where you sign in with your phone and copy the install command.
+3. Pairing the computer with Mobile and approving it.
+4. Adding a second way in.
+
+To come back to it before a computer is paired, press "Set up your computer" on Fleet. It is also linked under Settings > Mobile > Install on a computer.
+
+The same steps in this guide: on Windows, see "Install on Windows"; on a Mac, see "Install on a Mac".
 
 ## Refunds
 
