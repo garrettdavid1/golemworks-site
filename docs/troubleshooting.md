@@ -21,6 +21,7 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 | git "Not found" | Install it from git-scm.com |
 | `gw` is not recognized | Open a new terminal. Add it in setup's "gw on PATH" step |
 | Golems fail to start on Windows | Smart App Control may be blocking this build, which is not code-signed |
+| A launch says Claude Code is "probably mid-update" | Claude Code was replacing itself. Golemworks waits up to 30 seconds for the update to finish; if it takes longer, launch again in a minute |
 | A golem says Needs you | Open it and answer. It may be asking you to trust a folder |
 | A golem stopped working | Check the usage bars. At a plan limit, work pauses until the limit resets |
 | A golem exited or is Parked | Press Resume, or run `gw resume <golem>` |
