@@ -6,7 +6,7 @@ There is no checkout inside Golemworks. Whoever sells it to you sends you a sign
 
 ## What the person who sent your link sees
 
-The person who runs your hub sees when your account was made and last active, and how many computers, phones and passkeys it has and how much it stores. They also see the name they gave your link. They never see what you do in Golemworks: no messages, chats, tasks, files, golem or computer names, and not your Claude account. The sign-up page and Settings > Account say this too.
+The person who runs your hub sees when your account was made and last active, on how many of the last 7 and 30 days it was used, how many times it signed in this week, how many computers, phones and passkeys it has, and how much it stores. They also see the name they gave your link. They never see what you do in Golemworks: no messages, chats, tasks, files, golem or computer names, and not your Claude account. The sign-up page and Settings > Account say this too.
 
 ## Create your account
 

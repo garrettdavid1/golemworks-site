@@ -24,7 +24,7 @@ Commands, plan text, command output and published Markdown can contain code.
 
 Files you attach on your phone pass through the hub to your computer, which keeps them for 30 days.
 
-If someone else runs your hub and sent you a sign-up link, they see only counts and times for your account: when it was made and last active, how many computers, phones and passkeys it has, and how much it stores. See "Buying and signing up".
+If someone else runs your hub and sent you a sign-up link, they see only counts and times for your account: when it was made and last active, how many days it was used, how often it signed in this week, how many computers, phones and passkeys it has, and how much it stores. See "Buying and signing up".
 
 ## Encryption and approving devices
 
