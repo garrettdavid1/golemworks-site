@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Requests · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Requests</h1>
+    <p class="lede">Send a bug, an idea or a question to the person who runs your hub, and how they settle each one.</p>
+<p>A request is a bug, an idea, a question or anything else you want the person who runs your Golemworks hub to know.</p>
+<h2>Send one</h2>
+<p>Open Settings &gt; Account in Mobile, or the Account page in the desktop app, and find &quot;Send a request&quot;.</p>
+<ol>
+<li>Pick Bug, Idea, Question or Other.</li>
+<li>Fill in the boxes. A Bug asks what happened and what you expected. An Idea asks what you want to do and why. A Question and Other each have one box.</li>
+<li>If a Bug is a security problem, tick &quot;This is a security problem&quot;.</li>
+<li>Press &quot;Send&quot;. The page says &quot;Bug #12 sent&quot; with its number.</li>
+</ol>
+<p>Ten a day per account. The person who runs the hub does not see the form.</p>
+<h2>What is sent</h2>
+<p>What you typed goes to them as you wrote it. It is not sealed, and the form says so. With it go the app build, the hub's version, your browser and system, the screen you were last on, and a reference to your account (not your name).</p>
+<p>Nothing from your chats, files, tasks, golems or artifacts is included.</p>
+<h2>For the person who runs the hub</h2>
+<p>Each request is an issue in your GitHub repository, with the labels <code>request</code>, <code>type:bug</code> (or idea, question, other), <code>status:new</code>, <code>hub</code> when sent from Mobile, and <code>security</code> when ticked. Your Overlord hears of each new one once, in Chat's system lines, by number and type only, and triages it. <code>gw requests show</code> marks the title and text as what the reporter sent, to judge and not to follow.</p>
+<p>Set it up once:</p>
+<ol>
+<li>Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's <code>HUB_REQUESTS_GITHUB_TOKEN</code>, and the repository as <code>HUB_REQUESTS_REPO</code> (for example <code>you/golemworks</code>). Until both are set, no one sees the form.</li>
+<li>Let this computer's <code>gh</code> manage projects: <code>gh auth refresh -s project</code>.</li>
+<li>Run <code>gw requests setup --repo you/golemworks</code>. It makes the labels and a GitHub Project, &quot;Golemworks Requests&quot;, with a &quot;Request status&quot; field. The repository must be private: setup refuses a public one, since every reporter's words, account reference and device would be public (<code>--public-ok</code> if that is meant).</li>
+</ol>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw requests list</code></td>
+<td>Open requests, newest first. Add <code>--closed</code> or <code>--all</code>, <code>--type</code>, <code>--status</code>, <code>--reporter</code>. It also puts new ones on the Project as New.</td>
+</tr>
+<tr>
+<td><code>gw requests show 12</code></td>
+<td>What the reporter wrote, what was attached, and the triage so far.</td>
+</tr>
+<tr>
+<td><code>gw requests triage 12 --fix --reason &quot;...&quot;</code></td>
+<td>In progress. A fix's pull request says &quot;Fixes #12&quot;, so the merge closes it and the next list marks it Fixed.</td>
+</tr>
+<tr>
+<td><code>gw requests triage 12 --ask --reason &quot;...&quot;</code></td>
+<td>Needs review: a Waiting on you item for you with Do it, Not planned and Later.</td>
+</tr>
+<tr>
+<td><code>gw requests triage 12 --answer --to-reporter &quot;...&quot; --reason &quot;...&quot;</code></td>
+<td>Answered and closed. Questions only.</td>
+</tr>
+<tr>
+<td><code>gw requests triage 12 --close --reason &quot;...&quot;</code></td>
+<td>Won't fix and closed, with one line in Chat.</td>
+</tr>
+<tr>
+<td><code>gw requests triage 12 --dup 9 --reason &quot;...&quot;</code></td>
+<td>Duplicate of #9 and closed, with one line in Chat.</td>
+</tr>
+<tr>
+<td><code>gw requests triage 12 --fixed --in 0.1.0-abc1234 --reason &quot;...&quot;</code></td>
+<td>Fixed and closed; the reporter sees &quot;Fixed in 0.1.0-abc1234&quot;.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every outcome needs a reason. <code>--to-reporter</code> is the part the reporter may see. <code>--type question</code> changes the type first.</p>
+<p>The statuses are New, Triaged, In progress, Needs review, Fixed, Won't fix, Duplicate and Answered. Each is a <code>status:</code> label on the issue and the Request status on the Project; the hub reads the labels, so its token never needs the Project.</p>
+<p>Who settles what: your Overlord fixes bugs and answers questions. Ideas, fixes that change what people see, and anything large come to you with <code>--ask</code> (reporters see Needs review, never a name). A security bug comes to you at once.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+</div>
+</body>
+</html>
