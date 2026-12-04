@@ -22,6 +22,10 @@ To talk to it:
 3. Use "Attach files" to send files with your message.
 4. Press Stop, or Esc, to stop its turn.
 
+### A longer message
+
+Shift+Enter starts a new line. The message box wraps your words and grows with them up to five lines, then scrolls. To change how tall it may grow, drag the small bar on its top edge. The box stays at that height for the message you are writing. After you send it, the box is one line again and grows up to the height you picked, taller or shorter than five lines. Golemworks remembers your pick after a restart, for the main chat and for thread replies. Double-click the bar to go back to five lines. With the bar selected, Up and Down change the height and Enter goes back to five. On your phone the box always grows up to five lines and has no bar.
+
 ### Speak a message
 
 Click the microphone beside Send, in the main chat or in a thread, or press Ctrl+Shift+M (⇧⌘M on a Mac) while Chat shows, and talk. The button turns red and counts the time. Click it or press the same keys again to stop: your words appear in the message box, where you can fix them before you press Send. Nothing is sent until you do. Press Esc while recording to throw the recording away. A recording stops by itself at 3 minutes.
@@ -79,7 +83,7 @@ The message that starts a thread shows a row under it: how many replies, when th
 
 **Threads**, beside Terminal and Waiting at the top of the Overlord's Chat, lists every thread with replies, newest reply first: its title, its newest reply, how many replies and when. A small, low-cost model (Claude Haiku, on your own Claude sign-in) writes each title once, a few seconds after the first reply; until then, or if it can't, the thread shows its first message instead. Hover a title to see the first message. To turn titles off, set `"chat": { "threadTitles": false }` in config.json. Its count is how many threads have replies you haven't seen. Click a thread to open it; opening one marks it read here and on your phone. Above the list, pick **Latest message** to put the thread with the newest message on top, or **Newest thread** to put the most recently started one there, and click **Unread only** to see just the threads with replies you haven't read; click it again to see them all. Golemworks remembers your choice on this computer. To come back to a thread later, point at any message in it and click **Mark unread**: the thread closes and shows as unread, here and on your phone, until you open it again. If the thread is open on your phone at that moment, that counts as opening it. Mark unread shows only in a thread that has replies.
 
-When you send a message in the main chat, the Overlord's answer goes in that message's thread, with its notes and any question it asks you: your message shows how many replies it has, so each conversation stays together. Reports from golems stay in the main chat. When the Overlord later answers something you asked, it puts that answer in the thread.
+When you send a message in the main chat, the Overlord's answer goes in that message's thread, with its notes and any question it asks you: your message shows how many replies it has, so each conversation stays together. Reports from golems stay in the main chat. When the Overlord later answers something you asked, or asks you a question about it, the answer or question goes in that thread, even while it's working on a golem's report; what it says after you answer lands there too.
 
 ### Thumbs-up
 

@@ -23,7 +23,7 @@
 - [Plugins and skills](https://golemworks.app/docs/plugins.md): Give your golems extra skills.
 - [The gw command](https://golemworks.app/docs/gw.md): The few commands you are likely to type.
 - [golemd, the background service](https://golemworks.app/docs/golemd.md): What keeps golems running, and how to start and stop it.
-- [Browser extension](https://golemworks.app/docs/browser-extension.md): Close finished walkthrough and Artifact tabs, idle golems' pages and closed golems' tab groups, in your browser.
+- [Browser extension](https://golemworks.app/docs/browser-extension.md): Close finished walkthrough and Artifact tabs, idle golems' pages and the tabs closed golems opened, in your browser.
 - [Updates, moving and uninstalling](https://golemworks.app/docs/updates.md): Get new versions, change computers or remove Golemworks.
 - [When something is wrong](https://golemworks.app/docs/troubleshooting.md): Common problems and what to try.
 - [Privacy and encryption](https://golemworks.app/docs/privacy.md): What stays on your computer and what your phone hub receives.

@@ -34,6 +34,8 @@ The first line the command prints is the result you see. The same result several
 
 A new golem for each run starts clean and costs less, and it is the default. For a job that needs to remember earlier runs, or a signed-in browser, pick **One golem that stays** under **Each run goes to** (`--standing`). Golemworks starts that golem for the first run, then sends it a message for each later one. If you close it, the next run starts a new one. Deleting the routine golem, or switching it back to a new golem each run, closes it.
 
+A golem that stays keeps every earlier run in its conversation, and each new run reads all of it again. Once that passes 20% of its context, Golemworks has it compact (summarize its conversation) between runs, so each run stays cheap. Keep anything a run must not forget, such as where the last check stopped, in a file. `gw context-reset off <golem>` turns compacting off for one golem, and `gw context-reset default <golem>` turns it back on.
+
 A golem can also put itself on a timetable. Ask it to, and it runs `gw routine add "Slack check" --every 30 --self --instructions "Check Slack."`. Golemworks messages it each time and never starts it, so while it is closed its runs count as missed. A golem can do this only for itself. You and your Overlord can point a routine golem at an open golem with `--golem <name>`.
 
 ## How a run ends
@@ -58,7 +60,7 @@ These are separate from Claude's own routines, which run in Anthropic's cloud.
 | Dot | Green: the last run was fine, or one is running. Amber: a run was missed, skipped or never reported. Red: it failed or needs you. Grey: paused or not run yet |
 | Name and workspace | Which routine golem it is |
 | Status | When it runs, and how the last run went |
-| Memory | Memory its golem uses while one is open. Blank otherwise |
+| Memory | Computer memory (RAM) its golem and the programs it started use while one is open, not tokens or context. Routine golems that message the same golem show the same number. Blank otherwise |
 | Next | When it runs next, or paused |
 | Buttons | Run now, Pause or Resume, Edit, Delete |
 

@@ -13,8 +13,8 @@
   <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
   <main class="text">
     <h1>Browser extension</h1>
-    <p class="lede">Close finished walkthrough and Artifact tabs, idle golems' pages and closed golems' tab groups, in your browser.</p>
-<p>The &quot;Golemworks tab cleanup&quot; extension is optional. It closes browser tabs you no longer need:</p>
+    <p class="lede">Close finished walkthrough and Artifact tabs, idle golems' pages and the tabs closed golems opened, in your browser.</p>
+<p>The &quot;Golemworks tab cleanup&quot; extension closes browser tabs you no longer need. Golemworks has it on by default; it starts working once you load the extension (Install, below):</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -36,16 +36,20 @@
 <td>The golem that browsed in that group has closed, within the last week</td>
 </tr>
 <tr>
+<td>A tab a golem opened, such as a shopping cart it handed you</td>
+<td>The golem has closed, the tab is still on the same site, and you are not on it</td>
+</tr>
+<tr>
 <td>Claude Artifact pages from a golem that is Parked or Waiting</td>
 <td>You have not looked at the tab for a day</td>
 </tr>
 </tbody>
 </table></div>
 <p>It does not close the tab you are on or a pinned tab, and it does not bring the browser forward. A tab you are on may close after you switch away. Tabs outside a tab group, and your own tab groups, are never closed: only a group a golem's own browser tool reported as its own. Drag a tab out of a golem's group to keep it. It works in Chrome, Edge and Brave.</p>
-<p>The extension reloads itself within 10 minutes when its files change, as long as Developer mode stays on. Versions before 1.0.4 can't: reload one of those once in <code>chrome://extensions</code> (the round arrow on its card).</p>
+<p>The extension reloads itself within 10 minutes when its files change, as long as Developer mode stays on. Versions before 1.0.4 can't: reload one of those once in <code>chrome://extensions</code> (the round arrow on its card). Settings &gt; Browser says &quot;Out of date&quot; when Chrome still runs an older version than Golemworks has.</p>
 <h2>Install</h2>
 <ol>
-<li>In Golemworks, open Settings &gt; Browser and turn on &quot;Close finished walkthrough tabs&quot;.</li>
+<li>In Golemworks, open Settings &gt; Browser. &quot;Close finished walkthrough and golem tabs&quot; is on unless you turned it off.</li>
 <li>Find the folder shown under &quot;Load the extension in Chrome&quot;.</li>
 <li>In your browser, open <code>chrome://extensions</code>.</li>
 <li>Turn on Developer mode, top right.</li>
@@ -108,8 +112,14 @@
 <td>A walkthrough tab stays open</td>
 <td>It may be active, pinned or kept, or its pull request is still open. Checking pull requests needs the GitHub CLI (<code>gh</code>), signed in</td>
 </tr>
+<tr>
+<td>A golem's tab stays open after it closed</td>
+<td>Settings &gt; Browser may say &quot;Out of date&quot;: reload the extension once in <code>chrome://extensions</code>. A tab you are on closes after you switch away</td>
+</tr>
 </tbody>
 </table></div>
+<h2>Tabs a golem leaves for you</h2>
+<p>A golem closes the browser tabs it opened before it finishes. Golemworks will not let it finish while one is still open, unless it leaves that tab for you, such as a cart for you to check out. Its last message then names the tab. The golem closes it when you tell it you are done. If the golem has already closed, the tab closes when you switch away from it.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
