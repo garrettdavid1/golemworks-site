@@ -4,6 +4,10 @@
 
 There is no checkout inside Golemworks. Whoever sells it to you sends you a sign-up link. The link works once. If it is refused as used, revoked or expired, ask for a new one.
 
+## What the person who sent your link sees
+
+The person who runs your hub sees when your account was made and last active, and how many computers, phones and passkeys it has and how much it stores. They also see the name they gave your link. They never see what you do in Golemworks: no messages, chats, tasks, files, golem or computer names, and not your Claude account. The sign-up page and Settings > Account say this too.
+
 ## Create your account
 
 1. Open the link, ideally on your phone.

@@ -6,7 +6,7 @@ Your repositories, golem terminals, notes, settings and history stay on your com
 
 ## What goes to other services
 
-Claude Code sends your work to Anthropic under your own sign-in. With Remote Control on, golems are also reachable through it. Update checks, plugin sources and pull request checks contact their servers. Once paired, this computer downloads Golemworks' instructions for your Overlord and golems from your hub. The hub sees that you downloaded them, and nothing of yours goes with the request. Spoken replies send the reply text to ElevenLabs, only if you add your own key. If you connect Google Calendar for Notes, this computer reads your meetings from Google directly; your Google sign-in stays in this computer's credential store, and meetings reach the hub only as the title and time on a note you send.
+Claude Code sends your work to Anthropic under your own sign-in. With Remote Control on, golems are also reachable through it. Update checks, plugin sources and pull request checks contact their servers. Once paired, this computer downloads Golemworks' instructions for your Overlord and golems from your hub. The hub sees that you downloaded them, and nothing of yours goes with the request. Spoken replies send the reply text to ElevenLabs, and a message you speak in Chat sends the recording to ElevenLabs to turn it into text, only if you add your own key. If you connect Google Calendar for Notes, this computer reads your meetings from Google directly; your Google sign-in stays in this computer's credential store, and meetings reach the hub only as the title and time on a note you send.
 
 ## What your phone hub receives
 
@@ -23,6 +23,8 @@ Nothing goes to a hub until you pair. After that, it receives what your phone sh
 Commands, plan text, command output and published Markdown can contain code.
 
 Files you attach on your phone pass through the hub to your computer, which keeps them for 30 days.
+
+If someone else runs your hub and sent you a sign-up link, they see only counts and times for your account: when it was made and last active, how many computers, phones and passkeys it has, and how much it stores. See "Buying and signing up".
 
 ## Encryption and approving devices
 

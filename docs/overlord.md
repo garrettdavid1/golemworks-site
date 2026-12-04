@@ -22,6 +22,22 @@ To talk to it:
 3. Use "Attach files" to send files with your message.
 4. Press Stop, or Esc, to stop its turn.
 
+### Speak a message
+
+Click the microphone beside Send, in the main chat or in a thread, or press Ctrl+Shift+M (⇧⌘M on a Mac) while Chat shows, and talk. The button turns red and counts the time. Click it or press the same keys again to stop: your words appear in the message box, where you can fix them before you press Send. Nothing is sent until you do. Press Esc while recording to throw the recording away. A recording stops by itself at 3 minutes.
+
+The microphone uses the ElevenLabs key you add in Settings > Voice, the same one that plays replies aloud, and each recording uses some of your ElevenLabs credits. Golemworks sends the recording to ElevenLabs to turn it into text and does not keep it. If something stops it, a line under the message box says what:
+
+| Message | What to do |
+|---|---|
+| Add your ElevenLabs key | Add it in Settings > Voice |
+| Golemworks may not use the microphone | On Windows, turn on microphone access for desktop apps in Settings > Privacy & security > Microphone. On a Mac, turn it on for Golemworks in System Settings > Privacy & Security > Microphone |
+| No microphone found | Connect one and try again |
+| The microphone could not start | Close other apps using it, or check the Windows setting above |
+| No words were heard | Check the microphone is the one in use and speak a little louder |
+
+The first time on a Mac, macOS asks whether Golemworks may use the microphone. On your phone, use your keyboard's dictation button in the message box.
+
 Some images live where your computer keeps other apps out, such as one pasted from Apple Notes on a Mac. Golemworks sends a copy of such an image instead. When it cannot make a copy, a note under the message box says so and the image is left out. An image in an earlier message that Golemworks may not open shows its name and "this computer does not let Golemworks open it" in its place.
 
 If the Overlord is busy when you send, your message waits and shows Queued. It goes in as soon as the Overlord finishes, before any golem's message, and your messages go in the order you sent them.
