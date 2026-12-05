@@ -22,7 +22,7 @@ Golemworks is a desktop app that runs several Claude Code sessions at once and s
 
 ## Where to start
 
-Talk to the Overlord. The "Start here" row at the top of the Board opens its Chat, and says when something waits on you. The welcome shown after setup explains the rest in a minute; Help in the sidebar shows it again.
+Talk to the Overlord. The "Start here" row at the top of the Board opens its Chat, and says when something waits on you; it goes once you have used it. The welcome after setup points at each part of the window in turn and ends with starter jobs to try. Help in the sidebar shows it again, and Help > Things to try lists the jobs.
 
 ## Where to go next
 

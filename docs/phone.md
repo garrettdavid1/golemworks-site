@@ -4,11 +4,11 @@ Mobile shows your golems away from your desk and lets you answer them. It is opt
 
 ## The welcome
 
-The first time you open Mobile on a phone or browser, a one-minute welcome explains it: what Golemworks is, the Overlord, Fleet, Waiting, Tasks, Chat and threads, and notifications. With no computer paired yet, it shows pairing, installing and approving in place of the Overlord and Chat. Skip leaves it; "Show the welcome" in Settings > General runs it again.
+The first time you open Mobile on a phone or browser, a short walkthrough lights up the real controls one at a time, with one line each: the Fleet tab, the Overlord, Waiting, Tasks, the Overlord's Chat with its Send and mic, notifications, and Settings > General. The rest of the screen dims. Next moves on; Skip leaves it; "Show the welcome" in Settings > General runs it again. With no computer paired yet, it shows pairing, installing and approving in place of the Overlord and Chat.
 
-Done opens the Overlord's Chat with a first message already in the box: "I'm new to Golemworks. Have a golem take a read-only look at my workspace folder and tell me what's in it, then suggest three jobs you and the golems could do for me." Nothing is sent until you tap Send.
+It ends in a few jobs to try: get to know my workspace, research a question and get a page back, fix a bug in a repo, triage my email, plan my week, or write your own. A tap opens the Overlord's Chat with that request in the box; nothing is sent until you tap Send. "Things to try" in Settings > General shows the same list.
 
-Fleet starts with a "Start here" row every time: "Tell Overlord what you want done." and Open Chat, plus how many things wait on you when any do. If the Overlord is not up yet, Fleet says it is starting.
+Fleet starts with a "Start here" row: "Tell Overlord what you want done." and Open Chat, plus how many things wait on you when any do. Once you tap Open Chat or send the Overlord a message from that phone, the row goes and stays gone. If the Overlord is not up yet, Fleet says it is starting.
 
 ## Get Golemworks onto a computer
 

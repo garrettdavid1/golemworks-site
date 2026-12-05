@@ -11,15 +11,26 @@ The first time Golemworks opens, it walks you through setup.
 7. **Mobile.** Pair your phone now, or press "Skip for now" and pair later in Settings > Mobile. After pairing, the same screen asks Mobile to approve this computer: tap Start in Mobile, check the 12-character code is the same on both screens, and choose "They match" on both. Next opens once the computer is approved. "Skip for now" leaves approving for later, in Settings > Account. See the "Phone" page.
 8. **Starter flows.** Three starter flows are added. Press "Finish".
 
-Finishing starts the Overlord and shows a short welcome over the Board, seven cards: what Golemworks is, the Overlord, the Board, Waiting on you, Tasks, Chat and threads, and Help. Next and Back move through it; Skip or Escape leaves it.
+Finishing starts the Overlord and walks you through the window itself. Everything dims except one control at a time, with one line beside it: the Board, the Overlord, Waiting on you, Tasks, then the Overlord's Chat (it opens for real) with its message box, Send and the mic, and last Help. Next and Back move through it; Skip or Escape leaves it. The mic step shows only when Chat has a mic (Settings > Voice).
 
-Done on the last card opens the Overlord's Chat with a first message already typed in the box: "I'm new to Golemworks. Have a golem take a read-only look at my workspace folder and tell me what's in it, then suggest three jobs you and the golems could do for me." Nothing is sent until you press Send, and you can change the words first.
+The last step, "Try a job", lists starter jobs. Clicking one ends the walkthrough and opens the Overlord's Chat with that request typed in the box:
+
+- **Get to know my workspace:** "I'm new to Golemworks. Have a golem take a read-only look at my workspace folder and tell me what's in it, then suggest three jobs you and the golems could do for me."
+- **Research a question, get a page back:** "Research `<your question>` and send me the answer as a page I can read on my phone, with sources and your recommendation."
+- **Fix a bug in a repo:** "In my `<repo>` repo, find and fix the bug where `<what goes wrong>`. Open a pull request with a test, and show me the change before it merges."
+- **Triage my email:** "Go through my email inbox, tell me what needs me today, and draft replies to the routine ones. Don't send anything without asking me."
+- **Plan my week:** "Look at my calendar and my tasks and plan my week: what to do each day, what can wait, and what a golem can take off my plate."
+- **Write my own** opens Chat with the box empty.
+
+Nothing is sent until you press Send. Replace the parts in angle brackets, and change any other words, first.
 
 Setup also leaves a sample brief, `first-golem-brief.md`, in your documents folder, for "Your first golem".
 
-## Every time you open Golemworks
+## Start here
 
-The Board starts with a "Start here" row: "Tell Overlord what you want done." and Open Chat. When something waits for your answer, the row also says how many, and clicking that opens Waiting on you. Nothing pops up.
+Until you use it, the Board starts with a "Start here" row: "Tell Overlord what you want done." and Open Chat. When something waits for your answer, the row also says how many, and clicking that opens Waiting on you. Nothing pops up.
+
+The row goes once you click its Open Chat or send the Overlord your first Chat message, and it stays gone after Golemworks restarts.
 
 ## When the license changes
 
@@ -29,4 +40,4 @@ A short license notice ships with Golemworks as the LICENSE file in its install 
 
 ## Doing it again
 
-Help, in the sidebar under Settings, has "Show the welcome again", "What's new", "User guide" and "Keyboard shortcuts". Settings > General has "Show the welcome" and "Open setup again". Reopened setup shows the checks, "gw on PATH" and Mobile; "Close setup" or Escape leaves it.
+Help, in the sidebar under Settings, has "Show the welcome again", "Things to try" (the starter jobs on their own), "What's new", "User guide" and "Keyboard shortcuts". Settings > General has "Show the welcome" and "Open setup again". Reopened setup shows the checks, "gw on PATH" and Mobile; "Close setup" or Escape leaves it.
