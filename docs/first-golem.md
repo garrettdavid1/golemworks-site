@@ -2,7 +2,7 @@
 
 ## Launch
 
-Press "Launch Golem" in the sidebar (Ctrl+Shift+G), or finish setup, which opens the window for you.
+Press "Launch Golem" in the sidebar (Ctrl+Shift+G). Or ask the Overlord in Chat, and it launches one for you. Setup leaves a sample brief, `first-golem-brief.md`, in your documents folder: put its path in Brief for a first, read-only job.
 
 | Field | What to put |
 |---|---|

@@ -2,9 +2,13 @@
 
 Mobile shows your golems away from your desk and lets you answer them. It is optional. Each golem in its list shows the model it runs and its effort level, as its card does on the computer.
 
-## The tour
+## The welcome
 
-A new account with no computer paired is walked through Mobile once: Fleet, Waiting on you, Tasks, pairing, installing, approving and notifications. Skip it any time, and run it again from Settings > General with "Take the tour".
+The first time you open Mobile on a phone or browser, a one-minute welcome explains it: what Golemworks is, the Overlord, Fleet, Waiting, Tasks, Chat and threads, and notifications. With no computer paired yet, it shows pairing, installing and approving in place of the Overlord and Chat. Skip leaves it; "Show the welcome" in Settings > General runs it again.
+
+Done opens the Overlord's Chat with a first message already in the box: "I'm new to Golemworks. Have a golem take a read-only look at my workspace folder and tell me what's in it, then suggest three jobs you and the golems could do for me." Nothing is sent until you tap Send.
+
+Fleet starts with a "Start here" row every time: "Tell Overlord what you want done." and Open Chat, plus how many things wait on you when any do. If the Overlord is not up yet, Fleet says it is starting.
 
 ## Get Golemworks onto a computer
 

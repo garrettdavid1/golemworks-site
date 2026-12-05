@@ -9,11 +9,17 @@ The first time Golemworks opens, it walks you through setup.
 5. **You and your workspace.** What golems should call you (optional), the folder where your repositories live, and your first workspace with its folder.
 6. **gw on PATH.** Lets you type `gw` in a terminal. Golems find it without this. You can skip it. On the same screen you can let your own Claude Code sessions, outside Golemworks, use this guide: it adds one small skill to your Claude Code skills folder.
 7. **Mobile.** Pair your phone now, or press "Skip for now" and pair later in Settings > Mobile. After pairing, the same screen asks Mobile to approve this computer: tap Start in Mobile, check the 12-character code is the same on both screens, and choose "They match" on both. Next opens once the computer is approved. "Skip for now" leaves approving for later, in Settings > Account. See the "Phone" page.
-8. **Starter flows.** Three starter flows are added. Press "Finish and launch a golem".
+8. **Starter flows.** Three starter flows are added. Press "Finish".
 
-Finishing starts the Overlord and opens the launch window with a sample brief: a read-only tour of your workspace folder.
+Finishing starts the Overlord and shows a short welcome over the Board, seven cards: what Golemworks is, the Overlord, the Board, Waiting on you, Tasks, Chat and threads, and Help. Next and Back move through it; Skip or Escape leaves it.
 
-When you close that window, a short tour points out the main parts of Golemworks. Press "Skip the tour" to leave it.
+Done on the last card opens the Overlord's Chat with a first message already typed in the box: "I'm new to Golemworks. Have a golem take a read-only look at my workspace folder and tell me what's in it, then suggest three jobs you and the golems could do for me." Nothing is sent until you press Send, and you can change the words first.
+
+Setup also leaves a sample brief, `first-golem-brief.md`, in your documents folder, for "Your first golem".
+
+## Every time you open Golemworks
+
+The Board starts with a "Start here" row: "Tell Overlord what you want done." and Open Chat. When something waits for your answer, the row also says how many, and clicking that opens Waiting on you. Nothing pops up.
 
 ## When the license changes
 
@@ -23,4 +29,4 @@ A short license notice ships with Golemworks as the LICENSE file in its install 
 
 ## Doing it again
 
-Settings > General has "Take the tour" and "Open setup again". Reopened setup shows the checks, "gw on PATH" and Mobile; "Close setup" or Escape leaves it.
+Help, in the sidebar under Settings, has "Show the welcome again", "What's new", "User guide" and "Keyboard shortcuts". Settings > General has "Show the welcome" and "Open setup again". Reopened setup shows the checks, "gw on PATH" and Mobile; "Close setup" or Escape leaves it.

@@ -102,17 +102,16 @@ You can also chat from a terminal with `gw chat`. `gw chat --search "<words>"` p
 
 See "Phone".
 
-## Change or turn off
+## Change it
 
-Settings > Overlord has these:
+The Overlord is always on: Golemworks keeps one running for you. Settings > Overlord has these:
 
 | Setting | What it does |
 |---|---|
 | Name | What you call it |
-| Run the Overlord | Starts it and keeps it running. Untick it to stop it being started again |
 | Starts in | The folder it works in |
 
-Closing the Overlord ends its conversation. A fresh one starts the next time golemd starts.
+To start over, close the Overlord's tab and choose "Start a fresh Overlord": its conversation ends and a fresh one starts at once. Your golems and tasks stay.
 
 ## Pause all golems
 
