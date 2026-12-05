@@ -28,7 +28,7 @@ Shift+Enter starts a new line. The message box wraps your words and grows with t
 
 ### Speak a message
 
-Click the microphone beside Send, in the main chat or in a thread, or press Ctrl+Shift+M (⇧⌘M on a Mac) while Chat shows, and talk. The button turns red and counts the time. Click it or press the same keys again to stop: your words appear in the message box, where you can fix them before you press Send. Nothing is sent until you do. Press Esc while recording to throw the recording away. A recording stops by itself at 3 minutes.
+Click the microphone beside Send, in the main chat or in a thread, or press Ctrl+Shift+M (⇧⌘M on a Mac) while Chat shows, and talk. The button shows "Starting…" with a spinning ring while the microphone comes on, then turns red and counts the time: start talking once it is red. Click it or press the same keys again to stop: the button shows "Transcribing…" until your words appear in the message box (you can keep typing meanwhile), where you can fix them before you press Send. Nothing is sent until you do. To send at once, click Send while recording: the recording stops, the button shows "Transcribing…", your words go after anything already in the box, and the message is sent. If the words can't be made, nothing is sent and a line under the box says why. Press Esc while recording to throw the recording away. A recording stops by itself at 3 minutes.
 
 The microphone shows only when something can turn your words into text. Golemworks uses the first of these it has:
 

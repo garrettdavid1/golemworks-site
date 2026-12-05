@@ -127,7 +127,15 @@
 <tbody>
 <tr>
 <td><code>gw restart</code></td>
-<td>Restarts golemd safely</td>
+<td>Restarts golemd safely. If a restart is already running it says so and starts no second one</td>
+</tr>
+<tr>
+<td><code>gw restart --wait</code></td>
+<td>Restarts golemd and returns with the result, or waits for the restart already running</td>
+</tr>
+<tr>
+<td><code>gw settings --live</code></td>
+<td>Shows the running golemd's settings without changing any. Keys and passwords show only as set or not set</td>
 </tr>
 <tr>
 <td><code>gw stop</code></td>

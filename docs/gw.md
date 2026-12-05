@@ -45,7 +45,9 @@ When a watch ends, the message about it shows only its last lines. `gw watch out
 
 | Command | What it does |
 |---|---|
-| `gw restart` | Restarts golemd safely |
+| `gw restart` | Restarts golemd safely. If a restart is already running it says so and starts no second one |
+| `gw restart --wait` | Restarts golemd and returns with the result, or waits for the restart already running |
+| `gw settings --live` | Shows the running golemd's settings without changing any. Keys and passwords show only as set or not set |
 | `gw stop` | Stops golemd |
 | `gw autostart on` | Starts golemd when you log in |
 | `gw update` | Shows the version and the last update |
