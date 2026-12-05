@@ -30,17 +30,22 @@ Shift+Enter starts a new line. The message box wraps your words and grows with t
 
 Click the microphone beside Send, in the main chat or in a thread, or press Ctrl+Shift+M (⇧⌘M on a Mac) while Chat shows, and talk. The button turns red and counts the time. Click it or press the same keys again to stop: your words appear in the message box, where you can fix them before you press Send. Nothing is sent until you do. Press Esc while recording to throw the recording away. A recording stops by itself at 3 minutes.
 
-The microphone uses the ElevenLabs key you add in Settings > Voice, the same one that plays replies aloud, and each recording uses some of your ElevenLabs credits. Golemworks sends the recording to ElevenLabs to turn it into text and does not keep it. If something stops it, a line under the message box says what:
+The microphone shows only when something can turn your words into text. Golemworks uses the first of these it has:
+
+1. Whisper on your Mobile hub. While it is being tried out, only the hub's first account (the person who set the hub up) has it. The hub turns the recording into text and keeps neither the recording nor the words.
+2. ElevenLabs, with the key you add in Settings > Voice, the same one that plays replies aloud. Each recording uses some of your ElevenLabs credits. ElevenLabs gets the recording and Golemworks does not keep it.
+
+With neither, Chat shows no microphone and Ctrl+Shift+M does nothing. Settings > Voice shows which one is in use under "Chat's microphone". If something stops it, a line under the message box says what:
 
 | Message | What to do |
 |---|---|
-| Add your ElevenLabs key | Add it in Settings > Voice |
+| To record a message, add your ElevenLabs key | Nothing here can turn speech into text any more: add your ElevenLabs key in Settings > Voice |
 | Golemworks may not use the microphone | On Windows, turn on microphone access for desktop apps in Settings > Privacy & security > Microphone. On a Mac, turn it on for Golemworks in System Settings > Privacy & Security > Microphone |
 | No microphone found | Connect one and try again |
 | The microphone could not start | Close other apps using it, or check the Windows setting above |
 | No words were heard | Check the microphone is the one in use and speak a little louder |
 
-The first time on a Mac, macOS asks whether Golemworks may use the microphone. On your phone, use your keyboard's dictation button in the message box.
+The first time on a Mac, macOS asks whether Golemworks may use the microphone. On your phone, see "Chat with your Overlord" in "Golemworks Mobile".
 
 Some images live where your computer keeps other apps out, such as one pasted from Apple Notes on a Mac. Golemworks sends a copy of such an image instead. When it cannot make a copy, a note under the message box says so and the image is left out. An image in an earlier message that Golemworks may not open shows its name and "this computer does not let Golemworks open it" in its place.
 
