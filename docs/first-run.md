@@ -41,3 +41,7 @@ A short license notice ships with Golemworks as the LICENSE file in its install 
 ## Doing it again
 
 Help, in the sidebar under Settings, has "Show the welcome again", "Things to try" (the starter jobs on their own), "What's new", "User guide" and "Keyboard shortcuts". Settings > General has "Show the welcome" and "Open setup again". Reopened setup shows the checks, "gw on PATH" and Mobile; "Close setup" or Escape leaves it.
+
+## What's new
+
+After an update, a "What's new" note at the top of the window lists what changed. New features come first, each with a short title in bold, and many have a "Show me" button: it opens the place the feature lives and rings it with a short caption. Click anywhere or press Escape to close the ring. "Show me" and "Got it" both put the note away. Help > "What's new" opens Settings > Changelog, the whole list by day, with the same titles and "Show me" buttons.

@@ -30,3 +30,5 @@ A question can wait: press **Later** on its card in the Overlord's Chat, on the 
 On your phone the same items show under Waiting on you, and many approvals, plans and dialogs can be answered there.
 
 An answer from your phone goes through your hub. If your computer does not confirm it, for example because Golemworks restarted, or the question changed before your answer arrived, the question opens again on your phone. It shows "Not answered", the reason, and your words, so you can send them again. An answer sent while your computer is offline waits in a queue. Answering the same question again in the meantime says your answer is already queued.
+
+Words you type are never lost to a question that closed. If it was answered somewhere else, or went away, before your answer arrived, your words go to that golem as an ordinary message, and Chat or your phone says "That question was already closed, so this went as a message". If the question is still up but has changed, your words close it and go in as your own answer. Only a picked option needs the question you saw: if it closed or changed, nothing is sent, your words stay in the box, and Send sends them on their own.
