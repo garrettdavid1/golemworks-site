@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The gw command · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-xJ4xpPnq5WdM5ReeoUrqSFvJtTTkihy6eTsexYewXBmJ1fvgmYbP112Mx5otBTPM">
 </head>
 <body>
 <div class="wrap narrow">
@@ -116,6 +116,26 @@
 <p>Give each pull request as its number or its link, never a run number. A golem's watch started from its starting folder looks the number up in the golem's own worktree.</p>
 <p>The background watch survives a restart of the app and slows down by itself when GitHub asks it to.</p>
 <p>When a watch ends, the message about it shows only its last lines. <code>gw watch output &lt;name&gt;</code> prints all of it, for 7 days after it ends.</p>
+<h2>Take screenshots</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw shot &lt;link or file&gt;</code></td>
+<td>Saves a picture of a web page or an HTML file at laptop width (1440) and phone width (390), the whole page top to bottom</td>
+</tr>
+<tr>
+<td><code>gw shot &lt;link&gt; --widths 1280,720</code></td>
+<td>Uses the widths you name instead</td>
+</tr>
+</tbody>
+</table></div>
+<p>A golem saves the pictures with its other files for you. Run from your own terminal, add <code>--out &lt;folder&gt;</code> to say where they go. It uses Edge or Chrome, already on your computer, and opens no window.</p>
 <h2>Look after the app</h2>
 <div class="table"><table>
 <thead>

@@ -6,7 +6,7 @@ There is no checkout inside Golemworks. Whoever sells it to you sends you a sign
 
 ## What the person who sent your link sees
 
-The person who runs your hub sees when your account was made and last active, on how many of the last 7 and 30 days it was used, how many times it signed in this week, how many computers, phones and passkeys it has, and how much it stores. They also see the name they gave your link. They never see what you do in Golemworks: no messages, chats, tasks, files, golem or computer names, and not your Claude account. The sign-up page and Settings > Account say this too.
+The person who runs your hub sees when your account was made and last active, on how many of the last 7 and 30 days it was used, how many times it signed in this week, how many computers, phones and passkeys it has, how much it stores, and how many recordings it made today with the microphone. They also see the name they gave your link, and if you bought Golemworks, the email you bought it with. They never see what you do in Golemworks: no messages, chats, tasks, files, golem or computer names, and not your Claude account. The sign-up page and Settings > Account say this too.
 
 ## Create your account
 
@@ -59,3 +59,19 @@ You cannot remove your last passkey, so add another one first. If your new phone
 If your passkey came back on a new phone but you have no approved device left, press "Start over" beside "Lost all your devices?" under Settings > Your devices. Your hub forgets every device and what only they could read. Tasks come back from your computers once one is approved again.
 
 If you have no passkey left anywhere, there is no password or email reset. Contact whoever sold you Golemworks.
+
+## A suspended account
+
+The person who runs your hub can suspend your account. While it is suspended, every device is signed out, your computers disconnect from Mobile, and signing in, pairing a computer and the microphone say "this account is suspended". Nothing in your account is deleted. If they lift the suspension, sign in again with your passkey; your computers reconnect by themselves. Ask them if you think it was a mistake.
+
+## Running the hub: Admin
+
+If you run the hub, Mobile's Settings > Account has an Admin list with every account on it: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the email it was bought with. The computer shows the same list, read only, without ban reasons or emails.
+
+To ban an account:
+
+1. In Mobile, open Settings > Account and find the account under Admin.
+2. Press "Ban", type a reason if you want one (only you see it), and press "Ban" again.
+3. Confirm with Face ID.
+
+The account is signed out everywhere at once and refused until you press "Unban" beside it. Unban gives everything back: its passkeys sign in again and its computers reconnect without pairing. You cannot ban your own account. The Ban log under the list shows each ban, unban and delete, when, which of your devices did it, and the reason.

@@ -8,6 +8,8 @@
   } catch {
     // Storage is blocked: the Sign in link still works.
   }
-  const asked = location.hash.length > 1 && location.hash !== "#join";
+  // The front page's own sections; any other #hash is the app's.
+  const OWN = ["#join", "#demo", "#jobs", "#how", "#machines", "#routine", "#for", "#pricing"];
+  const asked = location.hash.length > 1 && !OWN.includes(location.hash);
   if (asked || standalone || signedIn || new URLSearchParams(location.search).has("surface")) location.replace(`/app.html${location.search}${location.hash}`);
 })();

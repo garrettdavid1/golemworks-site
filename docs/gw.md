@@ -41,6 +41,15 @@ The background watch survives a restart of the app and slows down by itself when
 
 When a watch ends, the message about it shows only its last lines. `gw watch output <name>` prints all of it, for 7 days after it ends.
 
+## Take screenshots
+
+| Command | What it does |
+|---|---|
+| `gw shot <link or file>` | Saves a picture of a web page or an HTML file at laptop width (1440) and phone width (390), the whole page top to bottom |
+| `gw shot <link> --widths 1280,720` | Uses the widths you name instead |
+
+A golem saves the pictures with its other files for you. Run from your own terminal, add `--out <folder>` to say where they go. It uses Edge or Chrome, already on your computer, and opens no window.
+
 ## Look after the app
 
 | Command | What it does |

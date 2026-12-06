@@ -4,21 +4,32 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Golemworks: run a crew of Claude Code agents</title>
+<title>Golemworks: hand off the work to a crew of Claude Code agents</title>
+<meta name="description" content="A desktop app that runs a crew of Claude Code agents for you, from shipping software to keeping up with a household. Step in only when one needs you.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Golemworks">
+<meta property="og:title" content="Golemworks: hand off the work. Step in only when it needs you.">
+<meta property="og:description" content="A desktop app that runs a crew of Claude Code agents for you, from shipping software to keeping up with a household.">
+<meta property="og:url" content="https://golemworks.app/">
+<meta property="og:image" content="https://golemworks.app/waitlist/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Golemworks: hand off the work. Step in only when it needs you. Beside it, the Board with sample projects.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-eMbngDnJwnQITwKEuAnXgUrWxa4uI+cuqAzHuvHQJxjKjHWCMdvLEJNpli/rbfCd">
-<script src="/waitlist/assets/gate.js" integrity="sha384-EWYnzX1f24pM0RuAs8ucpWFiHrPMrEzwEavoMLbZkTQe59+QDPq/6Qe9hNHuiC0p"></script>
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-xJ4xpPnq5WdM5ReeoUrqSFvJtTTkihy6eTsexYewXBmJ1fvgmYbP112Mx5otBTPM">
+<script src="/waitlist/assets/gate.js" integrity="sha384-P4bKyI6e7s8HTLDtyD5nGEGXzhvx1GYubttcuS9gRMF0mPCkXEmKazoUnGVBFFc7"></script>
 </head>
 <body>
 <div class="wrap">
   <nav>
     <span class="brand"><span class="gem" aria-hidden="true"></span>Golemworks</span>
-    <a class="signin" href="/app.html">Sign in</a>
+    <span class="links"><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="/docs/">Guide</a><a class="signin" href="/app.html">Sign in</a></span>
   </nav>
 
   <section class="hero" id="join">
-    <h1>Your automated agent factory, run by golems.</h1>
-    <p class="lede">Tell the Overlord what you want. It hands the work to Claude Code golems, tracks each one's progress, and brings you their decisions as they come up, on your desktop or your phone.</p>
+    <h1>Hand off the work. Step in only when it needs you.</h1>
+    <p class="lede">Golemworks is a desktop app for Windows and Mac that runs a crew of Claude Code agents on your own computer. Give them anything from shipping software end to end to keeping up with the household. Each one works through your steps, asks on your phone when it needs a decision, and comes back with the result.</p>
     <div class="signup">
       <form method="post" data-post="https://hub.golemworks.app/api/waitlist" data-done="You are on the list." novalidate>
         <label for="email" class="fine">Email</label>
@@ -28,21 +39,56 @@
       <p class="result" role="status" aria-live="polite"></p>
       <p class="fine">Not on sale yet. We use your email only to tell you about the launch. <a href="/privacy.html">Privacy policy</a></p>
     </div>
+    <a class="more" href="#demo">Watch the 50-second demo</a>
   </section>
 
-  <section class="demo" aria-label="Demo video">
+  <section class="proof" aria-label="Built with itself">
+    <p class="big" aria-hidden="true">568</p>
+    <p class="say">Golemworks built itself, planning, writing, verifying and shipping 568 pull requests in its first month.</p>
+  </section>
+
+  <section class="demo" id="demo" aria-label="Demo video">
     <figure>
-      <video aria-label="Golemworks demo" controls muted playsinline preload="metadata" poster="/waitlist/assets/demo-poster.jpg" width="1280" height="800" aria-describedby="demo-caption">
+      <video aria-label="Golemworks demo" controls playsinline preload="metadata" poster="/waitlist/assets/demo-poster.jpg" width="1280" height="800" aria-describedby="demo-caption">
         <source src="/waitlist/assets/demo.mp4" type="video/mp4">
       </video>
-      <figcaption id="demo-caption">A short demo with sample projects, no sound: start an agent on a task, answer its question from your phone, get a pull request back.</figcaption>
+      <figcaption id="demo-caption">A narrated demo with sample projects: hand off a task, answer its question from your phone, and switch between Overlords on two computers. Music: “Motivator” by Kevin MacLeod (incompetech.com), licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0).</figcaption>
     </figure>
   </section>
 
-  <section class="text" aria-labelledby="how-title">
+  <section class="compare" aria-labelledby="compare-title">
+    <h2 id="compare-title">Before and after</h2>
+    <div class="cols">
+      <div class="col before">
+        <h3>Without it</h3>
+        <p><b>Software.</b> A terminal tab for every Claude Code session, and you checking each one. An agent sits idle on a question you never saw.</p>
+        <p><b>Home.</b> The inbox, the calendar and the plan for the week wait for an evening you never get.</p>
+      </div>
+      <div class="col after">
+        <h3>With Golemworks</h3>
+        <p><b>Software.</b> One board shows every agent and the step it is on. Your phone buzzes when one needs you, and you come back to pull requests ready to review.</p>
+        <p><b>Home.</b> An agent goes through your inbox, tells you what needs you today and drafts the routine replies for you to check.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jobs" id="jobs" aria-labelledby="jobs-title">
+    <h2 id="jobs-title">Jobs it does today</h2>
+    <p class="muted">Each one starts as a single message, typed on your computer or your phone.</p>
+    <ul class="cards">
+      <li><span class="tag">Software</span><h3>Fix a bug, get a pull request</h3><p>An agent finds and fixes the bug, adds a test and opens a pull request. You see the change before it merges.</p></li>
+      <li><span class="tag">Anything</span><h3>Research a question, get a page back</h3><p>Sources and a recommendation, on a page you can read on your phone.</p></li>
+      <li><span class="tag">Home</span><h3>Triage my email</h3><p>What needs you today, with drafts of the routine replies for you to check.</p></li>
+      <li><span class="tag">Home</span><h3>Plan my week</h3><p>From your calendar and tasks: what to do each day, what can wait, and what an agent can take off your plate.</p></li>
+      <li><span class="tag">Anything</span><h3>Jobs on a timetable</h3><p>Check a channel every half hour or your disk every morning. Golemworks keeps the schedule and starts an agent each time.</p></li>
+    </ul>
+    <p class="fine">Email and calendar jobs work through the access you give Claude Code to those accounts.</p>
+  </section>
+
+  <section class="text" id="how" aria-labelledby="how-title">
     <p class="eyebrow">Desktop app for Windows and Mac</p>
     <h2 id="how-title">How it works</h2>
-    <p class="muted">Each agent (a golem) gets its own task. The Board shows where every one is in its steps, and an Overlord agent keeps the rest moving while you are away.</p>
+    <p class="muted">Tell the Overlord, your lead agent, what you want. It hands each job to a golem: a Claude Code session with its own task. The Board shows where every golem is in its steps, and the Overlord keeps the rest moving while you are away.</p>
     <figure>
       <img src="/waitlist/assets/board.png" alt="The Golemworks Board: an Overlord at the top and golems below, each with its workspace, its flow and a bar showing progress through its steps." width="1440" height="900">
       <figcaption>The Board, shown with sample projects: every golem, its workspace and how far it is through its steps.</figcaption>
@@ -55,11 +101,32 @@
     <div class="claim"><h2>Answer from your phone</h2><p>The phone web app shows your golems and their questions. Answer or send a message from anywhere, end-to-end encrypted.</p></div>
   </section>
 
+  <section class="split" id="machines" aria-labelledby="machines-title">
+    <div class="text">
+      <h2 id="machines-title">Every computer, one phone</h2>
+      <p class="muted">Run Golemworks on your work laptop and your home PC. Each computer has its own Overlord, and the phone app shows them all in one place, so you can answer any of them from wherever you are. Turn on the link between them and your Overlords message each other: the one at home can ask the one at work to take a job. The link stays off until you turn it on, and by default they pass plain words only, never code, logs or passwords.</p>
+    </div>
+    <figure>
+      <img src="/waitlist/assets/overlords.png" alt="The phone app's Overlords list: Home Overlord on Home PC and Work Overlord on Work laptop, both listening." width="1170" height="678" loading="lazy">
+      <figcaption>The phone app with two computers, shown with test data.</figcaption>
+    </figure>
+  </section>
+
+  <section class="routine" id="routine" aria-labelledby="routine-title">
+    <h2 id="routine-title">Routine golems keep watch</h2>
+    <p class="muted">Some jobs never finish. A routine golem does one on a timetable Golemworks keeps, and stays quiet until something needs you. It can run a quick check first and start an agent only when there is work, so the quiet runs use none of your Claude plan.</p>
+    <ul class="cards">
+      <li><span class="tag">Every morning</span><h3>Your inbox, sorted before you wake</h3><p>What needs you today, what can wait, and drafts of the routine replies for you to check.</p></li>
+      <li><span class="tag">Every 30 minutes</span><h3>Watch a Slack channel</h3><p>New questions and alerts, read as they come in. The ones that need you reach your phone.</p></li>
+      <li><span class="tag">Every night</span><h3>Check the overnight test run</h3><p>A failure in the morning arrives with its cause found and a fix started.</p></li>
+      <li><span class="tag">Every hour</span><h3>Keep an eye on your computer</h3><p>Disk space and stuck processes, caught before they slow your work down.</p></li>
+    </ul>
+  </section>
+
   <section class="split">
     <div class="text">
-      <h2>Your process, written down once</h2>
-      <p class="muted">Golemworks tracks the time each step takes, so you can see where work stalls and fix the step.</p>
-      <p class="needs">You use your own Claude plan (or API key) with Claude Code. Golemworks does not include or resell Claude usage. You also need git.</p>
+      <h2>Ten years of engineering judgment, built in</h2>
+      <p class="muted">Golemworks was built by a software engineer with ten years of shipping code, and its flows carry that judgment: plan before writing, review every change, prove it works on the real thing, and hand back the evidence with the result. Use them as they come, or edit any step. Golemworks times each step, so you can see where work stalls.</p>
     </div>
     <figure>
       <img src="/waitlist/assets/flows.png" alt="The Flows page: the Standard task flow and its steps, each with instructions and an Edit button." width="1440" height="900" loading="lazy">
@@ -67,12 +134,29 @@
     </figure>
   </section>
 
-  <section class="pricing" aria-labelledby="price-title">
+  <section class="who" id="for" aria-labelledby="who-title">
+    <h2 id="who-title">Who it's for</h2>
+    <div class="cols">
+      <div class="col"><h3>Developers on Claude Code</h3><p class="muted">Solo developers and small teams who run several Claude Code sessions at once and want to stop watching terminals.</p></div>
+      <div class="col"><h3>Anyone with work to hand off</h3><p class="muted">People who want to hand off the routine parts of their week, from end-to-end software jobs to keeping up with a household. You ask in plain words.</p></div>
+    </div>
+    <p class="needs">You use your own Claude plan (or API key) with Claude Code. Golemworks does not include or resell Claude usage. You also need git.</p>
+  </section>
+
+  <section class="pricing" id="pricing" aria-labelledby="price-title">
     <h2 id="price-title">Pricing</h2>
     <p class="price">$299 <span class="muted">one-time</span></p>
     <p>Includes 12 months of updates. Renewing after that is optional.</p>
     <p class="early">$199 for the first 50 people.</p>
-    <p class="fine">Your Claude plan is separate. There is no checkout yet.</p>
+    <div class="signup">
+      <form method="post" data-post="https://hub.golemworks.app/api/waitlist" data-done="You are on the list." novalidate>
+        <label for="email-pricing">Join the waitlist to hear when the $199 early price opens</label>
+        <input type="email" id="email-pricing" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <button class="btn" type="submit">Join the waitlist</button>
+      </form>
+      <p class="result" role="status" aria-live="polite"></p>
+      <p class="fine">Your Claude plan is separate. There is no checkout yet: the waitlist hears first when it opens. <a href="/privacy.html">Privacy policy</a></p>
+    </div>
   </section>
 
   <footer>
@@ -80,6 +164,6 @@
     <span>Ambergate Software LLC · <a href="/privacy.html">Privacy</a> · <a href="/docs/">How-to guide</a></span>
   </footer>
 </div>
-<script src="/waitlist/assets/form.js" integrity="sha384-68NFyUO+M38I9jZpvCnlkazIVIl7F/uZn5zLuAw+PQPdy46bM6qyomqdU4lxFoWr"></script>
+<script src="/waitlist/assets/form.js" integrity="sha384-l1j18A7raXP00yGnj13ZCKao4iPsSKrArlBcJ2S8iW7Cugo+S68l5iskZwyfaW1h"></script>
 </body>
 </html>
