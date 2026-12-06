@@ -11,7 +11,7 @@ The first time Golemworks opens, it walks you through setup.
 7. **Mobile.** Pair your phone now, or press "Skip for now" and pair later in Settings > Mobile. After pairing, the same screen asks Mobile to approve this computer: tap Start in Mobile, check the 12-character code is the same on both screens, and choose "They match" on both. Next opens once the computer is approved. "Skip for now" leaves approving for later, in Settings > Account. See the "Phone" page.
 8. **Starter flows.** Three starter flows are added. Press "Finish".
 
-Finishing starts the Overlord and walks you through the window itself. Everything dims except one control at a time, with one line beside it: the Board, the Overlord, Waiting on you, Tasks, then the Overlord's Chat (it opens for real) with its message box, Send and the mic, and last Help. Next and Back move through it; Skip or Escape leaves it. The mic step shows only when Chat has a mic (Settings > Voice).
+Finishing starts the Overlord and walks you through the window itself. It opens with one line on what golems are: AI agents that do work for you, handed the work by the Overlord. Then everything dims except one control at a time, with one line beside it: the Board, the Overlord, Waiting on you, Tasks, then the Overlord's Chat (it opens for real) with its message box, Send and the mic, and last Help. Before it moves to another screen, a dot marked "Click" glides to the control you would click to get there, ripples on it, and then the screen changes, so you see the way there. Next and Back move through it; Skip or Escape leaves it. The mic step shows only when Chat has a mic you can use (Settings > Voice).
 
 The last step, "Try a job", lists starter jobs. Clicking one ends the walkthrough and opens the Overlord's Chat with that request typed in the box:
 
@@ -40,8 +40,10 @@ A short license notice ships with Golemworks as the LICENSE file in its install 
 
 ## Doing it again
 
-Help, in the sidebar under Settings, has "Show the welcome again", "Things to try" (the starter jobs on their own), "What's new", "User guide" and "Keyboard shortcuts". Settings > General has "Show the welcome" and "Open setup again". Reopened setup shows the checks, "gw on PATH" and Mobile; "Close setup" or Escape leaves it.
+Help, in the sidebar under Settings, has "Show the welcome again", "Feature guide", "Things to try" (the starter jobs on their own), "What's new", "User guide" and "Keyboard shortcuts". Settings > General has "Show the welcome", "Feature guide" and "Open setup again".
+
+"Feature guide" lists everything Golemworks does, one line each, under the guide page that explains it. "Show me" takes you there the way the welcome does: the "Click" dot lands on each control on the way, then the place is ringed with the feature's line. "Read more" opens its page in this guide. `gw docs features` prints the same list. Reopened setup shows the checks, "gw on PATH" and Mobile; "Close setup" or Escape leaves it.
 
 ## What's new
 
-After an update, a "What's new" note at the top of the window lists what changed. New features come first, each with a short title in bold, and many have a "Show me" button: it opens the place the feature lives and rings it with a short caption. Click anywhere or press Escape to close the ring. "Show me" and "Got it" both put the note away. Help > "What's new" opens Settings > Changelog, the whole list by day, with the same titles and "Show me" buttons.
+After an update, a "What's new" note at the top of the window lists what changed. New features come first, each with a short title in bold, and many have a "Show me" button: the "Click" dot shows the way, then it opens the place the feature lives and rings it with a short caption. Click anywhere or press Escape to close the ring. "Show me" and "Got it" both put the note away. Help > "What's new" opens Settings > Changelog, the whole list by day, with the same titles and "Show me" buttons.
