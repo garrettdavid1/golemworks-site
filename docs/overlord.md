@@ -66,6 +66,10 @@ When it asks something, a card shows the options. Pick one or answer in your own
 
 Some questions show a preview beside each option, such as a draft message. Chat shows these as a card too. Words you type with your pick go in as the pick's notes, as if you pressed n in Terminal. A menu with several such questions is answered in Terminal, or in your own words. If an answer cannot go in, Chat says so, and the question stays open: Chat never reports a question as answered while it is still open in Terminal.
 
+### Run a command in the Overlord's terminal
+
+Start a message with ! to run it as a command in the Overlord's own terminal, as you would in Claude Code: for example `! gh auth refresh -s project`. Send it any time. While the Overlord works, the note under the message box says the command is queued: it runs when the turn ends. The command and its output show in the Terminal view, not in Chat, so a sign-in code it prints stays on that computer.
+
 ### Answer later
 
 Press **Later** on a question to set it aside. Use it when you need the Overlord for something else first, such as a quick question in a meeting: while its own question is open, it cannot take a new message.

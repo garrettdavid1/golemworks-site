@@ -7,6 +7,8 @@
   // The desktop app's Settings > Account loads this page with ?surface=desktop: the account settings only, and each security change takes its own passkey check.
   const DESKTOP = new URLSearchParams(location.search).get("surface") === "desktop";
   if (DESKTOP) document.documentElement.dataset.surface = "desktop";
+  // The desktop app's Admin view loads it with &page=admin: the admin's accounts only.
+  const DESKTOP_ADMIN = DESKTOP && new URLSearchParams(location.search).get("page") === "admin";
   // The desktop's door value (#door=, from golemd): which account this computer's sign-in and first passkey are for; kept for this tab, gone from the address.
   const DOOR = DESKTOP ? keptDoor() : null;
   function keptDoor() {
@@ -56,6 +58,8 @@
   let services = null; // deployed apps that file tasks with their own token (GET /api/services)
   let operator = null; // the hub operator's counts and sign-up links (GET /api/operator), on the operator's phone only
   // What the person who runs the hub sees of an invited account (README "Counts only"): on the sign-up page and in its Settings.
+  // The Terms of Service section that lists what gets an account suspended (the hub's TERMS_URL).
+  const TERMS_URL = "https://golemworks.app/docs/terms.html#section-7";
   const OPERATOR_SEES = "The person who runs this hub sees when you were last active and how many computers and phones you use, never what you do in them, unless you send a request: that goes to them as you wrote it.";
   let operatorActs = null; // the opener for the names on operator's links and accounts (public/invites.js), or null without the account key
   let signupLink = null; // { id, url, expiresAt, copied }: copied true once the clipboard took it; the last sign-up link made here, shown until it expires or is revoked
@@ -252,7 +256,7 @@
     });
     const data = await response.json().catch(() => ({}));
     // confirm: on a desktop, the change a 428 wants its own passkey check for.
-    if (!response.ok) throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { status: response.status, confirm: data.confirm || null });
+    if (!response.ok) throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { status: response.status, confirm: data.confirm || null, suspended: data.suspended === true ? data : null });
     return data;
   }
 
@@ -744,10 +748,12 @@
       else a.removeAttribute("aria-current");
     }
     const page = screen === "overlords" ? SETTINGS_PAGES.find((p) => p.id === settingsPage) : null;
-    title.textContent = DESKTOP ? "Account" : page?.name || { fleet: "Fleet", overlords: "Settings", artifacts: "Artifacts", tasks: "Tasks", waiting: "Waiting on you", start: "Set up your computer" }[screen];
+    const adminTab = tabs.querySelector('[data-screen="admin"]');
+    if (adminTab) adminTab.hidden = !me?.operator;
+    title.textContent = DESKTOP ? (DESKTOP_ADMIN ? "Admin" : "Account") : page?.name || { admin: "Admin", fleet: "Fleet", overlords: "Settings", artifacts: "Artifacts", tasks: "Tasks", waiting: "Waiting on you", start: "Set up your computer" }[screen];
     document.getElementById("back").hidden = !page;
     document.querySelector(".brand-mark").hidden = Boolean(page);
-    const view = { fleet: fleetView, overlords: overlordsView, artifacts: artifactsView, tasks: tasksView, waiting: waitingView, start: startView }[screen]();
+    const view = { admin: adminView, fleet: fleetView, overlords: overlordsView, artifacts: artifactsView, tasks: tasksView, waiting: waitingView, start: startView }[screen]();
     main.replaceChildren(...[].concat(view));
     // Cards scrolled out of view stand still, as on the desktop.
     const board = document.getElementById("board");
@@ -3332,7 +3338,7 @@
     { id: "overlord", name: "Overlord", parts: ["overlords", "link"] },
     { id: "mobile", name: "Mobile", parts: ["workshops", "install"] },
     { id: "voice", name: "Voice", parts: ["voice"] },
-    { id: "account", name: "Account", parts: ["encryption", "device", "services", "accounts", "requests"] },
+    { id: "account", name: "Account", parts: ["encryption", "device", "services", "requests"] },
     { id: "changelog", name: "Changelog", parts: ["changelog"] },
   ];
 
@@ -3358,7 +3364,7 @@
     if (part === "device") return group(DESKTOP ? "Passkeys" : "This device", phonePanel());
     if (part === "services") return services?.length ? group("Services", servicesPanel()) : [];
     // The operator's Admin: every account, ban and unban, and the log of them (README "Banning an account").
-    if (part === "accounts") return operator ? group("Admin", accountsPanel()) : [];
+    if (part === "accounts") return operator ? group("Accounts", accountsPanel()) : [];
     // Send a request (public/requests.js): every account but the operator's, once the hub is set up for them.
     if (part === "requests") return me?.requests && !me.operator && requestForm ? [h("h2", { class: "group", id: "requests" }, "Send a request"), requestForm.panel()] : [];
     const changes = h("div", { class: "panel stack" }, [h("p", { class: "note" }, "What changed in Golemworks on the desktop, in Mobile and in the fleet."), h("button", { type: "button", onclick: openChangelog }, "See what changed")]);
@@ -3461,9 +3467,15 @@
   /** The Settings screen (#settings, or the older #overlords): the phone's list of pages or the open page; the desktop app's Account view is one page, Encryption first. */
   function overlordsView() {
     if (!feed) return loading();
-    if (DESKTOP) return ["encryption", "overlords", "workshops", "link", "services", "device", "accounts", "requests", "changelog"].flatMap(settingsPart);
+    if (DESKTOP) return ["encryption", "overlords", "workshops", "link", "services", "device", "requests", "changelog"].flatMap(settingsPart);
     const page = SETTINGS_PAGES.find((p) => p.id === settingsPage);
     return page ? page.parts.flatMap(settingsPart) : [settingsList()];
+  }
+
+  /** The Admin screen (#admin; the desktop's ?page=admin): every account, sign-up links and the Ban log, for the hub's operator only. The hub checks each route again. */
+  function adminView() {
+    if (operator) return settingsPart("accounts");
+    return me?.operator ? loading() : [h("p", { class: "note" }, "Admin is for the person who runs this hub.")];
   }
 
   /** The header's back arrow on a Settings page: the history entry behind it when that is the list, else the list in its place. */
@@ -3738,6 +3750,23 @@
         ]);
       })),
     ]);
+    if (operator.appeals?.length) {
+      const titles = new Map(named.accounts.map((a) => [a.row.ref, a]));
+      panel.append(h("h3", { class: "subgroup" }, "Appeals"));
+      // On a computer a golem could read an appeal, a stranger's text: the words and Unban stay in Mobile.
+      if (DESKTOP) panel.append(h("p", { class: "note", id: "appeals-in-mobile" }, "Read appeals and unban in Mobile."));
+      panel.append(h("ul", { class: "list", id: "appeals" }, operator.appeals.slice(0, 20).map((e) => {
+        const a = titles.get(e.ref);
+        return h("li", { "data-appeal": e.ref }, [
+          h("div", { class: "grow" }, [
+            h("span", { class: "rank-name" }, a?.title || `Account ${e.account}`),
+            h("span", { class: "note" }, `${ago(e.at)}${e.reason ? ` · banned for “${e.reason}”` : ""}`),
+            e.message ? h("p", { class: "appeal-message" }, e.message) : null,
+          ]),
+          DESKTOP || !a ? null : h("button", { type: "button", class: "small", onclick: () => unbanAccount(a) }, "Unban"),
+        ]);
+      })));
+    }
     if (operator.adminLog?.length) {
       const titles = new Map(named.accounts.map((a) => [a.row.ref, a.title]));
       const verb = { ban: "Banned", unban: "Unbanned", delete: "Deleted" };
@@ -3853,9 +3882,9 @@
     };
     showSheet([
       h("h2", { id: "sheet-title" }, `Ban ${a.title}?`),
-      h("p", { class: "note" }, "They're signed out on every device at once. Their computers disconnect, and the hub refuses their sign-in, pairing, notifications and speech to text with \"this account is suspended\". Nothing they hold is deleted, and Unban gives it all back."),
+      h("p", { class: "note" }, "They're signed out on every device at once. Their computers disconnect and show a notice in place of their golems saying the account is suspended for violating the Golemworks Terms of Service, and the hub refuses their sign-in, pairing, notifications and speech to text the same way. They can appeal, up to three times a day; appeals show here. Nothing they hold is deleted, and Unban gives it all back."),
       h("label", { class: "field" }, [h("span", {}, "Reason"), reason]),
-      h("p", { class: "note" }, "Only you see the reason, in the Ban log in Mobile."),
+      h("p", { class: "note" }, "They see the reason on their computers and when they sign in; it is also in your Ban log."),
       error,
       h("div", { class: "row" }, [
         h("button", { type: "button", class: "sheet-close", onclick: closeSheet }, "Cancel"),
@@ -4411,8 +4440,42 @@
       await api("POST", "/api/auth/login/verify", { challengeId, response, ...(DESKTOP ? { surface: "desktop" } : {}) });
       start();
     } catch (error) {
+      if (error.suspended) return suspendedView(error.suspended);
       if (note) note.textContent = error.message;
     }
+  }
+
+  /** A passkey that signed in to a banned account: why, the terms, and an appeal to the Golemworks admins with the token that sign-in got (README "Appeals"). */
+  function suspendedView(ban) {
+    const when = new Date(ban.at);
+    const message = h("textarea", { id: "appeal-message", maxlength: "1000", rows: "5", placeholder: "Why should this account be restored?", "aria-label": "Your appeal" });
+    const result = h("p", { class: "error", role: "status", id: "appeal-result" });
+    const send = h("button", { type: "button", class: "primary", id: "appeal-send", onclick: () => submit() }, "Send appeal");
+    const submit = async () => {
+      send.disabled = true;
+      result.className = "error";
+      try {
+        await api("POST", "/api/auth/appeal", { appealToken: ban.appealToken, message: message.value });
+        result.className = "note";
+        result.textContent = "Your appeal was sent to the Golemworks admins. If they restore the account, sign in again.";
+        message.value = "";
+      } catch (error) {
+        result.textContent = error.message;
+      }
+      send.disabled = false;
+    };
+    main.replaceChildren(h("div", { class: "signin suspended-signin" }, [
+      h("img", { src: "/icons/icon-192.png", alt: "" }),
+      h("h2", {}, "This account is suspended"),
+      h("p", {}, ["It was suspended for violating the Golemworks Terms of Service. ", h("a", { href: ban.terms || TERMS_URL, target: "_blank", rel: "noopener noreferrer", id: "terms-link" }, "Read the Terms of Service")]),
+      ban.reason ? h("p", { id: "suspended-reason" }, `Reason: ${ban.reason}`) : null,
+      Number.isNaN(when.getTime()) ? null : h("p", { class: "note" }, `Suspended ${when.toLocaleString()}`),
+      h("p", { class: "note" }, "Nothing in the account was deleted. If you think this is a mistake, appeal: the Golemworks admins read every appeal, up to three a day."),
+      h("label", { class: "field" }, [h("span", {}, "Appeal"), message]),
+      send,
+      result,
+      h("button", { type: "button", onclick: () => signInView() }, "Back to sign in"),
+    ]));
   }
 
   function signInView() {
@@ -4956,7 +5019,7 @@
   }
 
   // #inbox (an older push or bookmark) lands on Fleet; #overlords (older links, pushes, docs) opens Settings; the desktop shows only Settings.
-  const screenOf = (name) => (DESKTOP || name === "settings" ? "overlords" : ["overlords", "artifacts", "tasks", "waiting", "start"].includes(name) ? name : "fleet");
+  const screenOf = (name) => (DESKTOP ? (DESKTOP_ADMIN ? "admin" : "overlords") : name === "settings" ? "overlords" : name === "admin" ? (me?.operator ? "admin" : "fleet") : ["overlords", "artifacts", "tasks", "waiting", "start"].includes(name) ? name : "fleet");
 
   function route() {
     stopReading();
@@ -4976,7 +5039,7 @@
     closeSheet();
     if (screen === "start") startStep = GetStarted.STEPS.some((s) => s.key === sub) ? sub : GetStarted.STEPS[0].key;
     else startHere = false;
-    if (screen === "overlords" || screen === "start") refreshLists().then(render);
+    if (screen === "overlords" || screen === "start" || screen === "admin") refreshLists().then(render);
     if (screen === "artifacts") loadArtifacts();
     if (screen === "tasks") loadTasks();
     if (screen === "waiting") loadWaiting();

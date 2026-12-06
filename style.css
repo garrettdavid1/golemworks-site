@@ -91,7 +91,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain;
 [data-surface="desktop"] main { width: 100%; max-width: 760px; margin: 0 auto; }
 main:has(+ .tabs[hidden]) { padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 24px - var(--frame-short, 0px))); }
 .tabs {
-  flex: none; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr);
+  flex: none; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
   padding: 6px 8px max(6px, calc(env(safe-area-inset-bottom) + 6px - var(--frame-short, 0px))); background: var(--panel); border-top: 1px solid var(--border);
 }
 .tabs a {
@@ -435,6 +435,12 @@ main:has(> .signin) { display: flex; flex-direction: column; }
 .signin p { margin: 0; max-width: 300px; color: var(--muted); line-height: 1.4; }
 .signin button { min-width: 240px; }
 .signin .new-here a { color: var(--accent); text-underline-offset: 2px; }
+/* a banned account's sign-in: why, the terms, and its appeal */
+.suspended-signin a { color: var(--accent); text-underline-offset: 2px; }
+.suspended-signin .field { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.suspended-signin textarea { width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; padding: 10px 12px; font-size: 16px; line-height: 1.35; color: var(--text); background: var(--panel-raised); border: 1px solid var(--border); border-radius: 10px; }
+.suspended-signin p.note { color: var(--muted); }
+.appeal-message { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* attachments: Attach, then each picked file as a removable chip */
 .attach-bar { display: flex; flex-direction: column; gap: 6px; }
@@ -847,3 +853,4 @@ a.task-email { display: inline-flex; align-items: center; min-height: 36px; padd
 /* Admin: an account's Name it, Ban and Delete go on their own line, so its counts keep the row's width on a phone. */
 .list li[data-account] { flex-wrap: wrap; }
 .list li[data-account] > .grow { flex: 1 1 100%; }
+.tabs a[hidden] { display: none; }

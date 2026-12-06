@@ -62,16 +62,28 @@ If you have no passkey left anywhere, there is no password or email reset. Conta
 
 ## A suspended account
 
-The person who runs your hub can suspend your account. While it is suspended, every device is signed out, your computers disconnect from Mobile, and signing in, pairing a computer and the microphone say "this account is suspended". Nothing in your account is deleted. If they lift the suspension, sign in again with your passkey; your computers reconnect by themselves. Ask them if you think it was a mistake.
+The Golemworks admins can suspend an account that violates the Golemworks Terms of Service. Section 7 of the terms lists what gets an account suspended; read them at golemworks.app/docs/terms.html, or with "Read the Terms of Service" on the notice.
+
+While it is suspended, every device is signed out, your computers disconnect from Mobile, and signing in, pairing a computer and the microphone say "this account is suspended for violating the Golemworks Terms of Service". The desktop app shows a notice in place of everything else, with the reason if one was given, and golems stop: running ones are stopped and new ones cannot start. Nothing on your computer or in your account is deleted.
+
+To appeal:
+
+1. On the suspended notice in the desktop app, or in Mobile after you sign in with your passkey, find Appeal.
+2. Write why the account should be restored (up to 1000 characters).
+3. Press "Send appeal".
+
+The admins see your appeal with the reason for the suspension. You can send three appeals a day. If they restore the account, the notice goes away and your golems start again by themselves; sign in on your phone again with your passkey.
 
 ## Running the hub: Admin
 
-If you run the hub, Mobile's Settings > Account has an Admin list with every account on it: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the email it was bought with. The computer shows the same list, read only, without ban reasons or emails.
+If you run the hub, Mobile has an Admin tab, and the desktop app an Admin page in the sidebar, that only your account sees. It lists every account: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the email it was bought with. The desktop app's Admin page shows the same list, read only, without ban reasons or emails.
 
 To ban an account:
 
-1. In Mobile, open Settings > Account and find the account under Admin.
-2. Press "Ban", type a reason if you want one (only you see it), and press "Ban" again.
+1. In Mobile, open the Admin tab and find the account.
+2. Press "Ban", type a reason if you want one (their computers show it on the suspended notice), and press "Ban" again.
 3. Confirm with Face ID.
 
 The account is signed out everywhere at once and refused until you press "Unban" beside it. Unban gives everything back: its passkeys sign in again and its computers reconnect without pairing. You cannot ban your own account. The Ban log under the list shows each ban, unban and delete, when, which of your devices did it, and the reason.
+
+A banned account can appeal. Each appeal pushes a notification to your phone, and Appeals, above the Ban log in Mobile's Admin tab, lists them: the account, when it appealed, the reason you gave for the ban, and what they wrote. Press "Unban" there to restore the account. The desktop app's Admin page counts appeals but shows their words only in Mobile, since a golem can read the desktop's page. Unbanning or deleting an account clears its appeals.

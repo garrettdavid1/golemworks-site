@@ -13,7 +13,7 @@
   <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
   <main class="text">
     <h1>Buying and signing up</h1>
-    <p class="lede">The sign-up link, your account, refunds, passkeys, a lost phone, and banning an account if you run the hub.</p>
+    <p class="lede">The sign-up link, your account, refunds, passkeys, a lost phone, a suspended account and its appeal, and banning an account if you run the hub.</p>
 <h2>The sign-up link</h2>
 <p>There is no checkout inside Golemworks. Whoever sells it to you sends you a sign-up link. The link works once. If it is refused as used, revoked or expired, ask for a new one.</p>
 <h2>What the person who sent your link sees</h2>
@@ -70,16 +70,25 @@
 <p>If your passkey came back on a new phone but you have no approved device left, press &quot;Start over&quot; beside &quot;Lost all your devices?&quot; under Settings &gt; Your devices. Your hub forgets every device and what only they could read. Tasks come back from your computers once one is approved again.</p>
 <p>If you have no passkey left anywhere, there is no password or email reset. Contact whoever sold you Golemworks.</p>
 <h2>A suspended account</h2>
-<p>The person who runs your hub can suspend your account. While it is suspended, every device is signed out, your computers disconnect from Mobile, and signing in, pairing a computer and the microphone say &quot;this account is suspended&quot;. Nothing in your account is deleted. If they lift the suspension, sign in again with your passkey; your computers reconnect by themselves. Ask them if you think it was a mistake.</p>
+<p>The Golemworks admins can suspend an account that violates the Golemworks Terms of Service. Section 7 of the terms lists what gets an account suspended; read them at golemworks.app/docs/terms.html, or with &quot;Read the Terms of Service&quot; on the notice.</p>
+<p>While it is suspended, every device is signed out, your computers disconnect from Mobile, and signing in, pairing a computer and the microphone say &quot;this account is suspended for violating the Golemworks Terms of Service&quot;. The desktop app shows a notice in place of everything else, with the reason if one was given, and golems stop: running ones are stopped and new ones cannot start. Nothing on your computer or in your account is deleted.</p>
+<p>To appeal:</p>
+<ol>
+<li>On the suspended notice in the desktop app, or in Mobile after you sign in with your passkey, find Appeal.</li>
+<li>Write why the account should be restored (up to 1000 characters).</li>
+<li>Press &quot;Send appeal&quot;.</li>
+</ol>
+<p>The admins see your appeal with the reason for the suspension. You can send three appeals a day. If they restore the account, the notice goes away and your golems start again by themselves; sign in on your phone again with your passkey.</p>
 <h2>Running the hub: Admin</h2>
-<p>If you run the hub, Mobile's Settings &gt; Account has an Admin list with every account on it: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the email it was bought with. The computer shows the same list, read only, without ban reasons or emails.</p>
+<p>If you run the hub, Mobile has an Admin tab, and the desktop app an Admin page in the sidebar, that only your account sees. It lists every account: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the email it was bought with. The desktop app's Admin page shows the same list, read only, without ban reasons or emails.</p>
 <p>To ban an account:</p>
 <ol>
-<li>In Mobile, open Settings &gt; Account and find the account under Admin.</li>
-<li>Press &quot;Ban&quot;, type a reason if you want one (only you see it), and press &quot;Ban&quot; again.</li>
+<li>In Mobile, open the Admin tab and find the account.</li>
+<li>Press &quot;Ban&quot;, type a reason if you want one (their computers show it on the suspended notice), and press &quot;Ban&quot; again.</li>
 <li>Confirm with Face ID.</li>
 </ol>
 <p>The account is signed out everywhere at once and refused until you press &quot;Unban&quot; beside it. Unban gives everything back: its passkeys sign in again and its computers reconnect without pairing. You cannot ban your own account. The Ban log under the list shows each ban, unban and delete, when, which of your devices did it, and the reason.</p>
+<p>A banned account can appeal. Each appeal pushes a notification to your phone, and Appeals, above the Ban log in Mobile's Admin tab, lists them: the account, when it appealed, the reason you gave for the ban, and what they wrote. Press &quot;Unban&quot; there to restore the account. The desktop app's Admin page counts appeals but shows their words only in Mobile, since a golem can read the desktop's page. Unbanning or deleting an account clears its appeals.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
