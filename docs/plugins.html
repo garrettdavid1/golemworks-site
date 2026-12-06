@@ -79,7 +79,7 @@
 <h2>&quot;shadowed by ~/.claude&quot;</h2>
 <p>You also have this plugin turned on in your own Claude Code settings, so golems run that copy. Turn it off there to use the version pinned here.</p>
 <h2>From a terminal</h2>
-<p><code>gw plugins</code> lists loaded plugins, sources and limits.</p>
+<p><code>gw plugins</code> lists loaded plugins, sources and limits, and each plugin's pinned folder with the variable a golem finds it in (<code>GOLEMWORKS_PLUGIN_&lt;NAME&gt;</code>). A golem whose workspace leaves a plugin out does not get that variable; read the folder from <code>gw plugins</code> instead. A workspace that limits a plugin's skills gives its golems a copy with only those skills, so their variable can name a different folder.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>

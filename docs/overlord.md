@@ -32,7 +32,7 @@ Click the microphone beside Send, in the main chat or in a thread, or press Ctrl
 
 The microphone shows only when something can turn your words into text. Golemworks uses the first of these it has:
 
-1. Whisper on your Mobile hub. While it is being tried out, only the hub's first account (the person who set the hub up) has it. The hub turns the recording into text and keeps neither the recording nor the words.
+1. Whisper on your Mobile hub, for every account on the hub (up to 200 recordings a day each). The hub turns the recording into text and keeps neither the recording nor the words.
 2. ElevenLabs, with the key you add in Settings > Voice, the same one that plays replies aloud. Each recording uses some of your ElevenLabs credits. ElevenLabs gets the recording and Golemworks does not keep it.
 
 With neither, Chat shows no microphone and Ctrl+Shift+M does nothing. Settings > Voice shows which one is in use under "Chat's microphone". If something stops it, a line under the message box says what:

@@ -41,4 +41,4 @@ You also have this plugin turned on in your own Claude Code settings, so golems 
 
 ## From a terminal
 
-`gw plugins` lists loaded plugins, sources and limits.
+`gw plugins` lists loaded plugins, sources and limits, and each plugin's pinned folder with the variable a golem finds it in (`GOLEMWORKS_PLUGIN_<NAME>`). A golem whose workspace leaves a plugin out does not get that variable; read the folder from `gw plugins` instead. A workspace that limits a plugin's skills gives its golems a copy with only those skills, so their variable can name a different folder.
