@@ -60,8 +60,15 @@
 </table></div>
 <p>A new device may also need approval before it can show your golems. Approve it from a device you already use, and check that both show the same code. See <a href="/docs/phone.html">Phone</a>.</p>
 <h2>Signing in on the computer</h2>
-<p>The desktop app has one sign-in to your account, used by every account page in it: Settings &gt; Account, and Admin if you run the hub. Sign in once on whichever of them you open first, and the others are signed in too. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. To sign out, press &quot;Sign out&quot; under Settings &gt; Account; every account page in the app is signed out with it. Your golems keep running either way: the sign-in is only for these pages.</p>
-<p>If the app on a Mac doesn't offer Touch ID or a passkey when you sign in, press &quot;Open in browser&quot; under Settings &gt; Account, or &quot;Open Admin in a browser&quot; at the top of Admin, and sign in there instead.</p>
+<p>The desktop app opens only once it is signed in to your account. Until then it shows &quot;Sign in to Golemworks&quot; and nothing else: no Board, Chat, golems or Settings.</p>
+<ol>
+<li>Press &quot;Sign in with passkey&quot; and confirm with Windows Hello.</li>
+<li>The first time on a computer, press &quot;Add this computer&quot; instead. It shows a code. In Mobile, under Settings &gt; Account, approve the passkey with the same code, then press &quot;Sign in with passkey&quot; on the computer.</li>
+</ol>
+<p>If the computer is not paired with your account yet, the app shows &quot;Pair this computer with your account&quot; instead. In Mobile, Settings &gt; Mobile &gt; Pair a workshop shows the hub address and a one-time code to type in. No account yet? Open the sign-up link you were sent; see &quot;Create your account&quot; above.</p>
+<p>That one sign-in is used by every account page in the app: Settings &gt; Account, and Admin if you run the hub. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press &quot;Sign out&quot; under Settings &gt; Account: the app goes back to &quot;Sign in to Golemworks&quot;.</p>
+<p>Your golems keep running while the app is signed out, and <code>gw</code> keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open.</p>
+<p>On a Mac, the app doesn't ask for this sign-in yet: it opens as it did before. If the app on a Mac doesn't offer Touch ID or a passkey when you sign in, press &quot;Open in browser&quot; under Settings &gt; Account, or &quot;Open Admin in a browser&quot; at the top of Admin, and sign in there instead.</p>
 <h2>Lost phone</h2>
 <p>If you still have another signed-in device:</p>
 <ol>
