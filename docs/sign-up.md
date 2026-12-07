@@ -46,6 +46,12 @@ Do this on the first day, so a lost phone does not lock you out.
 
 A new device may also need approval before it can show your golems. Approve it from a device you already use, and check that both show the same code. See "Phone".
 
+## Signing in on the computer
+
+The desktop app has one sign-in to your account, used by every account page in it: Settings > Account, and Admin if you run the hub. Sign in once on whichever of them you open first, and the others are signed in too. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. To sign out, press "Sign out" under Settings > Account; every account page in the app is signed out with it. Your golems keep running either way: the sign-in is only for these pages.
+
+If the app on a Mac doesn't offer Touch ID or a passkey when you sign in, press "Open in browser" under Settings > Account, or "Open Admin in a browser" at the top of Admin, and sign in there instead.
+
 ## Lost phone
 
 If you still have another signed-in device:
