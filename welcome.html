@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Welcome to Golemworks</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-4ciWK2XuWu2zza2U6mWHz8pm/WrMMpqHepzGoc9DOPHvw6MGDp86rs/8XUWoyTJV">
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a></nav>
+  <main class="text welcome" data-hub="https://hub.golemworks.app">
+    <h1>Thanks for buying Golemworks</h1>
+    <div class="state" data-state="waiting">
+      <p>Your payment is being confirmed. This page updates by itself.</p>
+    </div>
+    <div class="state" data-state="slow" hidden>
+      <p>Your payment is taking longer than usual to confirm. Leave this page open, or come back to it later in this browser: your sign-up link shows here once the payment is confirmed. Your receipt went to the email you paid with.</p>
+    </div>
+    <div class="state" data-state="ready" hidden>
+      <p>Your account is ready to create. You sign in with a passkey: your phone or computer's fingerprint, face or PIN. There is no password.</p>
+      <a class="btn" id="signup" href="/app.html">Create your account</a>
+      <p class="fine">This link works once and expires <span id="expires">in 7 days</span>. Then open Install on a computer in the app to set up Golemworks.</p>
+    </div>
+    <div class="state" data-state="signed-up" hidden>
+      <p>Your account is set up.</p>
+      <a class="btn" href="/app.html">Sign in</a>
+    </div>
+    <div class="state" data-state="held" hidden>
+      <p>Your payment came in after the first 50 places at $199 were taken. We will contact you at the email you paid with.</p>
+    </div>
+    <div class="state" data-state="refunded" hidden>
+      <p>This purchase was refunded.</p>
+    </div>
+    <div class="state" data-state="gone" hidden>
+      <p>The account this purchase made has been deleted.</p>
+    </div>
+    <div class="state" data-state="unknown" hidden>
+      <p>This browser did not start a purchase. If you bought Golemworks in another browser, open this page there.</p>
+    </div>
+    <div class="state" data-state="start" hidden>
+      <p>The checkout could not start just now. You were not charged. Try again in a few minutes.</p>
+      <a class="btn" href="/">Back to Golemworks</a>
+    </div>
+    <div class="state" data-state="busy" hidden>
+      <p>Too many checkouts were started from here in the last hour. Try again later.</p>
+    </div>
+  </main>
+  <footer><span>Ambergate Software LLC · <a href="/">Back to Golemworks</a></span></footer>
+</div>
+<script src="/waitlist/assets/welcome.js" integrity="sha384-89T3fZThEVPLJWvTUVCc/acXaQ3d3i3vuni/vyA3oAxrAg+jVriJP0ciTtJQ6FoJ"></script>
+</body>
+</html>

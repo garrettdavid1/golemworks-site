@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Golemworks: hand off the work. Step in only when it needs you. Beside it, the Board with sample projects.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-xJ4xpPnq5WdM5ReeoUrqSFvJtTTkihy6eTsexYewXBmJ1fvgmYbP112Mx5otBTPM">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-4ciWK2XuWu2zza2U6mWHz8pm/WrMMpqHepzGoc9DOPHvw6MGDp86rs/8XUWoyTJV">
 <script src="/waitlist/assets/gate.js" integrity="sha384-P4bKyI6e7s8HTLDtyD5nGEGXzhvx1GYubttcuS9gRMF0mPCkXEmKazoUnGVBFFc7"></script>
 </head>
 <body>
@@ -145,10 +145,14 @@
 
   <section class="pricing" id="pricing" aria-labelledby="price-title">
     <h2 id="price-title">Pricing</h2>
-    <p class="price">$299 <span class="muted">one-time</span></p>
+    <p class="price">$399 <span class="muted">one-time</span></p>
     <p>Includes 12 months of updates. Renewing after that is optional.</p>
     <p class="early">$199 for the first 50 people.</p>
-    <div class="signup">
+    <div class="buy" data-hub="https://hub.golemworks.app" hidden>
+      <a class="btn" id="buy" href="https://hub.golemworks.app/api/checkout/start" rel="nofollow">Buy now for $199</a>
+      <p class="fine">You pay through Polar, our reseller, which handles sales tax. After paying, you create your account with a passkey. Your Claude plan is separate. <a href="/privacy.html">Privacy policy</a></p>
+    </div>
+    <div class="signup no-checkout">
       <form method="post" data-post="https://hub.golemworks.app/api/waitlist" data-done="You are on the list." novalidate>
         <label for="email-pricing">Join the waitlist to hear when the $199 early price opens</label>
         <input type="email" id="email-pricing" name="email" placeholder="you@example.com" autocomplete="email" required>
@@ -165,5 +169,6 @@
   </footer>
 </div>
 <script src="/waitlist/assets/form.js" integrity="sha384-l1j18A7raXP00yGnj13ZCKao4iPsSKrArlBcJ2S8iW7Cugo+S68l5iskZwyfaW1h"></script>
+<script src="/waitlist/assets/buy.js" integrity="sha384-5yJ6OgRybZa0OwovVpa7uhJcXej5sgHz7NcUh6KSnoS65S1mmZwZhFJhb/ptW7ze"></script>
 </body>
 </html>

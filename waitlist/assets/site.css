@@ -38,6 +38,10 @@ figure img { display: block; width: 100%; height: auto; border-radius: 10px; bor
 .price { font-family: var(--f-display); font-size: 2.6rem; font-weight: 700; }
 .price span { font-size: 1rem; font-weight: 400; }
 .early { color: var(--crystal); font-weight: 700; }
+[hidden] { display: none !important; }
+.buy { margin: 16px 0 24px; }
+.buy .btn { font-size: 1.1rem; }
+.welcome .btn { margin: 8px 0; }
 .signup { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
 @media (max-width: 480px) { .signup { padding: 16px; } .hero h1 { font-size: 1.8rem; } .hero form .btn { width: 100%; } }
 form { display: flex; flex-wrap: wrap; gap: 10px; }
