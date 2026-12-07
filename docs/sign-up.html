@@ -67,8 +67,15 @@
 </ol>
 <p>If the computer is not paired with your account yet, the app shows &quot;Pair this computer with your account&quot; instead. In Mobile, Settings &gt; Mobile &gt; Pair a workshop shows the hub address and a one-time code to type in. No account yet? Open the sign-up link you were sent; see &quot;Create your account&quot; above.</p>
 <p>That one sign-in is used by every account page in the app: Settings &gt; Account, and Admin if you run the hub. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press &quot;Sign out&quot; under Settings &gt; Account: the app goes back to &quot;Sign in to Golemworks&quot;.</p>
-<p>Your golems keep running while the app is signed out, and <code>gw</code> keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open.</p>
-<p>On a Mac, the app doesn't ask for this sign-in yet: it opens as it did before. If the app on a Mac doesn't offer Touch ID or a passkey when you sign in, press &quot;Open in browser&quot; under Settings &gt; Account, or &quot;Open Admin in a browser&quot; at the top of Admin, and sign in there instead.</p>
+<p>Your golems keep running while the app is signed out, and <code>gw</code> keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open. While golemd, Golemworks' background service, is starting or restarting, the app shows &quot;Waiting for golemd&quot; and opens by itself once it answers.</p>
+<p>On a Mac, or whenever Windows Hello isn't offered, sign in through your browser:</p>
+<ol>
+<li>On &quot;Sign in to Golemworks&quot;, press &quot;Sign in with your browser&quot;. Your browser opens Golemworks.</li>
+<li>If it asks, press &quot;Sign in with passkey&quot; there and confirm with Touch ID, Windows Hello or your phone.</li>
+<li>Press &quot;Sign in the app&quot; and confirm again. The browser says &quot;Golemworks is signed in&quot; and the app opens.</li>
+</ol>
+<p>Press &quot;Sign in the app&quot; only right after you pressed &quot;Sign in with your browser&quot; in the app. If the browser says the computer is paired with another account, press &quot;Sign out&quot; there and sign in to the account this computer is paired with. Your phones get a notice each time the app signs in this way.</p>
+<p>Once the app is open on a Mac, Settings &gt; Account and Admin may still not offer Touch ID when they ask for a passkey. Press &quot;Open in browser&quot; under Settings &gt; Account, or &quot;Open Admin in a browser&quot; at the top of Admin, and do it there instead.</p>
 <h2>Lost phone</h2>
 <p>If you still have another signed-in device:</p>
 <ol>

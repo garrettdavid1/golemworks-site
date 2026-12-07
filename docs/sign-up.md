@@ -57,9 +57,17 @@ If the computer is not paired with your account yet, the app shows "Pair this co
 
 That one sign-in is used by every account page in the app: Settings > Account, and Admin if you run the hub. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press "Sign out" under Settings > Account: the app goes back to "Sign in to Golemworks".
 
-Your golems keep running while the app is signed out, and `gw` keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open.
+Your golems keep running while the app is signed out, and `gw` keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open. While golemd, Golemworks' background service, is starting or restarting, the app shows "Waiting for golemd" and opens by itself once it answers.
 
-On a Mac, the app doesn't ask for this sign-in yet: it opens as it did before. If the app on a Mac doesn't offer Touch ID or a passkey when you sign in, press "Open in browser" under Settings > Account, or "Open Admin in a browser" at the top of Admin, and sign in there instead.
+On a Mac, or whenever Windows Hello isn't offered, sign in through your browser:
+
+1. On "Sign in to Golemworks", press "Sign in with your browser". Your browser opens Golemworks.
+2. If it asks, press "Sign in with passkey" there and confirm with Touch ID, Windows Hello or your phone.
+3. Press "Sign in the app" and confirm again. The browser says "Golemworks is signed in" and the app opens.
+
+Press "Sign in the app" only right after you pressed "Sign in with your browser" in the app. If the browser says the computer is paired with another account, press "Sign out" there and sign in to the account this computer is paired with. Your phones get a notice each time the app signs in this way.
+
+Once the app is open on a Mac, Settings > Account and Admin may still not offer Touch ID when they ask for a passkey. Press "Open in browser" under Settings > Account, or "Open Admin in a browser" at the top of Admin, and do it there instead.
 
 ## Lost phone
 
