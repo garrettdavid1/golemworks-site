@@ -53,6 +53,8 @@ The desktop app opens only once it is signed in to your account. Until then it s
 1. Press "Sign in with passkey" and confirm with Windows Hello.
 2. The first time on a computer, press "Add this computer" instead. It shows a code. In Mobile, under Settings > Account, approve the passkey with the same code, then press "Sign in with passkey" on the computer.
 
+While the sign-in box loads it says "Loading the sign-in page". If it hasn't loaded after 15 seconds, it says so: check the computer's connection and press "Try again". If a passkey sign-in doesn't go through (the computer has no passkey yet, or you cancelled), a red box under the buttons says why and offers "Sign in with your browser".
+
 If the computer is not paired with your account yet, the app shows "Pair this computer with your account" instead. In Mobile, Settings > Mobile > Pair a workshop shows the hub address and a one-time code to type in. No account yet? Open the sign-up link you were sent; see "Create your account" above.
 
 That one sign-in is used by every account page in the app: Settings > Account, and Admin if you run the hub. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press "Sign out" under Settings > Account: the app goes back to "Sign in to Golemworks".
