@@ -11,6 +11,8 @@ Open Settings > golemd to see your version.
 
 A new Windows version reaches the hub once each change passes its tests, usually within a day of the change. New install commands get it too. Only a Windows install made with the install command updates itself, through your paired hub, so pair your phone to receive updates. Once paired, switch "Update automatically" in Settings > Account or on your phone. On a Mac, finish your golems' work, quit Golemworks, run `gw stop`, then run a new install command. For a zip, download the new one. If the app says "restart the app to load its new code", restart it. If it says the window "opened before the update that lets it act as you", Chat sends and the other things only you can do are refused until it restarts: it restarts by itself when you come back to the window, or press Restart.
 
+After each update, Golemworks checks that the app window you have open can still act as you: send in Chat, answer questions, close tasks. If it can't, Waiting on you shows "Your Golemworks window cannot act as you", on your phone too. The window restarts by itself when you come back to it; if the item stays, close the app and open it again. To check by hand, run `gw operator-check`: it says pass, or what failed.
+
 See "Phone".
 
 ## Instructions from your hub
