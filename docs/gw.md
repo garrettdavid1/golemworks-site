@@ -92,3 +92,7 @@ A golem saves the pictures with its other files for you. Run from your own termi
 | `gw tokens save on` | Turns token saving on |
 
 Golems use many more commands among themselves. You can ignore those.
+
+## Commands only you can run
+
+Some commands are yours alone, a few of them your Overlord's too: changing Claude accounts, Chat, notes, the calendar, approving routines, closing your tasks. gw proves they come from you with a key Golemworks keeps for you and never gives a golem. It works in any terminal you open yourself, and in a terminal tab you open in the Golemworks window. The same command run by a golem, a routine's command or a Claude Code session is refused with "no operator proof". Run it from your own terminal or do it in the window. A terminal tab or a Golemworks window opened before this check came in does not count: open a new tab, or restart the app.

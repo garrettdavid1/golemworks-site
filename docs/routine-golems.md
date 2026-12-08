@@ -28,7 +28,7 @@ A job that mostly finds nothing does not need a golem each time. Give the routin
 | 10 | It found something. A golem gets your instructions and the command's output. With no instructions, it needs you |
 | Anything else, or running past the time limit | Failed |
 
-The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once.
+The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once. The command runs with your computer's rights, but gw commands only you can run (see The gw command) are refused inside it.
 
 ### When a golem sets up the command
 
