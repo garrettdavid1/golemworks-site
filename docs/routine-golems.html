@@ -66,7 +66,16 @@
 </tr>
 </tbody>
 </table></div>
-<p>The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once. Only you and your Overlord can set a command.</p>
+<p>The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once.</p>
+<h3>When a golem sets up the command</h3>
+<p>A golem can set up a command routine too, for a job it built (a weekly measure script, say), in its own workspace only:</p>
+<pre><code>gw routine add &quot;Weekly measure&quot; --weekly mon --at 09:00 --command &quot;node measure.js&quot; --cwd &lt;folder&gt;
+</code></pre>
+<p>A scheduled command keeps running after the golem closes, so it starts as a <strong>proposal</strong>. A proposal never runs, on its timetable or with Run now, until you or your Overlord approve it. The Overlord gets a message with the exact command, the folder, the schedule and the golem that saved it, and the Board shows the routine as &quot;waiting for approval&quot;. To approve it, use the proposal number from that message:</p>
+<pre><code>gw routine approve &quot;Weekly measure&quot; --proposal 1
+</code></pre>
+<p>Approving prints what will run again. An approved command runs with your rights, and it runs whatever its files contain at the time, so approve only a folder you trust.</p>
+<p>Any change the golem makes to the routine afterwards (its command, folder, schedule or instructions) turns it back into a proposal with a new number, and an approval with the old number is refused. Your own changes and your Overlord's do not need approval. A golem can pause, resume or delete its own routine, but cannot approve it or touch another golem's.</p>
 <h2>One golem that stays</h2>
 <p>A new golem for each run starts clean and costs less, and it is the default. For a job that needs to remember earlier runs, or a signed-in browser, pick <strong>One golem that stays</strong> under <strong>Each run goes to</strong> (<code>--standing</code>). Golemworks starts that golem for the first run, then sends it a message for each later one. If you close it, the next run starts a new one. Deleting the routine golem, or switching it back to a new golem each run, closes it.</p>
 <p>A golem that stays keeps every earlier run in its conversation, and each new run reads all of it again. Once that passes 20% of its context, Golemworks has it compact (summarize its conversation) between runs, so each run stays cheap. Keep anything a run must not forget, such as where the last check stopped, in a file. <code>gw context-reset off &lt;golem&gt;</code> turns compacting off for one golem, and <code>gw context-reset default &lt;golem&gt;</code> turns it back on.</p>

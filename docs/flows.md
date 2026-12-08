@@ -47,6 +47,22 @@ The golem stops and its card shows the gate. It cannot approve its own gate.
 
 After a rejection the golem reworks the step and asks again. See "Asks and approvals".
 
+## Let GitHub pass a gate
+
+A gate can also pass when a reviewer approves the golem's pull request on GitHub, or when the pull request merges. You do not have to press Approve.
+
+1. Export your flows with `gw flows export <file>`.
+2. In the file, add a `github` line to the gate step: `"github": { "until": "approved", "from": ["alice"] }`. Use `"until": "merged"` to wait for the merge instead. Leave out `from` to accept an approval from anyone but the pull request's author.
+3. Run `gw flows import <file> --replace`.
+
+The golem reports the gate with its pull request: `gw step self <n> --pr <number>`. The pull request must be open. Golemworks then checks GitHub every 3 minutes. The card says "Waiting on GitHub", and the gate does not show under Needs you. If the golem reports the gate again with another pull request, Golemworks watches the new one instead.
+
+Only a reviewer's latest decision counts: an approval followed by "request changes" does not pass the gate. Bots never count unless you name them in `from`.
+
+When the approval or merge comes, the golem moves to the next step. If it was parked or had stopped, Golemworks starts it again and tells it what happened. If the pull request is closed, or nothing comes for 7 days, the gate goes back to you. You can still approve or reject it yourself at any time.
+
+Reviewer names stay on your computer.
+
 ## Go back or skip a step
 
 A golem that has to redo earlier work, such as a follow-up pull request asked for after merge, moves back with `gw step self <n> --reason "<why>"`. The reason is kept with the flow's history.

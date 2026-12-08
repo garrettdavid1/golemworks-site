@@ -28,7 +28,25 @@ A job that mostly finds nothing does not need a golem each time. Give the routin
 | 10 | It found something. A golem gets your instructions and the command's output. With no instructions, it needs you |
 | Anything else, or running past the time limit | Failed |
 
-The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once. Only you and your Overlord can set a command.
+The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once.
+
+### When a golem sets up the command
+
+A golem can set up a command routine too, for a job it built (a weekly measure script, say), in its own workspace only:
+
+```
+gw routine add "Weekly measure" --weekly mon --at 09:00 --command "node measure.js" --cwd <folder>
+```
+
+A scheduled command keeps running after the golem closes, so it starts as a **proposal**. A proposal never runs, on its timetable or with Run now, until you or your Overlord approve it. The Overlord gets a message with the exact command, the folder, the schedule and the golem that saved it, and the Board shows the routine as "waiting for approval". To approve it, use the proposal number from that message:
+
+```
+gw routine approve "Weekly measure" --proposal 1
+```
+
+Approving prints what will run again. An approved command runs with your rights, and it runs whatever its files contain at the time, so approve only a folder you trust.
+
+Any change the golem makes to the routine afterwards (its command, folder, schedule or instructions) turns it back into a proposal with a new number, and an approval with the old number is refused. Your own changes and your Overlord's do not need approval. A golem can pause, resume or delete its own routine, but cannot approve it or touch another golem's.
 
 ## One golem that stays
 

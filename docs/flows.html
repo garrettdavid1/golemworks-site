@@ -112,6 +112,17 @@
 </tbody>
 </table></div>
 <p>After a rejection the golem reworks the step and asks again. See <a href="/docs/asks-and-approvals.html">Asks and approvals</a>.</p>
+<h2>Let GitHub pass a gate</h2>
+<p>A gate can also pass when a reviewer approves the golem's pull request on GitHub, or when the pull request merges. You do not have to press Approve.</p>
+<ol>
+<li>Export your flows with <code>gw flows export &lt;file&gt;</code>.</li>
+<li>In the file, add a <code>github</code> line to the gate step: <code>&quot;github&quot;: { &quot;until&quot;: &quot;approved&quot;, &quot;from&quot;: [&quot;alice&quot;] }</code>. Use <code>&quot;until&quot;: &quot;merged&quot;</code> to wait for the merge instead. Leave out <code>from</code> to accept an approval from anyone but the pull request's author.</li>
+<li>Run <code>gw flows import &lt;file&gt; --replace</code>.</li>
+</ol>
+<p>The golem reports the gate with its pull request: <code>gw step self &lt;n&gt; --pr &lt;number&gt;</code>. The pull request must be open. Golemworks then checks GitHub every 3 minutes. The card says &quot;Waiting on GitHub&quot;, and the gate does not show under Needs you. If the golem reports the gate again with another pull request, Golemworks watches the new one instead.</p>
+<p>Only a reviewer's latest decision counts: an approval followed by &quot;request changes&quot; does not pass the gate. Bots never count unless you name them in <code>from</code>.</p>
+<p>When the approval or merge comes, the golem moves to the next step. If it was parked or had stopped, Golemworks starts it again and tells it what happened. If the pull request is closed, or nothing comes for 7 days, the gate goes back to you. You can still approve or reject it yourself at any time.</p>
+<p>Reviewer names stay on your computer.</p>
 <h2>Go back or skip a step</h2>
 <p>A golem that has to redo earlier work, such as a follow-up pull request asked for after merge, moves back with <code>gw step self &lt;n&gt; --reason &quot;&lt;why&gt;&quot;</code>. The reason is kept with the flow's history.</p>
 <p>A golem can skip only a step it added to its own run. To skip one of the flow's own steps, such as the live check when you close a golem out before its merge, run <code>gw steps &lt;golem&gt; --skip &lt;n&gt; --reason &quot;&lt;why&gt;&quot;</code> yourself. The step shows as skipped, not done. Skipping a step behind or ahead of the golem leaves it where it is; skipping the step it is on moves it to the next one. A gate is never skipped: approve or reject it instead.</p>

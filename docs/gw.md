@@ -41,6 +41,29 @@ The background watch survives a restart of the app and slows down by itself when
 
 When a watch ends, the message about it shows only its last lines. `gw watch output <name>` prints all of it, for 7 days after it ends.
 
+## Wait on reviewers
+
+| Command | What it does |
+|---|---|
+| `gw watch <name> --reviews <pr> --from alice,bob --for self` | Tells the golem once when Alice or Bob reviews or comments on the pull request |
+| `gw watch <name> --reviews <pr> --until approved --from alice --for self` | Tells the golem once Alice approves it, or it merges |
+| `gw watch <name> --reviews <pr> --until merged --for self` | Tells the golem once it merges |
+| `gw reviews wait <pr> --from alice` | Waits in this terminal instead |
+
+Without `--from`, a review or comment from anyone but the pull request's author and bots counts. With `--until approved`, only a reviewer's latest decision counts. Only reviews and comments made after the watch starts count.
+
+Add `--wake` so a golem that was parked or stopped is started again, with the news as its next message. Without it, a stopped golem's news goes to the Overlord.
+
+The watch checks every 3 minutes and keeps going for 7 days. It says once if the pull request is closed. It passes on who did what and when, never the review's text. Reviewer names stay on your computer.
+
+A flow's gate can wait on reviewers too: see "Flows and gates".
+
+## See how long reviews take
+
+`gw analytics reviews` shows, for merged pull requests your golems worked on or linked in the last 30 days, how long each reviewer took from being asked to review to sending their review. It lists each pull request and each reviewer's median and slowest times, and who never reviewed before the merge. Add `--days 90` to look further back, or `--json` for the raw numbers.
+
+It reads GitHub with `gh` the first time it sees each merged pull request. Reviewer names stay on your computer: they are not in the factory review, the hub or anything Golemworks sends. Pull requests from private workspaces are left out.
+
 ## Take screenshots
 
 | Command | What it does |
