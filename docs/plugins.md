@@ -31,6 +31,8 @@ Each plugin is pinned to one version. Golems already running keep the version th
 | Update | Takes the source's current version for new golems |
 | Unload | Removes the plugin |
 
+`gw plugins update` in a terminal also updates plugins you installed with Claude Code itself (`claude plugin install`) from the same repository as one of your sources, whether for you, a project or one folder only (local). Each is updated where it was installed. It lists them with their old and new version, and names any it could not update. The Update button on the Plugins page does not touch them. Golems already running keep their version until they restart.
+
 ## Limit a workspace
 
 Under "Workspace limits", untick plugins a workspace should not get. You can also list `plugin:skill` names to keep only those skills there. Limits only take away.
