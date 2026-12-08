@@ -24,6 +24,7 @@
 | `gw notes` | Lists your notes. `gw notes show N-3` prints one |
 | `gw resume <golem>` | Starts an exited or parked golem again |
 | `gw park <golem>` | Stops a golem to free the computer. It stays on the Board |
+| `gw park self` | A golem stops itself, once it has a watch with `--wake` that will start it again |
 | `gw close <golem>` | Ends a golem and removes it from the Board |
 
 Use the golem's name as `gw list` shows it.
@@ -54,7 +55,11 @@ Without `--from`, a review or comment from anyone but the pull request's author 
 
 Add `--wake` so a golem that was parked or stopped is started again, with the news as its next message. Without it, a stopped golem's news goes to the Overlord.
 
-The watch checks every 3 minutes and keeps going for 7 days. It says once if the pull request is closed. It passes on who did what and when, never the review's text. Reviewer names stay on your computer.
+The watch checks every 3 minutes and keeps going for 7 days. It says once if the pull request is closed. Reviews often come as a burst of comments. After the first one, the watch waits until 2 minutes pass with nothing new (10 minutes at most), then tells the golem all of them at once: who, what kind, which file and line, and what they wrote. Change the wait with `--settle 5m`, or turn it off with `--settle 0`.
+
+The written text is passed on only for people you name with `--from`; without it you get who, where and when. Long text is cut, with a link to the rest. Reviewer names and their text stay on your computer.
+
+A golem with nothing to do until the review can stop itself: start the watch with `--for self --wake`, then run `gw park self`. It is refused without such a watch. If that watch is closed before it fires, the golem is started again.
 
 A flow's gate can wait on reviewers too: see "Flows and gates".
 

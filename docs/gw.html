@@ -88,6 +88,10 @@
 <td>Stops a golem to free the computer. It stays on the Board</td>
 </tr>
 <tr>
+<td><code>gw park self</code></td>
+<td>A golem stops itself, once it has a watch with <code>--wake</code> that will start it again</td>
+</tr>
+<tr>
 <td><code>gw close &lt;golem&gt;</code></td>
 <td>Ends a golem and removes it from the Board</td>
 </tr>
@@ -145,7 +149,9 @@
 </table></div>
 <p>Without <code>--from</code>, a review or comment from anyone but the pull request's author and bots counts. With <code>--until approved</code>, only a reviewer's latest decision counts. Only reviews and comments made after the watch starts count.</p>
 <p>Add <code>--wake</code> so a golem that was parked or stopped is started again, with the news as its next message. Without it, a stopped golem's news goes to the Overlord.</p>
-<p>The watch checks every 3 minutes and keeps going for 7 days. It says once if the pull request is closed. It passes on who did what and when, never the review's text. Reviewer names stay on your computer.</p>
+<p>The watch checks every 3 minutes and keeps going for 7 days. It says once if the pull request is closed. Reviews often come as a burst of comments. After the first one, the watch waits until 2 minutes pass with nothing new (10 minutes at most), then tells the golem all of them at once: who, what kind, which file and line, and what they wrote. Change the wait with <code>--settle 5m</code>, or turn it off with <code>--settle 0</code>.</p>
+<p>The written text is passed on only for people you name with <code>--from</code>; without it you get who, where and when. Long text is cut, with a link to the rest. Reviewer names and their text stay on your computer.</p>
+<p>A golem with nothing to do until the review can stop itself: start the watch with <code>--for self --wake</code>, then run <code>gw park self</code>. It is refused without such a watch. If that watch is closed before it fires, the golem is started again.</p>
 <p>A flow's gate can wait on reviewers too: see &quot;Flows and gates&quot;.</p>
 <h2>See how long reviews take</h2>
 <p><code>gw analytics reviews</code> shows, for merged pull requests your golems worked on or linked in the last 30 days, how long each reviewer took from being asked to review to sending their review. It lists each pull request and each reviewer's median and slowest times, and who never reviewed before the merge. Add <code>--days 90</code> to look further back, or <code>--json</code> for the raw numbers.</p>
