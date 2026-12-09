@@ -4,14 +4,21 @@ A request is a bug, an idea, a question or anything else you want the person who
 
 ## Send one
 
-Open Settings > Account in Mobile, or the Account page in the desktop app, and find "Send a request".
+Press "Report a bug":
+
+- Desktop app: in the sidebar, or Help > "Report a bug".
+- Mobile: Settings > "Report a bug".
+
+The form opens with Bug picked. It is also under "Send a request" in Settings > Account.
 
 1. Pick Bug, Idea, Question or Other.
 2. Fill in the boxes. A Bug asks what happened and what you expected. An Idea asks what you want to do and why. A Question and Other each have one box.
 3. If a Bug is a security problem, tick "This is a security problem".
 4. Press "Send". The page says "Bug #12 sent" with its number.
 
-Ten a day per account. The person who runs the hub does not see the form.
+Ten a day per account. A computer that is not paired with a hub has no one to send to: pair it under Settings > Account.
+
+If the page says requests are not turned on yet, the person who runs your hub has not set them up (below). Tell them directly.
 
 ## What is sent
 
@@ -25,7 +32,7 @@ Each request is an issue in your GitHub repository, with the labels `request`, `
 
 Set it up once:
 
-1. Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's `HUB_REQUESTS_GITHUB_TOKEN`, and the repository as `HUB_REQUESTS_REPO` (for example `you/golemworks`). Until both are set, no one sees the form.
+1. Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's `HUB_REQUESTS_GITHUB_TOKEN`, and the repository as `HUB_REQUESTS_REPO` (for example `you/golemworks`). Until both are set, Report a bug says requests are not turned on, and shows you how to turn them on.
 2. Let this computer's `gh` manage projects: `gh auth refresh -s project`.
 3. Run `gw requests setup --repo you/golemworks`. It makes the labels and a GitHub Project, "Golemworks Requests", with a "Request status" field. The repository must be private: setup refuses a public one, since every reporter's words, account reference and device would be public (`--public-ok` if that is meant).
 

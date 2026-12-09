@@ -42,7 +42,7 @@ A short license notice ships with Golemworks as the LICENSE file in its install 
 
 ## Doing it again
 
-Help, in the sidebar under Settings, has "Show the welcome again", "Feature guide", "Things to try" (the starter jobs on their own), "What's new", "User guide" and "Keyboard shortcuts". Settings > General has "Show the welcome", "Feature guide" and "Open setup again".
+Help, in the sidebar under Settings, has "Show the welcome again", "Feature guide", "Things to try" (the starter jobs on their own), "What's new", "User guide", "Keyboard shortcuts" and "Report a bug". Settings > General has "Show the welcome", "Feature guide" and "Open setup again".
 
 "Feature guide" lists everything Golemworks does, one line each, under the guide page that explains it. "Show me" takes you there the way the welcome does: the "Click" dot lands on each control on the way, then the place is ringed with the feature's line. "Read more" opens its page in this guide. `gw docs features` prints the same list. Reopened setup shows the checks, "gw on PATH" and Mobile; "Close setup" or Escape leaves it.
 

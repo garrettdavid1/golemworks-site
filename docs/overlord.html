@@ -162,6 +162,15 @@
 </tbody>
 </table></div>
 <p>To start over, close the Overlord's tab and choose &quot;Start a fresh Overlord&quot;: its conversation ends and a fresh one starts at once. Your golems and tasks stay.</p>
+<h3>Short replies</h3>
+<p>The Overlord keeps its Chat replies short. When it finishes a reply, Golemworks checks it and sends it back for a rewrite when it is over 70 words, names a ticket as plain text (like golemworks#477) instead of a link, or has more than five list lines. The first version stays in Chat, with the rewrite after it. Its questions to you have the same word limit, checked before they show. After two rewrites in one turn the reply goes through as it is.</p>
+<p>Some replies are never sent back:</p>
+<ul>
+<li>When your message asks for more, with words like explain, details, why, full or more.</li>
+<li>A paste-ready draft in a code block: it doesn't count toward the 70 words.</li>
+<li>A link on a line of its own counts as no words.</li>
+</ul>
+<p>To change the limit, run <code>gw settings --reply-cap 100</code> (any number from 10 to 1000). <code>gw settings --reply-cap off</code> turns the check off and <code>on</code> turns it back on. The change applies from the Overlord's next reply.</p>
 <h2>Pause all golems</h2>
 <p>Press &quot;Pause all golems&quot; to hold everything. Each golem is interrupted at a safe point. A merge, push or deploy already running finishes first. Messages, launches and scheduled runs are held. The Overlord keeps running and you can still talk to it. Only you can unpause.</p>
     <p><a href="/docs/">All topics</a></p>

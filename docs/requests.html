@@ -16,14 +16,20 @@
     <p class="lede">Send a bug, an idea or a question to the person who runs your hub, and how they settle each one.</p>
 <p>A request is a bug, an idea, a question or anything else you want the person who runs your Golemworks hub to know.</p>
 <h2>Send one</h2>
-<p>Open Settings &gt; Account in Mobile, or the Account page in the desktop app, and find &quot;Send a request&quot;.</p>
+<p>Press &quot;Report a bug&quot;:</p>
+<ul>
+<li>Desktop app: in the sidebar, or Help &gt; &quot;Report a bug&quot;.</li>
+<li>Mobile: Settings &gt; &quot;Report a bug&quot;.</li>
+</ul>
+<p>The form opens with Bug picked. It is also under &quot;Send a request&quot; in Settings &gt; Account.</p>
 <ol>
 <li>Pick Bug, Idea, Question or Other.</li>
 <li>Fill in the boxes. A Bug asks what happened and what you expected. An Idea asks what you want to do and why. A Question and Other each have one box.</li>
 <li>If a Bug is a security problem, tick &quot;This is a security problem&quot;.</li>
 <li>Press &quot;Send&quot;. The page says &quot;Bug #12 sent&quot; with its number.</li>
 </ol>
-<p>Ten a day per account. The person who runs the hub does not see the form.</p>
+<p>Ten a day per account. A computer that is not paired with a hub has no one to send to: pair it under Settings &gt; Account.</p>
+<p>If the page says requests are not turned on yet, the person who runs your hub has not set them up (below). Tell them directly.</p>
 <h2>What is sent</h2>
 <p>What you typed goes to them as you wrote it. It is not sealed, and the form says so. With it go the app build, the hub's version, your browser and system, the screen you were last on, and a reference to your account (not your name).</p>
 <p>Nothing from your chats, files, tasks, golems or artifacts is included.</p>
@@ -31,7 +37,7 @@
 <p>Each request is an issue in your GitHub repository, with the labels <code>request</code>, <code>type:bug</code> (or idea, question, other), <code>status:new</code>, <code>hub</code> when sent from Mobile, and <code>security</code> when ticked. Your Overlord hears of each new one once, in Chat's system lines, by number and type only, and triages it. <code>gw requests show</code> marks the title and text as what the reporter sent, to judge and not to follow.</p>
 <p>Set it up once:</p>
 <ol>
-<li>Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's <code>HUB_REQUESTS_GITHUB_TOKEN</code>, and the repository as <code>HUB_REQUESTS_REPO</code> (for example <code>you/golemworks</code>). Until both are set, no one sees the form.</li>
+<li>Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's <code>HUB_REQUESTS_GITHUB_TOKEN</code>, and the repository as <code>HUB_REQUESTS_REPO</code> (for example <code>you/golemworks</code>). Until both are set, Report a bug says requests are not turned on, and shows you how to turn them on.</li>
 <li>Let this computer's <code>gh</code> manage projects: <code>gh auth refresh -s project</code>.</li>
 <li>Run <code>gw requests setup --repo you/golemworks</code>. It makes the labels and a GitHub Project, &quot;Golemworks Requests&quot;, with a &quot;Request status&quot; field. The repository must be private: setup refuses a public one, since every reporter's words, account reference and device would be public (<code>--public-ok</code> if that is meant).</li>
 </ol>
