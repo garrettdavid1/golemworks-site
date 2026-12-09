@@ -57,7 +57,7 @@ While the sign-in box loads it says "Loading the sign-in page". If it hasn't loa
 
 If the computer is not paired with your account yet, the app shows "Pair this computer with your account" instead. In Mobile, Settings > Mobile > Pair a workshop shows the hub address and a one-time code to type in. No account yet? Open the sign-up link you were sent; see "Create your account" above.
 
-That one sign-in is used by every account page in the app: Settings > Account, and Admin if you run the hub. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press "Sign out" under Settings > Account: the app goes back to "Sign in to Golemworks".
+That one sign-in is used by every account page in the app: Settings > Account and Report a bug. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press "Sign out" under Settings > Account: the app goes back to "Sign in to Golemworks".
 
 Your golems keep running while the app is signed out, and `gw` keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open. While golemd, Golemworks' background service, is starting or restarting, the app shows "Waiting for golemd" and opens by itself once it answers.
 
@@ -69,7 +69,7 @@ On a Mac, or whenever Windows Hello isn't offered, sign in through your browser:
 
 Press "Sign in the app" only right after you pressed "Sign in with your browser" in the app. If the browser says the computer is paired with another account, press "Sign out" there and sign in to the account this computer is paired with. Your phones get a notice each time the app signs in this way.
 
-Once the app is open on a Mac, Settings > Account and Admin may still not offer Touch ID when they ask for a passkey. Press "Open in browser" under Settings > Account, or "Open Admin in a browser" at the top of Admin, and do it there instead.
+Once the app is open on a Mac, Settings > Account may still not offer Touch ID when it asks for a passkey. Press "Open in browser" under Settings > Account and do it there instead.
 
 ## Lost phone
 
@@ -101,7 +101,16 @@ The admins see your appeal with the reason for the suspension. You can send thre
 
 ## Running the hub: Admin
 
-If you run the hub, Mobile has an Admin tab, and the desktop app an Admin page in the sidebar, that only your account sees. It lists every account: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the email it was bought with. The desktop app's Admin page shows the same list, read only, without ban reasons or emails.
+If you run the hub, Mobile has an Admin tab, and the desktop app an Admin page in the sidebar, that only your account sees. It lists every account: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the email it was bought with. The desktop app's Admin page has four sections on the left:
+
+- **Accounts**: a table with one row per account: its name (or "Account 2"), whether it is active or banned, when it joined and was last seen, its computers (and how many are online), phones and passkeys, how many of the last 30 days it was active, and the storage it uses. Press a column's heading to sort by it, pick Active or Banned to filter, and type in the search box to find an account by name, note or number.
+- **Sign-up links**: every link with its name, state (open, used, revoked or expired), when it was made, when it was used or runs out, and the account it made.
+- **Ban log**: each ban, unban and delete, when, which account, and which of your devices did it.
+- **Site traffic**: visits to your public site (golemworks.app), counted by your own hub without cookies. Pick Today, 7 days or 30 days to see visitors and page views, a bar for each day, and the top pages, the sites that linked to you, `utm_source` and `utm_campaign` from your links, countries and devices. A visitor counts once a day, so someone who comes back another day counts again. Countries come from the browser's time zone, never its internet address. Nothing is counted from a browser that asks not to be tracked. Days run midnight to midnight UTC.
+
+The desktop page shows no ban reasons, emails or appeal words: a golem can read what is on the desktop, so those stay in Mobile. Press "Refresh" at the top to read the hub again.
+
+The desktop's buttons send the action to your phone. Ban, Unban, Revoke and "New sign-up link" each ask first on the page; press "Send to phone" and your phone gets a notification. Tap it: Mobile opens Admin on that account or link with its button ready, and you confirm with Face ID there. Nothing changes until you do. The hub refuses these actions from a computer, so a golem on it can never ban an account or make a sign-up link. If no phone gets your notifications, the page says so: turn them on in Mobile under Settings > General.
 
 To ban an account:
 

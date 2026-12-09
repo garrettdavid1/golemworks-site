@@ -30,6 +30,10 @@ Completed lists closed golems, newest first, with Purpose, Did, Result and "Deta
 
 Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The "Slots" meters appear when jobs use them. Set "Heavy-job slots" in Settings > General. The default is 2. "Caps" show active golems against each workspace's limit. See "Workspaces".
 
+## Chrome turns
+
+Golems that browse with Claude in Chrome take turns: when two drive Chrome at once, every golem's tabs can freeze for minutes. The golem using Chrome shows a "Chrome" badge on its card, and one waiting shows its place, such as "Chrome queue: 1st of 2". A golem gives up Chrome after 5 minutes without a Chrome call, or when its pane closes. While others wait, it also gives it up when it finishes its turn or once they have waited 10 minutes, never in the middle of a Chrome call. Run `gw chrome` to see who has it.
+
 ## Usage meters
 
 At the bottom of the sidebar, "Weekly" shows how much of your Claude plan's week is used, with a mark for an even pace. If your plan has a 5-hour limit, turn on "Show the 5-hour usage window" in Settings. "stale" means no golem has replied lately. "System" shows disk and memory.

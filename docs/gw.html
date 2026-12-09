@@ -7,6 +7,7 @@
 <title>The gw command · Golemworks guide</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-4ciWK2XuWu2zza2U6mWHz8pm/WrMMpqHepzGoc9DOPHvw6MGDp86rs/8XUWoyTJV">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
 <div class="wrap narrow">
@@ -43,6 +44,10 @@
 <tr>
 <td><code>gw usage</code></td>
 <td>Shows plan usage</td>
+</tr>
+<tr>
+<td><code>gw chrome</code></td>
+<td>Says which golem is using Chrome and which are waiting their turn</td>
 </tr>
 <tr>
 <td><code>gw waiting</code></td>
@@ -156,6 +161,12 @@
 <h2>See how long reviews take</h2>
 <p><code>gw analytics reviews</code> shows, for merged pull requests your golems worked on or linked in the last 30 days, how long each reviewer took from being asked to review to sending their review. It lists each pull request and each reviewer's median and slowest times, and who never reviewed before the merge. Add <code>--days 90</code> to look further back, or <code>--json</code> for the raw numbers.</p>
 <p>It reads GitHub with <code>gh</code> the first time it sees each merged pull request. Reviewer names stay on your computer: they are not in the factory review, the hub or anything Golemworks sends. Pull requests from private workspaces are left out.</p>
+<h2>Read what Golemworks knows about a repo</h2>
+<p><code>gw repo profile owner/repo</code> shows what Golemworks worked out about the repo by reading it: where its tickets live, how its tests are named and run, its linter and scanner, how it marks hotfixes and bug fixes, and its usual pull request size. Each line says whether it was found, guessed or is still unknown. Golemworks reads its own copy of the repo, so your checkouts are never touched.</p>
+<h2>Read a repo's map</h2>
+<p><code>gw repo map owner/repo</code> shows the repo's parts (its main folders), how they connect (which part imports which, with an example file and line) and which connections run backwards, from shared code up into an app. Golemworks reads its own copy of the repo, so your checkouts are never touched, and brings the map up to the main branch first. <code>--check</code> prints only whether the map is current, behind or stale. <code>gw repo map history owner/repo</code> lists what changed and which pull request changed it.</p>
+<p>In a worktree, <code>gw repo map check</code> lists what your changes would change on the map: a new connection, a new part, or one the map says is not allowed.</p>
+<p><code>gw repo map name owner/repo</code> asks Claude once (Sonnet, on your Claude sign-in) to name each part, say what it does and how things like routes or tables are normally added there, citing files. It runs about a minute and uses your plan's usage once per repo. Afterwards a new folder shows as a part not named yet until <code>gw repo map name owner/repo --new-only</code> names it.</p>
 <h2>Take screenshots</h2>
 <div class="table"><table>
 <thead>

@@ -11,6 +11,7 @@
 | `gw status` | Says whether golemd is running and how many golems need you |
 | `gw list` | Lists your golems and their states |
 | `gw usage` | Shows plan usage |
+| `gw chrome` | Says which golem is using Chrome and which are waiting their turn |
 | `gw waiting` | Lists what is waiting on you |
 
 ## Work with golems
@@ -68,6 +69,18 @@ A flow's gate can wait on reviewers too: see "Flows and gates".
 `gw analytics reviews` shows, for merged pull requests your golems worked on or linked in the last 30 days, how long each reviewer took from being asked to review to sending their review. It lists each pull request and each reviewer's median and slowest times, and who never reviewed before the merge. Add `--days 90` to look further back, or `--json` for the raw numbers.
 
 It reads GitHub with `gh` the first time it sees each merged pull request. Reviewer names stay on your computer: they are not in the factory review, the hub or anything Golemworks sends. Pull requests from private workspaces are left out.
+
+## Read what Golemworks knows about a repo
+
+`gw repo profile owner/repo` shows what Golemworks worked out about the repo by reading it: where its tickets live, how its tests are named and run, its linter and scanner, how it marks hotfixes and bug fixes, and its usual pull request size. Each line says whether it was found, guessed or is still unknown. Golemworks reads its own copy of the repo, so your checkouts are never touched.
+
+## Read a repo's map
+
+`gw repo map owner/repo` shows the repo's parts (its main folders), how they connect (which part imports which, with an example file and line) and which connections run backwards, from shared code up into an app. Golemworks reads its own copy of the repo, so your checkouts are never touched, and brings the map up to the main branch first. `--check` prints only whether the map is current, behind or stale. `gw repo map history owner/repo` lists what changed and which pull request changed it.
+
+In a worktree, `gw repo map check` lists what your changes would change on the map: a new connection, a new part, or one the map says is not allowed.
+
+`gw repo map name owner/repo` asks Claude once (Sonnet, on your Claude sign-in) to name each part, say what it does and how things like routes or tables are normally added there, citing files. It runs about a minute and uses your plan's usage once per repo. Afterwards a new folder shows as a part not named yet until `gw repo map name owner/repo --new-only` names it.
 
 ## Take screenshots
 

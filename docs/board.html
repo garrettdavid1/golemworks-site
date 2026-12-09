@@ -7,13 +7,14 @@
 <title>The Board · Golemworks guide</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-4ciWK2XuWu2zza2U6mWHz8pm/WrMMpqHepzGoc9DOPHvw6MGDp86rs/8XUWoyTJV">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
 <div class="wrap narrow">
   <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
   <main class="text">
     <h1>The Board</h1>
-    <p class="lede">Golem cards and states, Standby, Completed, slots, caps, usage, the sidebar and resizing panels.</p>
+    <p class="lede">Golem cards and states, Standby, Completed, slots, caps, Chrome turns, usage, the sidebar and resizing panels.</p>
 <p>The Board is the main screen. Your Overlord is at the top, then your golems, then any Routine Golems (golems that check something again and again) at the bottom. The Routine Golems header shows how many there are and starts closed; click it to open or close the list, and this computer remembers your choice. While it is closed, a routine golem that needs you or whose last run failed still shows under the header.</p>
 <h2>A card</h2>
 <p>A card shows the golem's name, workspace, place in the list, last activity, flow, steps, latest activity and STATUS line. Click it to open the golem's terminal. Drag cards to reorder them, or use Alt+Up and Alt+Down. &quot;Open brief&quot; and &quot;Artifacts&quot; open its files. &quot;Park&quot; ends its session to free the computer, and &quot;Resume&quot; continues the conversation. To close a golem, open it, press &quot;Close&quot;, then press &quot;Close?&quot;.</p>
@@ -69,6 +70,8 @@
 <p>Completed lists closed golems, newest first, with Purpose, Did, Result and &quot;Details&quot;. A Done golem closes by itself after 10 quiet minutes. Change this in Settings &gt; General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.</p>
 <h2>Slots and caps</h2>
 <p>Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The &quot;Slots&quot; meters appear when jobs use them. Set &quot;Heavy-job slots&quot; in Settings &gt; General. The default is 2. &quot;Caps&quot; show active golems against each workspace's limit. See <a href="/docs/workspaces.html">Workspaces</a>.</p>
+<h2>Chrome turns</h2>
+<p>Golems that browse with Claude in Chrome take turns: when two drive Chrome at once, every golem's tabs can freeze for minutes. The golem using Chrome shows a &quot;Chrome&quot; badge on its card, and one waiting shows its place, such as &quot;Chrome queue: 1st of 2&quot;. A golem gives up Chrome after 5 minutes without a Chrome call, or when its pane closes. While others wait, it also gives it up when it finishes its turn or once they have waited 10 minutes, never in the middle of a Chrome call. Run <code>gw chrome</code> to see who has it.</p>
 <h2>Usage meters</h2>
 <p>At the bottom of the sidebar, &quot;Weekly&quot; shows how much of your Claude plan's week is used, with a mark for an even pace. If your plan has a 5-hour limit, turn on &quot;Show the 5-hour usage window&quot; in Settings. &quot;stale&quot; means no golem has replied lately. &quot;System&quot; shows disk and memory.</p>
 <h2>Sidebar</h2>

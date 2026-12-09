@@ -15,7 +15,7 @@
 - [Phone](https://golemworks.app/docs/phone.md): Open Mobile, pair your computer, approve it and turn on notifications.
 - [Workspaces](https://golemworks.app/docs/workspaces.md): Group golems, set where they start and limit how many are active.
 - [Writing a brief](https://golemworks.app/docs/briefs.md): A text file that tells a golem what to do, and its STATUS line.
-- [The Board](https://golemworks.app/docs/board.md): Golem cards and states, Standby, Completed, slots, caps, usage, the sidebar and resizing panels.
+- [The Board](https://golemworks.app/docs/board.md): Golem cards and states, Standby, Completed, slots, caps, Chrome turns, usage, the sidebar and resizing panels.
 - [Tasks](https://golemworks.app/docs/tasks.md): Your to-do list, starting a golem from a task and confirming it is done.
 - [Flows and gates](https://golemworks.app/docs/flows.md): Steps a golem follows, and the points where it waits for your approval.
 - [The Overlord and Chat](https://golemworks.app/docs/overlord.md): The golem that manages the others, and how you talk to it.
