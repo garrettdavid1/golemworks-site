@@ -23,7 +23,19 @@ Before you pair, the app uses shorter starter instructions. Golemworks keeps the
 
 ## The year of updates
 
-A purchase includes 12 months of updates and hub service, and renewing is optional. When they end, the app shows "Updates ended on (date). Renew to get newer versions." The version you have, and the instructions it already downloaded, keep working. New versions, new instructions and the phone app stop until you renew. The download page offers the newest version your updates cover.
+A purchase includes 12 months of updates and hub service, and renewing is optional. Settings > golemd shows the date under License.
+
+| When | What you see | What changes |
+|---|---|---|
+| 30 days before the end | A reminder in Waiting on you, a banner in Mobile and an email | Nothing yet |
+| 7 days before | The same reminder and email again, the reminder under Now | Nothing yet |
+| The end date | "Updates ended on (date)" in Settings | New versions and new instructions stop. The version you have, and the instructions it already downloaded, keep working |
+| The next 14 days | A reminder and an email that say when hub service stops | Mobile, Chat on your phone, notifications and speech to text still work |
+| After those 14 days | Mobile shows "Hub services ended" with Renew | Mobile, Chat on your phone, notifications and Chat's mic stop. The desktop app keeps working, golems included |
+
+To renew, click Renew under License in Settings > golemd, or Renew on Mobile's reminder or its "Hub services ended" page. It opens the checkout in your browser; Mobile's checkout has your email filled in. The emails go to the address you bought with. A renewal adds 12 months from the end date, or from the day you renew if that is later, and turns everything back on within a minute of the payment.
+
+Without renewing, you can still sign in to Mobile to renew, reinstall and delete your account. The download page offers the newest version your updates cover. A refund ends everything at once, with no 14 days.
 
 ## Move to another computer
 

@@ -20,6 +20,8 @@ Two small tags show the model the golem runs (such as "Opus 5.5") and its effort
 | Parked | Stopped on purpose until you press "Resume" |
 | Exited | Its session ended |
 
+Each card's golem acts out its state. To save power, the golems stand still while the window is hidden or minimized, while you use another window, or when untouched for a minute, and a card scrolled out of view stands still too. When you come back they carry on from where they would be by then, at their usual speed, and every card shows its current status at once instead of replaying what changed while you were away.
+
 ## Standby and Completed
 
 Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with `gw standby add`. A golem that needs you stays on the Board.
@@ -28,7 +30,7 @@ Completed lists closed golems, newest first, with Purpose, Did, Result and "Deta
 
 ## Slots and caps
 
-Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The "Slots" meters appear when jobs use them. Set "Heavy-job slots" in Settings > General. The default is 2. "Caps" show active golems against each workspace's limit. See "Workspaces".
+Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The "Slots" meters appear when jobs use them. Set "Heavy-job slots" in Settings > General. The default is 2. At most two full test runs go at once; other jobs use the remaining slots. "Caps" show active golems against each workspace's limit. See "Workspaces".
 
 ## Chrome turns
 
@@ -43,17 +45,28 @@ At the bottom of the sidebar, "Weekly" shows how much of your Claude plan's week
 | Item | What it holds |
 |---|---|
 | Board | Active, Standby, Completed and Other Tabs (documents and plain terminals) |
-| PR Walkthroughs | Guided reviews of pull requests golems opened, each with what was verified and what was not. You can turn it off in Settings |
+| Software Development | A group with the development pages below. Click its heading (or press Enter on it) to fold it; Golemworks remembers that on this computer. Settings > General > Software Development hides it. That only hides the pages from the sidebar: scoring, repo maps and golems keep running, and a link straight to one of its pages still opens it |
+| PR Walkthroughs (in Software Development) | Guided reviews of pull requests golems opened: a flowchart of what the change does, where clicking a step shows its essentials, with what was verified and what was not. You can turn it off in Settings |
+| PR quality (in Software Development) | A quality card for any pull request, and what Golemworks knows about each repo. See "PR quality" |
+| Products (in Software Development) | Each product drawn as one architecture picture. See "Products" |
 | Waiting on you | Everything that needs your answer. See "Asks and approvals" |
 | Tasks | Your to-do list. See "Tasks" |
 | Notes | Notes you type and send to the Overlord with Finish. See "Notes" |
-| Artifacts | Pages and documents golems published |
+| Artifacts | Pages and documents golems published; pin one to keep it at the top (below) |
 | Flows | Steps golems follow. See "Flows and gates" |
 | Plugins | Skills your golems can use |
 | Files | Your documents folder |
 | Settings | App settings |
 
 Lower down are "Pause all golems", "Launch Golem" (the arrow beside it offers a plain terminal) and "Open document".
+
+## The Artifacts page
+
+Artifacts lists the Claude Artifact pages golems published and the Markdown reports they wrote, newest first. A page opens at its link; a Markdown file opens read only beside the list.
+
+Press "Pin" on one to keep it in a Pinned section at the top of the page, in the order you pinned them. "Unpin" puts it back in the list below. Pins stay after a restart and are the same on Mobile's Artifacts page, where each pinned one also names its computer. Search and the filters apply to pinned ones too, and a pinned match stays in the Pinned section. A deleted artifact leaves the Pinned section. From a terminal: `gw artifacts pin <id>` and `gw artifacts unpin <id>` (`gw artifacts list` shows the ids and marks pinned ones).
+
+"Mark for deletion" asks first, then deletes it after about 2 minutes; "Unmark" takes it back until then.
 
 ## Resize panels
 

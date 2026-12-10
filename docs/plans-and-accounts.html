@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plans and Claude accounts · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-4ciWK2XuWu2zza2U6mWHz8pm/WrMMpqHepzGoc9DOPHvw6MGDp86rs/8XUWoyTJV">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-7+Tq8KmGB5tBx7ajMsj2nIxBKYVViWI+8oCyg+8/RbgYodpiHKGdupPKykZMhxDb">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -79,7 +79,8 @@
 </tr>
 </tbody>
 </table></div>
-<p>Golemworks does not switch accounts on its own. You can set &quot;At N% weekly, move everything to&quot; an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it.</p>
+<p>Golemworks does not switch accounts on its own unless you ask it to. You can set &quot;At N% weekly, move everything to&quot; an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it.</p>
+<p>Tick &quot;Automatic&quot; on that rule (or add <code>--auto</code> to <code>gw account failover</code>) to skip the tap. Past the percent, each golem on the account moves, including golems in workspaces set to it. Each moves to the other account when it next gets work. A golem never moves in the middle of a turn or while a deploy runs in the background. New launches that would start on the account start on the other one. After the account's week resets, golems go back the same way. The Overlord is told when each happens.</p>
 <p>Check two settings on each account:</p>
 <div class="table"><table>
 <thead>
@@ -131,7 +132,7 @@
 <p>The &quot;At N% weekly, move everything to&quot; rule also turns token saving on. Token saving the rule turned on goes off by itself once that account's weekly limit resets, or once its usage is back under the rule (say you raised the percent). The Overlord gets one Chat message saying so. Token saving you turned on yourself stays on until you turn it off. If the rule turned it on and you then run <code>gw tokens save on</code>, it counts as yours.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
-  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
 </div>
 </body>
 </html>

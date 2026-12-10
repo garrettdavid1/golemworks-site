@@ -42,6 +42,9 @@ figure img { display: block; width: 100%; height: auto; border-radius: 10px; bor
 .buy { margin: 16px 0 24px; }
 .buy .btn { font-size: 1.1rem; }
 .welcome .btn { margin: 8px 0; }
+.lost { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px; }
+.lost h2 { font-size: 1.1rem; }
+.faq h3 { font-family: var(--f-display); font-size: 1.05rem; margin: 8px 0 0; }
 .signup { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
 @media (max-width: 480px) { .signup { padding: 16px; } .hero h1 { font-size: 1.8rem; } .hero form .btn { width: 100%; } }
 form { display: flex; flex-wrap: wrap; gap: 10px; }

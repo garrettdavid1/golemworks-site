@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asks and approvals · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-4ciWK2XuWu2zza2U6mWHz8pm/WrMMpqHepzGoc9DOPHvw6MGDp86rs/8XUWoyTJV">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-7+Tq8KmGB5tBx7ajMsj2nIxBKYVViWI+8oCyg+8/RbgYodpiHKGdupPKykZMhxDb">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -81,12 +81,21 @@
 <td>Done, or Snooze 3 days</td>
 </tr>
 <tr>
-<td>PR, Draft, Ask</td>
+<td>PR</td>
+<td>A golem or your Overlord asks you to OK a pull request for merging</td>
+<td>Read its walkthrough, then press Approve, OK to merge. You can also pick an option, reply, or Dismiss</td>
+</tr>
+<tr>
+<td>Draft, Ask</td>
 <td>Posted by your Overlord or by Golemworks</td>
 <td>Pick an option, reply, or Dismiss</td>
 </tr>
 </tbody>
 </table></div>
+<h2>Approve, OK to merge</h2>
+<p>A PR card shows the PR's latest commit on its button, for example &quot;Approve, OK to merge (4f2a9c1b07e3)&quot;. Pressing it, on the computer or your phone, is your OK to merge that commit. The golem that posted the card gets your OK as an instruction and merges that exact commit, so GitHub refuses the merge if the PR moved after you pressed. Your Overlord sees a line saying you approved it. If that golem has stopped, the OK goes to your Overlord instead; if nothing is running, the window says the OK reached no one. The card then says &quot;Approved by&quot;, who, when and at which commit, until GitHub says the PR is merged.</p>
+<p>Your OK covers only the commit you saw. If the PR gets new commits while the card is open, the card says so and shows Look again in place of the button; press it once you have read the change. If commits land between the card and your press, the button does not approve: it says the PR has new commits, and the card shows the new commit so you can read the change again first. If commits arrive after you approved, the card shows your approval on the older commit and offers Approve again.</p>
+<p>Only you can press it, from the Golemworks window or your phone. A golem cannot approve a PR, and neither can <code>gw</code> in a terminal. When the button is grayed out, GitHub has not yet said the PR's latest commit; hover over it to see why.</p>
 <p>Claude Code sometimes shows a one-time announcement as a golem starts, such as &quot;Autocompact now defaults to 400k tokens&quot;, with &quot;Esc to close&quot; at the bottom. Golemworks closes it with Esc, choosing none of its options, and the golem gets its task, so it does not show here as a Dialog. Approvals, folder trust and questions still come to you.</p>
 <p>A web address in a question, in what an option does or in its background is a link. On the computer it opens in your browser; on your phone, in a new tab. Selecting the link does not pick the option around it.</p>
 <p>Every question has Listen, in Chat and under Waiting on you, on the computer and on your phone: it reads the question, what it is about and each option, and says which one is recommended. Pause and Stop show while it reads.</p>
@@ -97,7 +106,7 @@
 <p>Words you type are never lost to a question that closed. If it was answered somewhere else, or went away, before your answer arrived, your words go to that golem as an ordinary message, and Chat or your phone says &quot;That question was already closed, so this went as a message&quot;. If the question is still up but has changed, your words close it and go in as your own answer. Only a picked option needs the question you saw: if it closed or changed, nothing is sent, your words stay in the box, and Send sends them on their own.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
-  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
 </div>
 </body>
 </html>

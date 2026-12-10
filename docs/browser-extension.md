@@ -8,11 +8,21 @@ The "Golemworks tab cleanup" extension closes browser tabs you no longer need. G
 | Claude Artifact pages from golems | Every golem that used the page has closed |
 | Any page in a golem's Claude in Chrome tab group, such as Slack | The golem that browsed in that group has closed, within the last week |
 | A tab a golem opened, such as a shopping cart it handed you | The golem has closed, the tab is still on the same site, and you are not on it |
-| Claude Artifact pages from a golem that is Parked or Waiting | You have not looked at the tab for a day |
+| Claude Artifact pages Golemworks knows: from golems, walkthroughs, or on the Artifacts page | You have not looked at the tab for a day, whatever the golem is doing |
+| A Claude Artifact page named in a Waiting on you item | Every item that names it is done, such as its pull request merged |
+| A second tab of the same Artifact page | Always: the tab you are on stays, otherwise the one you looked at last |
 
-It does not close the tab you are on or a pinned tab, and it does not bring the browser forward. A tab you are on may close after you switch away. Tabs outside a tab group, and your own tab groups, are never closed: only a group a golem's own browser tool reported as its own. Drag a tab out of a golem's group to keep it. It works in Chrome, Edge and Brave.
+It does not close the tab you are on, a pinned tab, or a page you pinned on the Artifacts page (only its extra tabs go), and it does not bring the browser forward. A tab you are on may close after you switch away. Tabs outside a tab group, and your own tab groups, are never closed: only a group a golem's own browser tool reported as its own. Drag a tab out of a golem's group to keep it. It works in Chrome, Edge and Brave.
 
 The extension reloads itself within 10 minutes when its files change, as long as Developer mode stays on. Versions before 1.0.4 can't: reload one of those once in `chrome://extensions` (the round arrow on its card). Settings > Browser says "Out of date" when Chrome still runs an older version than Golemworks has.
+
+## One Golemworks window
+
+With "Open links in one Golemworks window" on (Settings > Browser, off by default), web links you open from Golemworks land in one Chrome window instead of whichever window you used last. The first link makes that window; it keeps a pinned "Golemworks" tab, which is how the extension finds it again after Chrome restarts. The window comes to the front when a link lands. Close the pinned tab and the next link makes a new Golemworks window. To name the window in your taskbar, right-click its title bar and choose "Name window" (Chrome remembers the name).
+
+It needs this extension loaded and "Close finished walkthrough and golem tabs" on, as that is what connects it. Until the extension connects, links open as before. A golem can open a page for you the same way with `gw tabs open <url>`.
+
+Golems' own browsing through Claude in Chrome is not covered: that extension puts each golem's tab group in one of your open Chrome windows and offers no way to pick one.
 
 ## Install
 

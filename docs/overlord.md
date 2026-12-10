@@ -24,7 +24,7 @@ To talk to it:
 
 ### A longer message
 
-Shift+Enter starts a new line. The message box wraps your words and grows with them up to five lines, then scrolls. To change how tall it may grow, drag the small bar on its top edge. The box stays at that height for the message you are writing. After you send it, the box is one line again and grows up to the height you picked, taller or shorter than five lines. Golemworks remembers your pick after a restart, for the main chat and for thread replies. Double-click the bar to go back to five lines. With the bar selected, Up and Down change the height and Enter goes back to five. On your phone the box always grows up to five lines and has no bar.
+Shift+Enter starts a new line. The message box wraps your words and grows with them up to five lines, then scrolls. To change how tall it may grow, drag the small bar on its top edge. The box stays at that height for the message you are writing. After you send it, the box is one line again and grows up to the height you picked, taller or shorter than five lines. Golemworks remembers your pick after a restart, for the main chat and for thread replies. Words you have typed but not sent stay put: in the main chat box and in each thread's reply box. Open another view, switch threads, close the window or reload, and they are back when you return. Each box keeps its own, so a thread's draft never turns up in another. Sending clears that box's draft, and so does deleting the words yourself. Drafts stay on this computer, and one you have not touched in 30 days is dropped; a photo or file you attached is not kept, only the words. Double-click the bar to go back to five lines. With the bar selected, Up and Down change the height and Enter goes back to five. On your phone the box always grows up to five lines and has no bar.
 
 ### Speak a message
 
@@ -119,7 +119,7 @@ To start over, close the Overlord's tab and choose "Start a fresh Overlord": its
 
 ### Short replies
 
-The Overlord keeps its Chat replies short. When it finishes a reply, Golemworks checks it and sends it back for a rewrite when it is over 70 words, names a ticket as plain text (like golemworks#477) instead of a link, or has more than five list lines. The first version stays in Chat, with the rewrite after it. Its questions to you have the same word limit, checked before they show. After two rewrites in one turn the reply goes through as it is.
+The Overlord keeps its Chat replies short. When it finishes a reply, Golemworks checks it and sends it back for a rewrite when it is over 70 words, names a ticket as plain text (like golemworks#477) instead of a link, or has more than five list lines. Only the rewrite reaches Chat, on the desktop and in Mobile, and your phone gets one notification for it. The same goes for anything else that sends the Overlord's reply back before it finishes. Because of that check, the Overlord's last reply in a turn shows when the turn finishes, a few seconds after it writes it. Its questions to you have the same word limit, checked before they show. After two rewrites in one turn the reply goes through as it is.
 
 Some replies are never sent back:
 

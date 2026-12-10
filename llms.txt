@@ -31,3 +31,5 @@
 - [Notes](https://golemworks.app/docs/notes.md): Type a note, then send it to your Overlord with Finish.
 - [Keyboard shortcuts](https://golemworks.app/docs/keyboard-shortcuts.md): The keys that move around the desktop app, and how to change them in Settings.
 - [Requests](https://golemworks.app/docs/requests.md): Send a bug, an idea or a question to the person who runs your hub, and how they settle each one.
+- [PR quality](https://golemworks.app/docs/pr-quality.md): A quality card for any pull request, and what Golemworks knows about each repo.
+- [Products](https://golemworks.app/docs/products.md): See how a product is built, drawn across its repos, without the rest of a monorepo in the way.

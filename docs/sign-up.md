@@ -4,15 +4,19 @@
 
 There is no checkout inside Golemworks. Whoever sells it to you sends you a sign-up link. The link works once. If it is refused as used, revoked or expired, ask for a new one.
 
+If you bought Golemworks at golemworks.app, the page you land on after paying shows your sign-up link, and it is also emailed to the address you paid with. Lost it, or it expired? Open golemworks.app/welcome.html, enter the email you paid with under "Lost your sign-up link?" and a new one is emailed to you. If your account is already set up, you get a note to sign in instead. Nothing arrived after a few minutes: check spam, then write to support@golemworks.app.
+
 ## What the person who sent your link sees
 
 The person who runs your hub sees when your account was made and last active, on how many of the last 7 and 30 days it was used, how many times it signed in this week, how many computers, phones and passkeys it has, how much it stores, and how many recordings it made today with the microphone. They also see the name they gave your link, and if you bought Golemworks, the email you bought it with. They never see what you do in Golemworks: no messages, chats, tasks, files, golem or computer names, and not your Claude account. The sign-up page and Settings > Account say this too.
 
 ## Create your account
 
-1. Open the link, ideally on your phone.
+1. Open the link on your phone. Your account's passkey lives there, and your computers sign in with it.
 2. Press "Create my account".
-3. Confirm with Face ID, Touch ID, Windows Hello or whatever your device asks for.
+3. Confirm with Face ID, your fingerprint or whatever your phone asks for.
+
+Opened on a computer, the link shows a QR code instead: point your phone's camera at it, or copy the link to your phone. If you bought Golemworks on a computer, the thanks page shows the same QR code. A computer's browser cannot create your account, because an account made there could never approve your computers.
 
 Mobile then opens "Set up your computer". It walks you through the rest, one step at a time:
 
@@ -27,7 +31,7 @@ The same steps in this guide: on Windows, see "Install on Windows"; on a Mac, se
 
 ## Refunds
 
-A refunded purchase ends its license. Your computers are removed from Mobile, install commands stop working, no new computer can pair and Golemworks gets no more updates. Mobile's Settings > Mobile and the download page then say "This license was refunded". You can still sign in, for example to delete your account.
+A refunded purchase ends its license. Your computers are removed from Mobile, install commands stop working, no new computer can pair and Golemworks gets no more updates. Mobile, notifications and speech to text stop at once. Mobile and the download page then say "This license was refunded". You can still sign in, for example to delete your account.
 
 A refunded renewal takes back only the months it added. Your updates then end on the date they would have without it.
 

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Welcome to Golemworks</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-4ciWK2XuWu2zza2U6mWHz8pm/WrMMpqHepzGoc9DOPHvw6MGDp86rs/8XUWoyTJV">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-7+Tq8KmGB5tBx7ajMsj2nIxBKYVViWI+8oCyg+8/RbgYodpiHKGdupPKykZMhxDb">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -23,7 +23,8 @@
     <div class="state" data-state="ready" hidden>
       <p>Your account is ready to create. You sign in with a passkey: your phone or computer's fingerprint, face or PIN. There is no password.</p>
       <a class="btn" id="signup" href="/app.html">Create your account</a>
-      <p class="fine">This link works once and expires <span id="expires">in 7 days</span>. Then open Install on a computer in the app to set up Golemworks.</p>
+      <p class="fine">This link works once and expires <span id="expires">in 7 days</span>. The app then walks you through setting up your computer.</p>
+      <p class="fine" id="emailed" hidden>We also emailed this link to the address you paid with.</p>
     </div>
     <div class="state" data-state="signed-up" hidden>
       <p>Your account is set up.</p>
@@ -39,7 +40,7 @@
       <p>The account this purchase made has been deleted.</p>
     </div>
     <div class="state" data-state="unknown" hidden>
-      <p>This browser did not start a purchase. If you bought Golemworks in another browser, open this page there.</p>
+      <p>This browser did not start a purchase. If you bought Golemworks in another browser, open this page there, or have your sign-up link emailed to you below.</p>
     </div>
     <div class="state" data-state="start" hidden>
       <p>The checkout could not start just now. You were not charged. Try again in a few minutes.</p>
@@ -48,9 +49,18 @@
     <div class="state" data-state="busy" hidden>
       <p>Too many checkouts were started from here in the last hour. Try again later.</p>
     </div>
+    <section class="lost" id="lost" aria-labelledby="lost-title">
+      <h2 id="lost-title">Lost your sign-up link?</h2>
+      <form id="resend" novalidate>
+        <label for="lost-email">Enter the email you paid with, and we'll email you a link.</label>
+        <input type="email" id="lost-email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <button class="btn" type="submit">Email my link</button>
+      </form>
+      <p class="result" role="status" aria-live="polite"></p>
+    </section>
   </main>
-  <footer><span>Ambergate Software LLC · <a href="/">Back to Golemworks</a></span></footer>
+  <footer><span>Ambergate Software LLC · <a href="/">Back to Golemworks</a> · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
 </div>
-<script src="/waitlist/assets/welcome.js" integrity="sha384-89T3fZThEVPLJWvTUVCc/acXaQ3d3i3vuni/vyA3oAxrAg+jVriJP0ciTtJQ6FoJ"></script>
+<script src="/waitlist/assets/welcome.js" integrity="sha384-s+G21ZSOZwGyA8De0WOE3Hy1eJedLKIKrtrXLfs1/2Q5Z02PBHuABjVaphF/X+C7"></script>
 </body>
 </html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PR quality · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-7+Tq8KmGB5tBx7ajMsj2nIxBKYVViWI+8oCyg+8/RbgYodpiHKGdupPKykZMhxDb">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>PR quality</h1>
+    <p class="lede">A quality card for any pull request, and what Golemworks knows about each repo.</p>
+<p>Open <strong>PR quality</strong> in the sidebar. Paste a pull request link and press <strong>Score it</strong>: in a few seconds the pull request gets a card from what GitHub and Golemworks already know. Nothing is set up in the repo, no Claude usage is spent, and nothing is posted to GitHub. <code>gw pr score &lt;link&gt;</code> does the same from a terminal. A golem's own pull request is scored on its own: when its open-PR step's map check passes, and again when it merges. Each scored pull request also shows its summary on its PR Walkthroughs card. Other people's pull requests are scored only when you paste them.</p>
+<h2>The card</h2>
+<p>Each line is one measure: its size against the repo's usual pull requests, whether tests changed with the code, whether CI went green without struggle, added lines that switch a check off or skip a test, review rounds, whether it was reverted or needed follow-up fixes in the 30 days after merging, and whether the golem that made it followed every step of its flow. Each says <strong>fine</strong>, <strong>look</strong>, <strong>problem</strong>, or <strong>not measured</strong> with the reason, such as &quot;it is not merged yet&quot; or &quot;the repo runs no CI on pull requests&quot;. Click a pull request to open its card.</p>
+<p>Under the measures, <strong>Map changes</strong> lists what the pull request changes in the repo's architecture map: a new connection between parts, a new part, or a connection that breaks a rule.</p>
+<h2>Repos</h2>
+<p>Every repo Golemworks has read is listed with its map's state and how many questions are still on Waiting on you. Open one for three tabs:</p>
+<ul>
+<li><strong>Profile</strong>: where its tickets live, how its tests are named and run, its linter, scanner, CI, generated files and hotfix and bug-fix marking. Each line says whether Golemworks found it, guessed it, or you said it.</li>
+<li><strong>Architecture</strong>: the repo's parts (its main folders and what each does), how they connect, and the connections that run backwards, such as shared code importing an app. <strong>Rename</strong> or <strong>Set job</strong> on a part fixes what the map calls it. On a backwards connection, <strong>Allowed</strong> says it is fine; <strong>Flag new ones</strong> keeps the ones there now and flags any new one a pull request adds.</li>
+<li><strong>Answers</strong>: what you answered on the repo's question card.</li>
+</ul>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
+</div>
+</body>
+</html>

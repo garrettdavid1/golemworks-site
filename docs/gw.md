@@ -25,7 +25,7 @@
 | `gw notes` | Lists your notes. `gw notes show N-3` prints one |
 | `gw resume <golem>` | Starts an exited or parked golem again |
 | `gw park <golem>` | Stops a golem to free the computer. It stays on the Board |
-| `gw park self` | A golem stops itself, once it has a watch with `--wake` that will start it again |
+| `gw park self` | A golem stops itself, once it has a watch with `--wake` or a gate that will start it again |
 | `gw close <golem>` | Ends a golem and removes it from the Board |
 
 Use the golem's name as `gw list` shows it.
@@ -64,6 +64,12 @@ A golem with nothing to do until the review can stop itself: start the watch wit
 
 A flow's gate can wait on reviewers too: see "Flows and gates".
 
+## Ask the hub how a computer's machine has been
+
+`gw analytics machine` and `gw analytics jobs` read this computer's own records: memory, CPU and the heavy test and build jobs over the last day or week. Add `--from hub` to read the same from your hub instead, which keeps an hourly summary from each of your computers for 180 days. Add `--workshop "Laptop"` to see another of your computers. Each computer sends its hours on its own once paired, starting with the last 30 days it holds. The hub has whole hours only, so its answer starts on the first whole hour of the window and leaves out the hour still running.
+
+The hub's copy has numbers and kinds of job only: no golem names, commands, file paths or error text. Process lists and alerts stay on their own computer, so run `gw analytics machine` there for those.
+
 ## See how long reviews take
 
 `gw analytics reviews` shows, for merged pull requests your golems worked on or linked in the last 30 days, how long each reviewer took from being asked to review to sending their review. It lists each pull request and each reviewer's median and slowest times, and who never reviewed before the merge. Add `--days 90` to look further back, or `--json` for the raw numbers.
@@ -78,9 +84,19 @@ It reads GitHub with `gh` the first time it sees each merged pull request. Revie
 
 `gw repo map owner/repo` shows the repo's parts (its main folders), how they connect (which part imports which, with an example file and line) and which connections run backwards, from shared code up into an app. Golemworks reads its own copy of the repo, so your checkouts are never touched, and brings the map up to the main branch first. `--check` prints only whether the map is current, behind or stale. `gw repo map history owner/repo` lists what changed and which pull request changed it.
 
-In a worktree, `gw repo map check` lists what your changes would change on the map: a new connection, a new part, or one the map says is not allowed.
+In a worktree, `gw repo map check` lists what your changes would change on the map: a new connection, a new part, or one the map says is not allowed. With `--pr <n>` a change the pull request's description explains passes. A repo with no map passes. The starter flow Change in a repo runs it when a golem leaves its Open a pull request step (on installs set up after this change; on an older one, add `gw repo map check` as that step's check in the flow editor), and a golem starting work in a mapped repo finds the map in its brief.
 
 `gw repo map name owner/repo` asks Claude once (Sonnet, on your Claude sign-in) to name each part, say what it does and how things like routes or tables are normally added there, citing files. It runs about a minute and uses your plan's usage once per repo. Afterwards a new folder shows as a part not named yet until `gw repo map name owner/repo --new-only` names it.
+
+## Score a pull request
+
+`gw pr score <PR link>` (or `owner/repo#N`, or just the number inside the repo's folder) gives the PR a quality card from what GitHub and Golemworks already know, in a couple of seconds and with no Claude usage: its size against the repo's usual PRs, whether tests changed with the code, whether CI went green without struggle, added lines that switch a check off or skip a test, review rounds, whether it was reverted or needed follow-up fixes within 30 days, and whether the golem that made it followed every step of its flow. Each line says fine, look, problem, or not measured and why. Nothing is posted to GitHub. `gw pr scores` lists the PRs scored so far.
+
+## Answer what Golemworks could not tell about a repo
+
+After the first profile or naming pass, what Golemworks could not settle goes on **Waiting on you** as one card for the repo, one question at a time: whether its pull requests' code may run in a throwaway container, where its tickets live, how it marks hotfixes and bug fixes, whether a connection that runs backwards should be flagged, and whether the parts are right. Its best guess is the first option. "Don't measure this here" turns that measure off for the repo. Each answer is kept and the card moves to the next question, then goes away. Dismiss it and it stays away until there is something new to ask; `gw repo questions owner/repo` lists what is still open and puts the card back.
+
+Golemworks keeps the map of each repo it has mapped up to date on its own: once a day, and when a golem starts work in one. Once you have named a repo's map (`gw repo map name`), a new folder is named with Haiku, and the whole map again with Sonnet once a month; a map you never named is never named for you. Settings `prQuality.background: false` stops it.
 
 ## Take screenshots
 
@@ -97,10 +113,12 @@ A golem saves the pictures with its other files for you. Run from your own termi
 |---|---|
 | `gw restart` | Restarts golemd safely. If a restart is already running it says so and starts no second one |
 | `gw restart --wait` | Restarts golemd and returns with the result, or waits for the restart already running |
+| `gw settings --software-development on|off` | Shows or hides the Software Development group (PR Walkthroughs, PR quality) in the sidebar. On by default; nothing else changes |
 | `gw settings --live` | Shows the running golemd's settings without changing any. Keys and passwords show only as set or not set |
 | `gw stop` | Stops golemd |
 | `gw autostart on` | Starts golemd when you log in |
 | `gw update` | Shows the version and the last update |
+| `gw update wait --pr <n>` | Waits until Golemworks runs a merged pull request (`--timeout <minutes>`) |
 | `gw doctor` | Looks for stray processes and says how to end them |
 | `gw tokens save on` | Turns token saving on |
 

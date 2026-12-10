@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy and encryption · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-4ciWK2XuWu2zza2U6mWHz8pm/WrMMpqHepzGoc9DOPHvw6MGDp86rs/8XUWoyTJV">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-7+Tq8KmGB5tBx7ajMsj2nIxBKYVViWI+8oCyg+8/RbgYodpiHKGdupPKykZMhxDb">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -18,7 +18,7 @@
 <h2>What stays on your computer</h2>
 <p>Your repositories, golem terminals, notes, settings and history stay on your computer, except as listed below. Golemworks does not read your Claude credentials. For accounts you add, Claude Code keeps its sign-in in a folder Golemworks creates.</p>
 <h2>What goes to other services</h2>
-<p>Claude Code sends your work to Anthropic under your own sign-in. With Remote Control on, golems are also reachable through it. Update checks, plugin sources and pull request checks contact their servers. Once paired, this computer downloads Golemworks' instructions for your Overlord and golems from your hub. The hub sees that you downloaded them, and nothing of yours goes with the request. Spoken replies send the reply text to ElevenLabs, and a message you speak in Chat sends the recording to ElevenLabs to turn it into text, only if you add your own key and your hub has no Whisper for you. Where your hub has Whisper, a message you speak goes to your hub instead, which turns it into text in memory and keeps neither the recording nor the words, only daily counts (how many, how long, how much memory), each account's own count of recordings and minutes included, which the person who runs the hub can see. Unlike the chat, the recording reaches the hub unencrypted, since the hub must hear it. On the phone without it, your phone's own speech recognition does it, as Safari's dictation would. If you connect Google Calendar for Notes, this computer reads your meetings from Google directly; your Google sign-in stays in this computer's credential store, and meetings reach the hub only as the title and time on a note you send.</p>
+<p>Claude Code sends your work to Anthropic under your own sign-in. With Remote Control on, golems are also reachable through it. Update checks, plugin sources and pull request checks contact their servers. Once paired, this computer downloads Golemworks' instructions for your Overlord and golems from your hub. The hub sees that you downloaded them, and nothing of yours goes with the request. Spoken replies send the reply text to ElevenLabs, and a message you speak in Chat sends the recording to ElevenLabs to turn it into text, only if you add your own key and your hub has no Whisper for you. Where your hub has Whisper, a message you speak goes to your hub instead, which turns it into text in memory and keeps neither the recording nor the words, only daily counts (how many, how long, how much memory), each account's own count of recordings and minutes included, which the person who runs the hub can see. Unlike the chat, the recording reaches the hub unencrypted, since the hub must hear it. On the phone without it, your phone's own speech recognition does it, as Safari's dictation would. Once paired, each computer also sends your hub an hourly summary of its memory, CPU and test and build jobs (numbers and kinds of job, no names, commands, paths or error text), which the hub keeps for 180 days so <code>gw analytics --from hub</code> can read it from any of your computers; it is not encrypted, and revoking the computer deletes it. If you connect Google Calendar for Notes, this computer reads your meetings from Google directly; your Google sign-in stays in this computer's credential store, and meetings reach the hub only as the title and time on a note you send.</p>
 <h2>What your phone hub receives</h2>
 <p>Nothing goes to a hub until you pair. After that, it receives what your phone shows, including some code and file content.</p>
 <div class="table"><table>
@@ -65,7 +65,7 @@
 <p>Names and titles can still be seen, so keep private details out of them. Once paired, you turn this off under Settings &gt; Account or in Mobile, with Windows Hello or Touch ID.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
-  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC</span></footer>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
 </div>
 </body>
 </html>

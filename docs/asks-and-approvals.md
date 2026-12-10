@@ -15,7 +15,16 @@
 | Says done | A golem says a task of yours is finished | Confirm done closes the task |
 | Task | A task of yours that is due or high priority | Done closes it |
 | Follow-up | Something to check again | Done, or Snooze 3 days |
-| PR, Draft, Ask | Posted by your Overlord or by Golemworks | Pick an option, reply, or Dismiss |
+| PR | A golem or your Overlord asks you to OK a pull request for merging | Read its walkthrough, then press Approve, OK to merge. You can also pick an option, reply, or Dismiss |
+| Draft, Ask | Posted by your Overlord or by Golemworks | Pick an option, reply, or Dismiss |
+
+## Approve, OK to merge
+
+A PR card shows the PR's latest commit on its button, for example "Approve, OK to merge (4f2a9c1b07e3)". Pressing it, on the computer or your phone, is your OK to merge that commit. The golem that posted the card gets your OK as an instruction and merges that exact commit, so GitHub refuses the merge if the PR moved after you pressed. Your Overlord sees a line saying you approved it. If that golem has stopped, the OK goes to your Overlord instead; if nothing is running, the window says the OK reached no one. The card then says "Approved by", who, when and at which commit, until GitHub says the PR is merged.
+
+Your OK covers only the commit you saw. If the PR gets new commits while the card is open, the card says so and shows Look again in place of the button; press it once you have read the change. If commits land between the card and your press, the button does not approve: it says the PR has new commits, and the card shows the new commit so you can read the change again first. If commits arrive after you approved, the card shows your approval on the older commit and offers Approve again.
+
+Only you can press it, from the Golemworks window or your phone. A golem cannot approve a PR, and neither can `gw` in a terminal. When the button is grayed out, GitHub has not yet said the PR's latest commit; hover over it to see why.
 
 Claude Code sometimes shows a one-time announcement as a golem starts, such as "Autocompact now defaults to 400k tokens", with "Esc to close" at the bottom. Golemworks closes it with Esc, choosing none of its options, and the golem gets its task, so it does not show here as a Dialog. Approvals, folder trust and questions still come to you.
 

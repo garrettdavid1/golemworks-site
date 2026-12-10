@@ -47,6 +47,8 @@ The golem stops and its card shows the gate. It cannot approve its own gate.
 
 After a rejection the golem reworks the step and asks again. See "Asks and approvals".
 
+A golem waiting at a gate may stop itself to free the machine. Your Approve or Reject starts it again with your decision.
+
 ## Let GitHub pass a gate
 
 A gate can also pass when a reviewer approves the golem's pull request on GitHub, or when the pull request merges. You do not have to press Approve.

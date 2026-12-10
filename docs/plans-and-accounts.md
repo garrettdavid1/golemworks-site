@@ -32,7 +32,9 @@ Open Settings > Claude accounts.
 | Keep an employer's account apart | Tick "Employer account" and list its workspaces |
 | Remove an added account | Remove. It signs out and moves that account's folder aside |
 
-Golemworks does not switch accounts on its own. You can set "At N% weekly, move everything to" an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it.
+Golemworks does not switch accounts on its own unless you ask it to. You can set "At N% weekly, move everything to" an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it.
+
+Tick "Automatic" on that rule (or add `--auto` to `gw account failover`) to skip the tap. Past the percent, each golem on the account moves, including golems in workspaces set to it. Each moves to the other account when it next gets work. A golem never moves in the middle of a turn or while a deploy runs in the background. New launches that would start on the account start on the other one. After the account's week resets, golems go back the same way. The Overlord is told when each happens.
 
 Check two settings on each account:
 
