@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Board · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-7+Tq8KmGB5tBx7ajMsj2nIxBKYVViWI+8oCyg+8/RbgYodpiHKGdupPKykZMhxDb">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -48,8 +48,12 @@
 <td>It is waiting on something it named</td>
 </tr>
 <tr>
-<td>Queued for Heavy Load</td>
-<td>It is waiting for a slot to run tests or a build</td>
+<td>Queued for a heavy slot</td>
+<td>It is waiting for a slot to run a full test suite or a build</td>
+</tr>
+<tr>
+<td>Queued for a light slot</td>
+<td>It is waiting for a slot to run a short test. A short test also uses a heavy slot when one is idle</td>
 </tr>
 <tr>
 <td>Done</td>
@@ -68,7 +72,7 @@
 <p>Each card's golem acts out its state. To save power, the golems stand still while the window is hidden or minimized, while you use another window, or when untouched for a minute, and a card scrolled out of view stands still too. When you come back they carry on from where they would be by then, at their usual speed, and every card shows its current status at once instead of replaying what changed while you were away.</p>
 <h2>Standby and Completed</h2>
 <p>Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with <code>gw standby add</code>. A golem that needs you stays on the Board.</p>
-<p>Completed lists closed golems, newest first, with Purpose, Did, Result and &quot;Details&quot;. A Done golem closes by itself after 10 quiet minutes. Change this in Settings &gt; General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.</p>
+<p>Completed is a table of closed golems, newest first: how each ended, its workspace, when it ended, how long it ran and was active, its tool calls and output tokens. Click a header to sort by it. Click a row for that golem's page: Purpose, Did, Result, its steps, its report and the files it wrote. A Done golem closes by itself after 10 quiet minutes. Change this in Settings &gt; General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.</p>
 <h2>Slots and caps</h2>
 <p>Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The &quot;Slots&quot; meters appear when jobs use them. Set &quot;Heavy-job slots&quot; in Settings &gt; General. The default is 2. At most two full test runs go at once; other jobs use the remaining slots. &quot;Caps&quot; show active golems against each workspace's limit. See <a href="/docs/workspaces.html">Workspaces</a>.</p>
 <h2>Chrome turns</h2>

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>When something is wrong · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-7+Tq8KmGB5tBx7ajMsj2nIxBKYVViWI+8oCyg+8/RbgYodpiHKGdupPKykZMhxDb">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -106,7 +106,7 @@
 </tr>
 <tr>
 <td>Tests or a build wait in a queue</td>
-<td>Only so many run at once. See the &quot;Heavy-job slots&quot; setting under Settings &gt; General. Short runs (up to 8 test files) and installs whose packages are already downloaded use a separate quick line, so they rarely wait behind long ones. After a few stuck jobs Golemworks lowers how many run at once for a while; <code>gw slot</code> says so, and <code>gw settings --heavy-floor 2</code> keeps that limit from dropping below two (it never goes above Heavy-job slots, and a second job still waits while memory is short). <code>gw settings --heavy 4</code> sets Heavy-job slots from the command line. At most two full test runs (<code>pnpm test</code> or <code>npm test</code> with nothing after it) go at once, so a third waits even with a slot free; <code>gw slot</code> marks it &quot;full-suite cap&quot;. <code>slots.fullSuites</code> in config.json changes that number</td>
+<td>Only so many run at once. See the &quot;Heavy-job slots&quot; setting under Settings &gt; General. Short runs (up to 8 test files) and installs whose packages are already downloaded use a separate quick line, so they rarely wait behind long ones. After a few stuck jobs Golemworks lowers how many run at once for a while; <code>gw slot</code> says so, and <code>gw settings --heavy-floor 2</code> keeps that limit from dropping below two (it never goes above Heavy-job slots, and a second job still waits while memory is short). <code>gw settings --heavy 4</code> sets Heavy-job slots from the command line. At most two full test runs (<code>pnpm test</code> or <code>npm test</code> with nothing after it) go at once, so a third waits even with a slot free; <code>gw slot</code> marks it &quot;full-suite cap&quot;. <code>slots.fullSuites</code> in config.json changes that number. The heavy-job limit also drops while your virus scanner falls behind, when a file just written takes a second or more to read back, and <code>gw slot</code> names that as the reason.</td>
 </tr>
 <tr>
 <td>A test or build was ended as hung</td>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repos · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Repos</h1>
+    <p class="lede">Every repo Golemworks has read, and each one's map, products, scored pull requests, profile, rules, questions and history in one place.</p>
+<p>Open <strong>Repos</strong> in the sidebar, beside PR quality and Products. It lists every repo Golemworks has read, whether you scanned it here or PR quality read it for a pull request.</p>
+<h2>The list</h2>
+<p>The list is a table: the repo, its map's state, how many parts the map has, how many products the repo is part of, how many questions about it are still open, how many of its pull requests are scored, and when it was last scanned. Click a column's header to sort by it, and click again to reverse. Click a row, or press Enter on it, to open the repo; the up and down arrows move between rows. On a narrow window each repo shows as a short block of lines.</p>
+<h2>Scanning a repo</h2>
+<p>Type a repo (owner/repo or its GitHub link) above the list and press <strong>Scan</strong>. Golemworks reads it from GitHub and draws its map; the first scan also has Claude name the parts, which takes about a minute and uses some Claude usage. <strong>Scan again</strong> on a row rebuilds a map you already have, keeping the names you gave. After that, Golemworks keeps scanned repos up to date in the background, unless that is turned off in its config. If a scan fails (a mistyped name, or a repo your GitHub sign-in cannot read), the repo stays in the list and says why; fix it and press <strong>Scan</strong> again. Products suggests products from these maps, and PR quality checks pull requests against them.</p>
+<h2>A repo's page</h2>
+<p>The top left shows <strong>Repos › owner/repo</strong>, with a title naming the repo and the tab you are on, such as &quot;acme/shop: data flow&quot;. Click <strong>Repos</strong> to go back to the list; the back arrow, or Alt+Left, goes back one step, including between tabs. The tabs:</p>
+<ul>
+<li><strong>Map</strong>: the repo drawn as one picture, in <strong>Data flow</strong> (where data moves between its parts, databases, queues and outside systems) or <strong>Code imports</strong> (which part uses which), then the list of parts with their folders and what each does. Products explains both views.</li>
+<li><strong>Products</strong>: the products this repo is part of. Click one to open its map on Products.</li>
+<li><strong>PR quality</strong>: this repo's scored pull requests, with how many measures are a problem, worth a look, or fine, and a link to each on GitHub.</li>
+<li><strong>Profile</strong>: where its tickets live, how its tests are named and run, its linter, scanner, CI, generated files and hotfix and bug-fix marking. Each line says whether Golemworks found it, guessed it, or you said it.</li>
+<li><strong>Architecture rules</strong>: the repo's parts (its main folders, each package or Nx project, and what each does), how they connect (imports through TypeScript path aliases such as @acme/ui count too), and the connections that run backwards, such as shared code importing an app. <strong>Rename</strong> or <strong>Set job</strong> on a part fixes what the map calls it. On a backwards connection, <strong>Allowed</strong> says it is fine; <strong>Flagged</strong> keeps the ones there now and flags any new one a pull request adds.</li>
+<li><strong>Questions</strong>: what Golemworks still wants to know about the repo, and what you answered. <strong>Ask again on Waiting on you</strong> puts the open questions back on Waiting on you, for when you dismissed the card and want to answer after all.</li>
+<li><strong>History</strong>: the map's last 10 versions, each with when, why it changed (a scan, a merged pull request), the commit and how many changes it made.</li>
+</ul>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
+</div>
+</body>
+</html>

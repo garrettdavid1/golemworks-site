@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Welcome to Golemworks</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-7+Tq8KmGB5tBx7ajMsj2nIxBKYVViWI+8oCyg+8/RbgYodpiHKGdupPKykZMhxDb">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -21,8 +21,18 @@
       <p>Your payment is taking longer than usual to confirm. Leave this page open, or come back to it later in this browser: your sign-up link shows here once the payment is confirmed. Your receipt went to the email you paid with.</p>
     </div>
     <div class="state" data-state="ready" hidden>
-      <p>Your account is ready to create. You sign in with a passkey: your phone or computer's fingerprint, face or PIN. There is no password.</p>
-      <a class="btn" id="signup" href="/app.html">Create your account</a>
+      <div class="on-phone">
+        <p>Your account is ready to create. You sign in with a passkey: your phone's fingerprint, face or PIN. There is no password.</p>
+        <a class="btn" id="signup" href="/app.html">Create your account</a>
+      </div>
+      <div class="on-computer" hidden>
+        <p>Your account is ready to create on your phone: its passkey lives there, and this computer signs in with it. <span id="signup-aim">Point the phone's camera at this code.</span></p>
+        <div class="qr-box" id="signup-qr"></div>
+        <p class="fine" id="signup-desktop" hidden></p>
+        <p class="fine">Or get this link to your phone yourself. Anyone with it can use it.</p>
+        <div class="link-row"><input id="signup-text" type="text" readonly aria-label="Your sign-up link" value=""><button class="btn" id="signup-copy" type="button">Copy link</button></div>
+        <p class="fine" id="signup-copied" role="status"></p>
+      </div>
       <p class="fine">This link works once and expires <span id="expires">in 7 days</span>. The app then walks you through setting up your computer.</p>
       <p class="fine" id="emailed" hidden>We also emailed this link to the address you paid with.</p>
     </div>
@@ -61,6 +71,8 @@
   </main>
   <footer><span>Ambergate Software LLC · <a href="/">Back to Golemworks</a> · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
 </div>
-<script src="/waitlist/assets/welcome.js" integrity="sha384-s+G21ZSOZwGyA8De0WOE3Hy1eJedLKIKrtrXLfs1/2Q5Z02PBHuABjVaphF/X+C7"></script>
+<script src="/vendor/qrcode.js" integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA"></script>
+<script src="/signup-qr.js" integrity="sha384-bKdMVAcKaLMymwhBTIkVmSDUBJQ6Y+sXQmamoepmcGvPzVPyu0kHvuv5Efcuc1II"></script>
+<script src="/waitlist/assets/welcome.js" integrity="sha384-zFZx1bZHuWFrH+VqMCpAMolFR2g8KOeFixstDG4W3gNADjEDA0ReHcYWatyTFpkC"></script>
 </body>
 </html>

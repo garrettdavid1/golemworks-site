@@ -45,6 +45,11 @@ figure img { display: block; width: 100%; height: auto; border-radius: 10px; bor
 .lost { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px; }
 .lost h2 { font-size: 1.1rem; }
 .faq h3 { font-family: var(--f-display); font-size: 1.05rem; margin: 8px 0 0; }
+.welcome .qr-box .qr { display: block; width: min(240px, 70vw); height: auto; margin: 12px 0; border-radius: 10px; }
+.welcome #signup-desktop { margin-bottom: 10px; }
+.welcome .link-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.welcome .link-row input { flex: 1 1 16em; min-width: 0; font: .86rem var(--f-body); padding: 10px; border-radius: 8px; border: 1px solid var(--muted); background: transparent; color: inherit; }
+.welcome .link-row .btn { margin: 0; }
 .signup { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 32px; display: flex; flex-direction: column; gap: 16px; }
 @media (max-width: 480px) { .signup { padding: 16px; } .hero h1 { font-size: 1.8rem; } .hero form .btn { width: 100%; } }
 form { display: flex; flex-wrap: wrap; gap: 10px; }

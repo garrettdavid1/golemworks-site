@@ -18,7 +18,7 @@ You can change any of them: see "Change a shortcut" below.
 | Find in the terminal, or search an Artifacts pane's files | Ctrl+Shift+F | ⇧⌘F |
 | Search the Overlord's Chat | Ctrl+F | ⌘F |
 | Record a message in Chat (start or stop) | Ctrl+Shift+M | ⇧⌘M |
-| Zoom terminals in, out, back to normal | Ctrl+= / Ctrl+- / Ctrl+0 | ⌘= / ⌘- / ⌘0 |
+| Zoom the whole app in, out, back to 100% | Ctrl+= / Ctrl+- / Ctrl+0 | ⌘= / ⌘- / ⌘0 |
 
 Back works only when you are not typing in a terminal or a text field, where Alt+Left moves back a word. Search the Overlord's Chat and Record a message work only while the Chat is on screen.
 
@@ -43,7 +43,7 @@ Golemworks refuses a key it cannot give you, and says why:
 
 Reset is refused too while another action has taken that action's default key; the message names it.
 
-Zoom terminals in answers to three keys by default (Ctrl+=, numpad + and Ctrl+Shift+=). A key you set replaces all three.
+Zoom in answers to three keys by default (Ctrl+=, numpad + and Ctrl+Shift+=). A key you set replaces all three. More on zoom, and text size on your phone, in "Zoom and text size".
 
 ## Keys you cannot change
 

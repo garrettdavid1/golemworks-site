@@ -15,7 +15,8 @@ Two small tags show the model the golem runs (such as "Opus 5.5") and its effort
 | Listening | Your Overlord is waiting for your next message |
 | Needs you | It needs your answer or approval |
 | Waiting | It is waiting on something it named |
-| Queued for Heavy Load | It is waiting for a slot to run tests or a build |
+| Queued for a heavy slot | It is waiting for a slot to run a full test suite or a build |
+| Queued for a light slot | It is waiting for a slot to run a short test. A short test also uses a heavy slot when one is idle |
 | Done | Its task is finished |
 | Parked | Stopped on purpose until you press "Resume" |
 | Exited | Its session ended |
@@ -26,7 +27,7 @@ Each card's golem acts out its state. To save power, the golems stand still whil
 
 Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with `gw standby add`. A golem that needs you stays on the Board.
 
-Completed lists closed golems, newest first, with Purpose, Did, Result and "Details". A Done golem closes by itself after 10 quiet minutes. Change this in Settings > General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.
+Completed is a table of closed golems, newest first: how each ended, its workspace, when it ended, how long it ran and was active, its tool calls and output tokens. Click a header to sort by it. Click a row for that golem's page: Purpose, Did, Result, its steps, its report and the files it wrote. A Done golem closes by itself after 10 quiet minutes. Change this in Settings > General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.
 
 ## Slots and caps
 

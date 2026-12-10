@@ -22,7 +22,7 @@ Claude Code may ask whether you trust the folder the first time. Answer in the g
 | Idle | It is waiting for input |
 | Needs you | It needs an answer or an approval: a question, a permission, a gate, folder trust or a blocked brief. See "Asks and approvals" |
 | Waiting | It is waiting on something it named, such as a review or a time |
-| Queued for Heavy Load | It is waiting its turn to run tests or a build |
+| Queued for a heavy slot, or a light slot | It is waiting its turn to run tests or a build |
 | Done | Its task is finished |
 | Parked | It was stopped to free the computer. Resume continues the conversation |
 | Exited | Its session ended |

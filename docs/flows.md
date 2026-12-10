@@ -10,8 +10,9 @@ A flow is a list of steps a golem follows. A gate is a step that holds the golem
 | Change in a repo | A code change in its own worktree, tested, opened as a pull request |
 | Research and write up | A question answered from sources and written up |
 | Quick task | A small, clear job done and checked |
+| Map a repo | Built in: builds a repo's architecture map when a golem asks for one |
 
-The last three are added by first-time setup. None of these four has a gate until you add one.
+Change in a repo, Research and write up and Quick task are added by first-time setup. None of these five has a gate until you add one.
 
 ## Use a flow
 
@@ -19,7 +20,7 @@ Pick it in "Flow" when you press "Launch Golem", or choose "None". On a running 
 
 ## Make or change one
 
-Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "Delete" on a row. A flow has a name, a description, an optional workspace and its steps in order. Flows share steps, so editing a step changes every flow that uses it. A golem already running keeps the version it started with.
+Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "Delete" on a row. The steps are a table under a heading per workspace: click a header to sort, or a row to edit that step. A flow has a name, a description, an optional workspace and its steps in order. Flows share steps, so editing a step changes every flow that uses it. A golem already running keeps the version it started with.
 
 | Step field | Use |
 |---|---|

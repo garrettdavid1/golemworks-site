@@ -19,6 +19,7 @@ async function ask(tries) {
   if (state === "ready" && !String(got.link).startsWith(`${location.origin}/#invite=`)) state = "waiting";
   if (state === "ready") {
     main.querySelector("#signup").href = got.link;
+    toPhone(got.link);
     main.querySelector("#expires").textContent = `on ${new Date(got.expiresAt).toLocaleDateString(undefined, { month: "long", day: "numeric" })}`;
     main.querySelector("#emailed").hidden = !got.emailed;
   }
@@ -48,6 +49,32 @@ resend.addEventListener("submit", async (event) => {
   result.textContent = ANSWERS[status] || "Something went wrong. Write to support@golemworks.app.";
   result.classList.toggle("failed", status !== 200);
 });
+/** On a computer the link goes to the phone (public/signup-qr.js): a passkey made in a computer's browser could never hold the account's key. */
+function toPhone(link) {
+  const qr = globalThis.SignupQR || null;
+  if (!qr || qr.phoneBrowser()) return;
+  const code = qr.trySvg(link, "QR code of your sign-up link");
+  main.querySelector("#signup-qr").replaceChildren(...(code ? [code] : []));
+  main.querySelector("#signup-qr").hidden = !code;
+  if (!code) main.querySelector("#signup-aim").textContent = "Copy the link below and open it on your phone.";
+  const desktop = main.querySelector("#signup-desktop");
+  desktop.textContent = qr.DESKTOP_MODE;
+  desktop.hidden = !qr.desktopMode();
+  const text = main.querySelector("#signup-text");
+  text.value = link;
+  const said = main.querySelector("#signup-copied");
+  main.querySelector("#signup-copy").onclick = async () => {
+    text.select();
+    try {
+      await navigator.clipboard.writeText(link);
+      said.textContent = "Link copied.";
+    } catch {
+      said.textContent = "Could not copy. The link is selected: copy it from there.";
+    }
+  };
+  main.querySelector(".on-phone").hidden = true;
+  main.querySelector(".on-computer").hidden = false;
+}
 
 const error = new URLSearchParams(location.search).get("error");
 if (error === "start" || error === "busy") show(error);

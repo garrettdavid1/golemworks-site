@@ -33,3 +33,5 @@
 - [Requests](https://golemworks.app/docs/requests.md): Send a bug, an idea or a question to the person who runs your hub, and how they settle each one.
 - [PR quality](https://golemworks.app/docs/pr-quality.md): A quality card for any pull request, and what Golemworks knows about each repo.
 - [Products](https://golemworks.app/docs/products.md): See how a product is built, drawn across its repos, without the rest of a monorepo in the way.
+- [Repos](https://golemworks.app/docs/repos.md): Every repo Golemworks has read, and each one's map, products, scored pull requests, profile, rules, questions and history in one place.
+- [Zoom and text size](https://golemworks.app/docs/zoom-and-text-size.md): Make every screen bigger or smaller, on the desktop app and on your phone.
