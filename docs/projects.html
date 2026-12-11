@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Projects</h1>
+    <p class="lede">One piece of work with a description, a checkable list of what finishes it, where it stands today and its history.</p>
+<p>A project is one piece of work that takes more than a task or two. It says what the work is, how you will know it is finished, and where it stands today. A project gets a number such as P-1 and belongs to one workspace. A single reply or a quick check does not need one: it stays a task.</p>
+<h2>Make one</h2>
+<p>Tell your Overlord &quot;make a project for this&quot;. It drafts the description and the criteria, and makes the project once you agree. You can also make one yourself in a terminal:</p>
+<pre><code>gw project add &quot;Token cost&quot; --workspace Golemworks --description &quot;Cut what a pull request costs without lowering quality.&quot; --done-when &quot;Two weeks in a row at 5.0M tokens per pull request or less&quot; --done-when &quot;The weekly report is published&quot;
+</code></pre>
+<p>The description is at most 240 characters. A project needs at least one criterion.</p>
+<h2>What finishes it</h2>
+<p>A criterion must be something that can be checked:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A number with a limit</td>
+<td>Two weeks in a row at 5.0M tokens per pull request or less</td>
+</tr>
+<tr>
+<td>A thing that exists</td>
+<td>The weekly report is published</td>
+</tr>
+<tr>
+<td>Your yes</td>
+<td>The operator approves the new page</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Improve quality&quot; is refused, because nobody could say when it is done.</p>
+<p>Each criterion reads Not started, In progress or Met. Met needs evidence: what shows it, with a link to the page, pull request or task if there is one, and the date it was checked. A golem can report evidence. You or your Overlord mark the criterion.</p>
+<p>Your Overlord changes the criteria only when you say so, and notes your words in the project's history. Rewording one keeps the old wording there and starts that criterion again.</p>
+<h2>See and change a project</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw project list</code></td>
+<td>Open projects with how many criteria are met. Add <code>--state all</code> for every one</td>
+</tr>
+<tr>
+<td><code>gw project show P-1</code></td>
+<td>The description, criteria with their evidence, deadlines and history</td>
+</tr>
+<tr>
+<td><code>gw project describe P-1 &quot;&lt;text&gt;&quot;</code></td>
+<td>Changes the description</td>
+</tr>
+<tr>
+<td><code>gw project status P-1 &quot;&lt;one line&gt;&quot;</code></td>
+<td>Says where it stands now</td>
+</tr>
+<tr>
+<td><code>gw project check P-1 2 met --evidence &quot;&lt;what shows it&gt;&quot; --link &lt;address&gt;</code></td>
+<td>Marks criterion 2</td>
+</tr>
+<tr>
+<td><code>gw project criteria P-1 --add &quot;&lt;text&gt;&quot;</code></td>
+<td>Adds a criterion. <code>--edit 2 &quot;&lt;text&gt;&quot;</code> rewords one, <code>--drop 2 --reason &quot;&lt;why&gt;&quot;</code> removes one</td>
+</tr>
+<tr>
+<td><code>gw project deadline P-1 &quot;&lt;what&gt;&quot; --due 2026-12-18</code></td>
+<td>Sets or moves a date. <code>--due none</code> removes it</td>
+</tr>
+<tr>
+<td><code>gw project pause P-1</code></td>
+<td>Marks it paused. <code>gw project resume P-1</code> makes it active again</td>
+</tr>
+<tr>
+<td><code>gw project link P-1 P-2</code></td>
+<td>Ties two projects together, for work across two workspaces</td>
+</tr>
+</tbody>
+</table></div>
+<p>Golems can read every project. Only you and your Overlord change one.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
+</div>
+</body>
+</html>

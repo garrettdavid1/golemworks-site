@@ -77,6 +77,7 @@ Press **Later** on a question to set it aside. Use it when you need the Overlord
 - The question goes on the Later list, with what it is about, its options and the recommendation.
 - The Overlord hears that it is not answered: it does not act on it or ask it again, and it takes your next message right away.
 - Under the question card, "2 for later" shows how many wait. See all lists them, marked "for later" with a label such as L1.
+- While they wait you can keep talking: send messages and reply in threads as usual.
 - Open any of them, in any order, whenever you want: pick an option or write an answer and press Send. The Overlord gets it as your message, with the question quoted.
 - Drop takes a question off the list, and the asker hears it will not be answered.
 

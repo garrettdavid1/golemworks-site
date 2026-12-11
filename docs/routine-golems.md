@@ -67,6 +67,8 @@ A golem can also put itself on a timetable. Ask it to, and it runs `gw routine a
 | skipped | The previous run's golem was still open |
 | missed | The run did not start in time, for example while the computer was off or asleep |
 
+A run can also report an event, such as `--event meeting-queued`, for a routing rule to act on: see "Routing rules".
+
 A new golem closes after it reports; a golem that stays does not. The Overlord is told about every result except ok and skipped. After time off, Golemworks runs at most once to catch up. It cannot run or wake a computer that is off. `gw routine runs "Disk check"` shows the history.
 
 These are separate from Claude's own routines, which run in Anthropic's cloud.

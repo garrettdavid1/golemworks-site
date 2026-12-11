@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Routing rules · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Routing rules</h1>
+    <p class="lede">Rules that act on an event without asking your Overlord: launch a golem or send a message when a routine reports something, close a golem whose flow passed its verify step, and send a golem back to review comments nobody answered.</p>
+<p>A routing rule tells Golemworks what to do when something happens, so your Overlord does not have to decide it each time. Each rule has a trigger (what happened), a condition (which ones count) and one or more actions, done in order. Golemworks writes a line to the rules log every time a rule fires.</p>
+<p>Rules belong to one computer. A rule acts on what happens on that computer: a routine golem that runs on your work laptop is matched by a rule on your work laptop.</p>
+<h2>What a rule can do</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>launch</code></td>
+<td>Starts a golem from a brief or a prompt, with a flow, model, effort and Board place if you give them</td>
+</tr>
+<tr>
+<td><code>say</code></td>
+<td>Sends a message to a golem by name, to your Overlord (<code>&quot;to&quot;: &quot;overlord&quot;</code>), or to the golem the event is about (<code>&quot;to&quot;: &quot;{golem}&quot;</code>, with <code>golem.done</code> and <code>pr.reviewed</code>). A parked or stopped golem is started again to read it</td>
+</tr>
+<tr>
+<td><code>proposeDone</code></td>
+<td>Proposes the done golem's task done, with its verify step as evidence. You confirm it on Waiting on you; a rule never closes a task. With <code>golem.done</code> only</td>
+</tr>
+<tr>
+<td><code>close</code></td>
+<td>Closes the done golem once it has been quiet <code>afterMinutes</code> (default: your auto-close setting), after the same checks auto-close makes: nothing uncommitted or unpushed, no message waiting. With <code>golem.done</code> only</td>
+</tr>
+</tbody>
+</table></div>
+<p>A rule's trigger is a routine golem finishing a run (<code>routine.reported</code>), a golem's STATUS first saying done (<code>golem.done</code>), or a reviewer's comments on a golem's open pull request (<code>pr.reviewed</code>).</p>
+<h2>The rules Golemworks ships</h2>
+<p>Two rules are on from the start. You can turn either off (<code>gw rules off &lt;id&gt;</code>) or to dry-run, but not edit or remove it.</p>
+<p><strong><code>close-on-verified-done</code></strong>: when a golem says done and its flow moved past its verify step (the last step named Verify) with that step's check passing, it proposes the golem's task done and closes the golem. A golem with no flow, or one that never got past its verify step, is left to auto-close as before, and its task stays as it is.</p>
+<p>To close verified golems sooner, add your own rule with <code>&quot;close&quot;: { &quot;afterMinutes&quot;: 2 }</code>.</p>
+<p><strong><code>answer-review-comments</code></strong>: when GitHub Copilot's review left comments on a golem's open pull request and nobody answered them, the golem gets a message listing each one, and a parked golem is started again to read it. A comment is answered when its thread is resolved, or when the pull request's author replied after Copilot's last word in it. Pushing a fix without a reply does not answer it. Golemworks sends the message once for each set of open comments on each commit, so a push that leaves them open brings another.</p>
+<p>It reads GitHub through <code>gh</code>, signed in on this computer, every 3 minutes, and only for pull requests opened from that account. A golem's pull request is one from a branch of a worktree it made, the one it was launched for (<code>gw launch --pr</code>), or one it watches (<code>gw watch --reviews</code>). The message goes out once two reads in a row find the same comments, so expect it 3 to 6 minutes after the review. A golem you stopped yourself is left alone.</p>
+<h2>Write a rule</h2>
+<p>Rules are saved from a JSON file. Write the file, try it, then load it:</p>
+<pre><code>gw rules import my-rules.json
+gw rules list
+</code></pre>
+<p>A file holds a list of rules, or <code>{ &quot;rules&quot;: [ ... ] }</code>. Golemworks checks every rule before saving any, so one mistake changes nothing and the error names the rule and the field. Importing a rule with an id you already have replaces it. <code>--replace</code> also removes the rules the file does not name. <code>gw rules export my-rules.json</code> writes out what you have.</p>
+<p>Only you and your Overlord can change rules. A golem can read them but not change them.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>A name of your choosing: lowercase letters, digits and hyphens</td>
+</tr>
+<tr>
+<td><code>on</code></td>
+<td>The trigger: <code>routine.reported</code>, <code>golem.done</code> or <code>pr.reviewed</code></td>
+</tr>
+<tr>
+<td><code>when</code></td>
+<td>The condition: each field must match (see below). Leave it out to match every run</td>
+</tr>
+<tr>
+<td><code>do</code></td>
+<td>One action, or a list of them done in order. An action that did not happen (skipped, refused or failed) stops the rest</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td><code>false</code> saves it switched off. Default <code>true</code></td>
+</tr>
+<tr>
+<td><code>dryRun</code></td>
+<td><code>true</code> logs what it would do and does nothing. Default <code>false</code></td>
+</tr>
+<tr>
+<td><code>golemRoutines</code></td>
+<td><code>true</code> also fires on a routine a golem saved to message itself, which runs without your approval. Default <code>false</code>: rules see only routines you or the Overlord added, and command routines once approved</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <code>routine.reported</code>, <code>when</code> can use:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>routine</code></td>
+<td>The routine golem's name</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>How the run ended: <code>ok</code>, <code>attention</code>, <code>failed</code>, <code>no-report</code>, <code>missed</code></td>
+</tr>
+<tr>
+<td><code>event</code></td>
+<td>The event the run reported (see the next section)</td>
+</tr>
+<tr>
+<td><code>data.&lt;name&gt;</code></td>
+<td>One value the run reported with its event</td>
+</tr>
+<tr>
+<td><code>workspace</code>, <code>golem</code></td>
+<td>Where it ran, and the golem that ran it</td>
+</tr>
+<tr>
+<td><code>lineMatches</code></td>
+<td>A pattern searched for in the run's one-line result (its first 500 characters), ignoring case</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <code>golem.done</code>, <code>when</code> can use <code>golem</code>, <code>workspace</code>, <code>flow</code> (the flow's name), <code>verified</code> (<code>yes</code> or <code>no</code>) and <code>task</code> (its task's key).</p>
+<p>For <code>pr.reviewed</code>, <code>when</code> can use <code>reviewer</code> (a GitHub login, without <code>[bot]</code>), <code>bot</code> (<code>yes</code> or <code>no</code>), <code>unanswered</code> (<code>yes</code> while any of that reviewer's comments has no answer), <code>pr</code> (<code>owner/repo#12</code>), <code>repo</code>, <code>golem</code> and <code>workspace</code>. <code>reviewer</code> is required: anyone can comment on a public pull request, so a rule names whose comments reach a golem. This one does for a colleague what the shipped rule does for Copilot:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;answer-alices-comments&quot;,
+  &quot;on&quot;: &quot;pr.reviewed&quot;,
+  &quot;when&quot;: { &quot;reviewer&quot;: &quot;alice&quot;, &quot;unanswered&quot;: &quot;yes&quot; },
+  &quot;do&quot;: { &quot;say&quot;: { &quot;to&quot;: &quot;{golem}&quot;, &quot;text&quot;: &quot;{reviewer} left {count} comment(s) on {pr}:\n{comments}\nAnswer each on its thread.&quot; } }
+}
+</code></pre>
+<p>Values match ignoring case; a <code>data.&lt;name&gt;</code> must be spelled as the run reported it. A list, such as <code>&quot;state&quot;: [&quot;attention&quot;, &quot;failed&quot;]</code>, matches any of its values.</p>
+<p>An action's text can use the run's values: <code>{line}</code> (its one-line result), <code>{routine}</code>, <code>{event}</code>, <code>{state}</code>, <code>{golem}</code> and <code>{data.&lt;name&gt;}</code>; for a pull request, <code>{pr}</code>, <code>{url}</code>, <code>{head}</code>, <code>{reviewer}</code>, <code>{count}</code> and <code>{comments}</code> (one line each: file, line, the comment's first line, link). Only a launch's <code>name</code>, <code>title</code> and <code>prompt</code>, and a message's <code>text</code>, take them: the run's words come from the routine golem or its command, so they never choose a folder, brief, flow, model or who gets a message. A golem name made this way is cleaned up into lowercase letters, digits and hyphens.</p>
+<h2>Have a routine report an event</h2>
+<p>A rule can match a routine's one-line result with <code>lineMatches</code>, but words change. An event is steadier. A routine golem reports one with its result:</p>
+<pre><code>gw routine report ok &quot;Weekly 1:1 queued for notes&quot; --event meeting-queued --data meeting=weekly-1-1
+</code></pre>
+<p>Put that line in the routine's instructions, saying which event to report and when. A routine that runs a command, with no golem, reports an event as the first line its command prints:</p>
+<pre><code>event: changed cards=3 | Board changed: 3 cards
+</code></pre>
+<p>The event and its values come before the <code>|</code>, the one-line result after it. Any command whose first line starts with <code>event:</code> is read this way.</p>
+<h2>Worked example: notes for a queued meeting</h2>
+<p>A routine golem called &quot;comms-pull&quot; checks for meetings that need notes. You want a notes golem started on the dispatch-task flow whenever a run queues one.</p>
+<ol>
+<li>A run reports once, so one report names every meeting it queued. Add to comms-pull's instructions: &quot;When you queue meetings for notes, report <code>gw routine report ok &quot;&lt;n&gt; meeting(s) queued for notes&quot; --event meeting-queued --data meetings=&lt;short names joined by +&gt;</code>.&quot;</li>
+<li>Write the rule, in dry-run first. Naming the golem after the run (<code>{golem}</code> is the routine golem's own name, such as comms-pull-12) gives each run its own notes golem:</li>
+</ol>
+<pre><code class="language-json">{
+  &quot;rules&quot;: [
+    {
+      &quot;id&quot;: &quot;notes-for-queued-meeting&quot;,
+      &quot;on&quot;: &quot;routine.reported&quot;,
+      &quot;when&quot;: { &quot;routine&quot;: &quot;comms-pull&quot;, &quot;event&quot;: &quot;meeting-queued&quot; },
+      &quot;do&quot;: {
+        &quot;launch&quot;: {
+          &quot;name&quot;: &quot;notes-{golem}&quot;,
+          &quot;title&quot;: &quot;Notes: {data.meetings}&quot;,
+          &quot;workspace&quot;: &quot;General&quot;,
+          &quot;flow&quot;: &quot;dispatch-task&quot;,
+          &quot;prompt&quot;: &quot;Take notes for the meetings comms-pull queued: {data.meetings}. Its report: {line}&quot;,
+          &quot;model&quot;: &quot;sonnet&quot;,
+          &quot;effort&quot;: &quot;medium&quot;
+        }
+      },
+      &quot;dryRun&quot;: true
+    }
+  ]
+}
+</code></pre>
+<ol start="3">
+<li>Try it without waiting for a run: <code>gw rules test notes-for-queued-meeting --event '{&quot;routine&quot;:&quot;comms-pull&quot;,&quot;event&quot;:&quot;meeting-queued&quot;,&quot;golem&quot;:&quot;comms-pull-12&quot;,&quot;data&quot;:{&quot;meetings&quot;:&quot;weekly-1-1&quot;},&quot;line&quot;:&quot;1 meeting queued&quot;}'</code> prints the launch it would make.</li>
+<li><code>gw rules import notes.json</code>, let comms-pull run, and read <code>gw rules log</code>. A firing says &quot;would launch notes-comms-pull-12 on dispatch-task&quot;.</li>
+<li>When the log looks right: <code>gw rules dry-run notes-for-queued-meeting off</code>.</li>
+</ol>
+<p>Use <code>&quot;brief&quot;: &quot;&lt;path to a brief file&gt;&quot;</code> in place of <code>prompt</code> to start the golem from a brief.</p>
+<h2>Worked example: republish the board when it changed</h2>
+<p>A routine called &quot;board refresh&quot; rebuilds a board and says &quot;changed&quot; when anything moved. You want the board-republish golem started each time.</p>
+<p>If the routine is a command, make its first line <code>event: changed | &lt;what changed&gt;</code>. If it is a golem, add to its instructions: &quot;When the board changed, report with <code>--event changed</code>.&quot;</p>
+<pre><code class="language-json">{
+  &quot;rules&quot;: [
+    {
+      &quot;id&quot;: &quot;republish-board-on-change&quot;,
+      &quot;on&quot;: &quot;routine.reported&quot;,
+      &quot;when&quot;: { &quot;routine&quot;: &quot;board refresh&quot;, &quot;event&quot;: &quot;changed&quot; },
+      &quot;do&quot;: {
+        &quot;launch&quot;: {
+          &quot;name&quot;: &quot;board-republish&quot;,
+          &quot;brief&quot;: &quot;/Users/you/briefs/board-republish.md&quot;,
+          &quot;model&quot;: &quot;sonnet&quot;,
+          &quot;effort&quot;: &quot;low&quot;
+        }
+      },
+      &quot;dryRun&quot;: true
+    }
+  ]
+}
+</code></pre>
+<p>While a golem named board-republish is still open, the next firing is skipped and logged as &quot;skipped: golem board-republish is already open&quot;, so two never run at once, and the message after it is not sent. Until the routine reports the event, <code>&quot;when&quot;: { &quot;routine&quot;: &quot;board refresh&quot;, &quot;lineMatches&quot;: &quot;\\bchanged\\b&quot; }</code> matches its line instead.</p>
+<h2>Turn rules off, and keep them in check</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw rules off &lt;id&gt;</code> / <code>gw rules on &lt;id&gt;</code></td>
+<td>Switches one rule</td>
+</tr>
+<tr>
+<td><code>gw rules off</code> / <code>gw rules on</code></td>
+<td>Switches every rule at once</td>
+</tr>
+<tr>
+<td><code>gw rules dry-run &lt;id&gt; on</code> / <code>off</code></td>
+<td>One rule logs what it would do and does nothing</td>
+</tr>
+<tr>
+<td><code>gw rules dry-run on</code> / <code>off</code></td>
+<td>Every rule does that</td>
+</tr>
+<tr>
+<td><code>gw rules log [--rule &lt;id&gt;]</code></td>
+<td>Every firing, newest first: when, the rule, the run, and done, would, skipped, refused or failed with the reason</td>
+</tr>
+<tr>
+<td><code>gw rules cap &lt;n&gt;</code></td>
+<td>The most golems one rule launches in an hour (default 6)</td>
+</tr>
+<tr>
+<td><code>gw rules rm &lt;id&gt;</code></td>
+<td>Deletes a rule</td>
+</tr>
+</tbody>
+</table></div>
+<p>A rule fires once for each result of a run, even if Golemworks restarts. A run that counted as no report and reported late is a second result. When a rule reaches its launch cap, its next launches are refused and your Overlord is told once. The log keeps the newest 500 firings.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
+</div>
+</body>
+</html>

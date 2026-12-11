@@ -35,3 +35,5 @@
 - [Products](https://golemworks.app/docs/products.md): See how a product is built, drawn across its repos, without the rest of a monorepo in the way.
 - [Repos](https://golemworks.app/docs/repos.md): Every repo Golemworks has read, and each one's map, products, scored pull requests, profile, rules, questions and history in one place.
 - [Zoom and text size](https://golemworks.app/docs/zoom-and-text-size.md): Make every screen bigger or smaller, on the desktop app and on your phone.
+- [Routing rules](https://golemworks.app/docs/rules.md): Rules that act on an event without asking your Overlord: launch a golem or send a message when a routine reports something, close a golem whose flow passed its verify step, and send a golem back to review comments nobody answered.
+- [Projects](https://golemworks.app/docs/projects.md): One piece of work with a description, a checkable list of what finishes it, where it stands today and its history.
