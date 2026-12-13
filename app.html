@@ -15,17 +15,26 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Golemworks" />
-  <meta name="golemworks-build" content="d64d02b860d24da3f7ce5851db279902b9082678" />
+  <meta name="golemworks-build" content="3e950d1334945f7665257d690d159118912e931e" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/png" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/icon-180.png" />
   <link rel="stylesheet" href="/vendor/golemworks/golem-art/golem-art.css" integrity="sha384-64Uh0UYnV8BpfgNXRTqHGofxVbGXR6Po5KrENeiGNqVrVoTd5r1S1PWIbYRO70lF" />
   <link rel="stylesheet" href="/style.css" integrity="sha384-crb8NblxzA1sGcvN9ddl2sW9Ya65vh1YF2gY7CYnFHmRQlr0L0DsrhUWMKaFGo+/" />
   <link rel="stylesheet" href="/vendor/golemworks/golems.css" integrity="sha384-oTP6Q4etdxyW/XV95UfUOij+XowAAYjmKkxG4ZoEIa5gSXV3HFqkIV10YNYvWvFd" />
-  <link rel="stylesheet" href="/golems-phone.css" integrity="sha384-qT/BbQqF0Zd9hgDpdS7k41AjaX690Djb0LI5L0cqjh/oVvsmMj9cjlh0g40VoUES" />
+  <link rel="stylesheet" href="/golems-phone.css" integrity="sha384-bmb9QTGHd5J5I0fx4TbyJ1ni6JKkibgRIL/0/g8o0Sxt3UEnEajqka8plrUUSXw9" />
   <script src="/theme.js" integrity="sha384-X/QnpOWmY6S4bsu5JOZdywjOxXmooWwLzBNav/qhwsXIiucCaWmmx+Whd4M0/f9s"></script>
 </head>
 <body>
+  <div id="splash" class="splash" aria-busy="true">
+    <span class="splash-crystal" aria-hidden="true"></span>
+    <span class="splash-loading" role="status">Loading Golemworks</span>
+    <div class="splash-message" hidden>
+      <h2 class="splash-title" id="splash-title"></h2>
+      <p class="splash-detail" id="splash-detail"></p>
+      <button class="splash-again primary" type="button" aria-describedby="splash-title splash-detail">Try again</button>
+    </div>
+  </div>
   <div id="app">
     <header class="top">
       <button id="back" class="back" type="button" aria-label="Back to More" hidden>‹</button>
@@ -45,6 +54,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
   </div>
+  <script src="/splash.js" integrity="sha384-qo7JsOe4Q7gqSP/Q60pSsiTOYkRf83TkpnSCiVyEbehXRXb+jjIBX6OMwJBszi4m"></script>
   <script src="/vendor/simplewebauthn.js" integrity="sha384-06g944bCm8L/wG3i0Q8PdB8jccE4GdpHdNCa1tJY8eMqoP3GIHGJdL6B5lD5OMGD"></script>
   <script src="/vendor/qrcode.js" integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA"></script>
   <script src="/signup-qr.js" integrity="sha384-bKdMVAcKaLMymwhBTIkVmSDUBJQ6Y+sXQmamoepmcGvPzVPyu0kHvuv5Efcuc1II"></script>
@@ -91,6 +101,6 @@
   <script src="/features.js" integrity="sha384-Idteb8/8Va2IGzToyhXT643CxW4pSSWAEdyUX1+08W1jrnZnQpsjEvNm//YKTV8z"></script>
   <script src="/get-started.js" integrity="sha384-19u0X4pJaImgDeXfcH4I3cejWp3dwIRNqpMovyVOOCkjvD4/b8pNtPR5JbMSiI/A"></script>
   <script src="/app-build.js" integrity="sha384-eel+LpOmiFYY7kS8pdNhuLeQESbuBrPzkjmbsdRLAC7GnEzAAoWqgWYcfyECnVEC"></script>
-  <script src="/app.js" integrity="sha384-rUqhkTIbM34/7cthm3DIhHFCt9K/EUrF12FSwOcpSgSYrE/iv6Tlh98NcfDN68fm"></script>
+  <script src="/app.js" integrity="sha384-HJ4rD4m2YNIr8csnTHUwWni3vS8AYIY0ACHwzqhOeixnG2N65ar+fXb18gybQnkw"></script>
 </body>
 </html>

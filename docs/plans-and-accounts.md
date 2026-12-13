@@ -48,7 +48,7 @@ An account that is off keeps its sign-in and usage. Launches, workspaces and rou
 
 If a sign-in lands on another plan than the one you picked, or on another organization than an added account was on, Settings says so: "This signed in to Acme (Team plan), not your personal plan". Nothing new starts on that account until you choose "Sign in again" or "Keep Acme" (`gw account keep <name>`). Golems already on it keep working.
 
-Golemworks does not switch accounts on its own unless you ask it to. You can set "At N% weekly, move everything to" an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it.
+Golemworks does not switch accounts on its own unless you ask it to. You can set "At N% weekly, move everything to" an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it. With the `usage.attribution` setting on (it ships off), a golem showing Claude's "You've hit your weekly limit" message counts as 100% for its account, so the offer comes even if the bars lag, and each account's usage counts only readings from golems whose Claude runs in that account's folder.
 
 Tick "Automatic" on that rule (or add `--auto` to `gw account failover`) to skip the tap. Past the percent, each golem on the account moves, including golems in workspaces set to it. Each moves to the other account when it next gets work. A golem never moves in the middle of a turn or while a deploy runs in the background. New launches that would start on the account start on the other one. After the account's week resets, golems go back the same way. The Overlord is told when each happens.
 
@@ -72,4 +72,4 @@ Turn it on in Settings > General, or run `gw tokens save on`. It is off by defau
 
 Running golems keep their model. Turn it off with `gw tokens save off`. `gw tokens` says whether it is on, since when, and who turned it on.
 
-The "At N% weekly, move everything to" rule also turns token saving on. Token saving the rule turned on goes off by itself once that account's weekly limit resets, or once its usage is back under the rule (say you raised the percent). The Overlord gets one Chat message saying so. Token saving you turned on yourself stays on until you turn it off. If the rule turned it on and you then run `gw tokens save on`, it counts as yours.
+The "At N% weekly, move everything to" rule also turns token saving on. Token saving the rule turned on goes off by itself once that account's weekly limit resets, once its usage is back under the rule (say you raised the percent), or once new launches start on another account that has room (after Move everything, say). The Overlord gets one Chat message saying so. Token saving you turned on yourself stays on until you turn it off. If the rule turned it on and you then run `gw tokens save on`, it counts as yours.

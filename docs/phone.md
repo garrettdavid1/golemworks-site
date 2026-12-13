@@ -39,6 +39,10 @@ Pairing alone shows nothing until you approve the computer, so that nobody can a
 
 Notifications on iPhone need Mobile on the Home Screen: Share > Add to Home Screen, then open Golemworks from the new icon. The Home Screen app may ask you to approve it as a new device from a device that is already approved. Then, in Mobile, open Settings > General and turn on Notifications.
 
+## Opening Mobile
+
+While Mobile opens, it shows a glowing crystal until your golems are in. If your hub cannot be reached, it says "Could not reach your hub" with Try again, and keeps trying every 10 seconds by itself. If it is still downloading after 10 seconds (most likely the first open after a new version, on a slow connection), it says so and keeps loading; Try again starts over. Either message goes away by itself as soon as your golems arrive.
+
 ## New versions of Mobile
 
 Mobile updates itself. The first time you open it after a new version comes out, also from the background, it reloads into the new version. It never reloads while you are typing, have words or photos not yet sent, or have a sheet or thread open: it waits until you send or clear them and close it, so nothing you wrote is lost. Each open also tells your computers which version it runs, so `gw hub devices` lists each phone's version, and `gw hub wait-build` says whether your phone runs an update yet, or a later version that includes it; when no phone has opened Mobile in 15 minutes it ends with "published, not yet seen on a phone" and why. When `gw hub devices` lists no device, it says why: no phone has opened Mobile since, your computer is not connected to the hub right now, or Golemworks on your computer is older than this list and needs a restart first. If a golem says your phone still has the old version, close Mobile fully (swipe it away) and open it again.

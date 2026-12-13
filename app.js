@@ -699,6 +699,8 @@
       conn.textContent = "";
       conn.dataset.state = "";
       prepareConfirm();
+      // A poll that gets the fleet after the splash said it could not: the screen it waited for is here.
+      splash?.clear();
     } catch (error) {
       // 401: signed out; lapsed: hub services ended since the page loaded, and start() shows why.
       if (error.status === 401 || error.lapsed) return start();
@@ -773,6 +775,8 @@
 
   function render() {
     if (!me?.signedIn || licensePage) return;
+    // Backstop for an exit start() missed: any signed-in screen drawn with the fleet takes the splash away.
+    if (feed) splash?.clear();
     const needing = needCount();
     badge.hidden = !needing;
     badge.textContent = String(needing);
@@ -5441,12 +5445,20 @@
     toEncryption = false;
   }
 
+  // The splash over the first paint (public/splash.js): it leaves once the first screen has its data, or says what could not load.
+  const splash = typeof Splash === "undefined" ? null : Splash;
+  const startOnce = splash ? splash.once(start) : start;
+  if (splash) splash.onRetry = startOnce;
+  /** start() under the splash: a screen with nothing more to fetch (sign-in, handoff, a lapsed license) takes it away. */
+  const shown = (view) => (splash?.clear(), view);
+
   async function start() {
     licensePage = false;
     try {
       me = await api("GET", "/api/me");
-    } catch {
+    } catch (error) {
       me = null;
+      if (splash?.meFailed(error)) return;
     }
     // A browser signed in here before (set below on every start): it already knows Mobile, so the welcome waits for Settings.
     let knownDevice = true;
@@ -5459,17 +5471,17 @@
     } catch {
       // Storage is full or blocked: the front page just shows its Sign in link.
     }
-    if (!me?.signedIn || linkGrant()) return signInView();
+    if (!me?.signedIn || linkGrant()) return shown(signInView());
     freshUntil = Date.parse(me.freshUntil || "") || 0; // signing in counts as the check
     prepareConfirm();
-    if (handoff) return handoffView();
+    if (handoff) return shown(handoffView());
     // Back from the renewal checkout: the address forgets ?renewed=1, so a reload thanks nobody twice.
     if (new URLSearchParams(location.search).get("renewed") === "1") {
       renewedAt = Date.now();
       history.replaceState(null, "", location.pathname + location.hash);
     }
     // Hub services ended (README "Lapsed licenses"): the page says so and offers Renew; nothing else would load.
-    if (typeof LicenseNotice !== "undefined" && LicenseNotice.lapsed(me.license)) return renewedAt && Date.now() - renewedAt < RENEWING_MS ? renewingView() : lapsedView(me.license);
+    if (typeof LicenseNotice !== "undefined" && LicenseNotice.lapsed(me.license)) return shown(renewedAt && Date.now() - renewedAt < RENEWING_MS ? renewingView() : lapsedView(me.license));
     if (renewedAt) toast("Thanks for renewing. Your new year has started.");
     renewedAt = 0;
     // The desktop's golem motion: one-off effects re-render the Fleet; nothing moves while the app is hidden.
@@ -5486,6 +5498,7 @@
     listen();
     landingUntil = Date.now() + LANDING_MS;
     await load();
+    splash?.loaded({ signedIn: Boolean(me?.signedIn), fleet: Boolean(feed), licensePage });
     // The license lapsed while the page loaded: load() showed its page, and nothing more starts behind it.
     if (licensePage) return;
     schedule();
@@ -5587,5 +5600,5 @@
   // updateViaCache none: the worker's imports are fetched fresh too, so a new build's worker is whole on the first open.
   if (!DESKTOP && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
   if (!DESKTOP && typeof Frame !== "undefined") Frame.start({ header: document.querySelector(".top"), onOverlords: () => screen === "overlords" && Boolean(me?.signedIn) });
-  start().finally(checkBuild);
+  startOnce().finally(checkBuild);
 })();

@@ -74,6 +74,8 @@ Each message you send shows how it went:
 
 A message reads Not sent when, for example, text you left in the Overlord's input box or an open menu kept it out for 5 minutes. Clear the box or answer the menu in the Terminal view, then send it again.
 
+If Golemworks restarts while a message is sending, for example to apply an update, the note under the box says it is waiting and the message goes once Golemworks is back. A message that already went in shows no error. If Golemworks does not come back within a minute, or restarts a second time, the note says the message was not sent and your words go back in the box. If Golemworks cannot tell whether it went, the note asks you to check Chat before you send it again, so nothing goes twice.
+
 When it asks something, a card shows the options. Pick one or answer in your own words. A long question shows its first two lines: More opens the rest in place, and the card stays on that question while you read it. "Not now" puts the question at the end of the queue. If Chat says a menu is open that it cannot show, open the Terminal view and answer there.
 
 Some questions show a preview beside each option, such as a draft message. Chat shows these as a card too. Words you type with your pick go in as the pick's notes, as if you pressed n in Terminal. A menu with several such questions is answered in Terminal, or in your own words. If an answer cannot go in, Chat says so, and the question stays open: Chat never reports a question as answered while it is still open in Terminal.
