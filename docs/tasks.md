@@ -4,7 +4,7 @@ The Tasks page is your list of things to do, grouped by workspace. A task gets a
 
 ## Add and find
 
-Type a title in "New task", pick a workspace, priority and due date if you like, and press "Add". The list shows open tasks. Filter it by workspace or status, or search it.
+Type a title in "New task", pick a workspace, priority and due date if you like, and press "Add". The list shows open tasks. Filter it by workspace or status, or search it. A long list comes in pages; a workspace's heading counts all its tasks, on every page (see "Long lists" in "The Board").
 
 ## Edit
 
@@ -21,7 +21,7 @@ Click a task's title, change the fields and press "Save".
 
 ## Start a golem
 
-Press "Start golem". The golem gets the title and notes as its brief and starts in the task's workspace (General if it has none). The task changes to Doing. Write notes the golem can act on. See "Writing a brief".
+Press "Start golem". The golem gets the title and notes as its brief and starts in the task's workspace (General if it has none), and in its project if it is part of one. The task changes to Doing. Write notes the golem can act on. See "Writing a brief".
 
 The button is missing if the task is closed, already has a golem, or belongs to a workspace this computer does not have.
 
@@ -40,6 +40,7 @@ To hide some workspaces' tasks on this computer, use Settings > General, "Task w
 | Command | What it does |
 |---|---|
 | `gw task add "<title>"` | Adds a task |
+| `gw task add "<title>" --project P-1` | Adds one to a project, in its workspace. See "Projects" |
 | `gw task list` | Lists tasks |
 | `gw task show <key>` | Shows one |
 | `gw task start <key>` | Starts a golem on it |

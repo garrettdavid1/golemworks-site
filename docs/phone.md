@@ -2,9 +2,13 @@
 
 Mobile shows your golems away from your desk and lets you answer them. It is optional. Each golem in its list shows the model it runs and its effort level, as its card does on the computer.
 
+## The tabs
+
+The bar at the bottom has Fleet, Work, Artifacts and More (and Admin, if you run the hub). Fleet holds your golems and the Overlord's Chat. Work holds Waiting on you and Tasks: switch between them at the top of the screen. Work opens on whichever of the two you used last on that phone; a notification about something waiting on you opens Waiting on you. More holds Settings, so "Settings > Mobile" means More, then Mobile.
+
 ## The welcome
 
-The first time you open Mobile on a phone or browser, a short walkthrough starts with one line on what golems are (AI agents that do work for you, handed the work by the Overlord), then lights up the real controls one at a time, with one line each: the Fleet tab, the Overlord, Waiting, Tasks, the Overlord's Chat with its Send and mic, notifications, and Settings > General. The rest of the screen dims. Before it moves to another screen, a dot marked "Tap" lands on what you would tap to get there and ripples, then the screen changes. The mic step shows only where your phone has a mic you can use: Whisper on your hub, or your phone's own speech recognition once it has worked here. Next moves on; Skip leaves it; "Show the welcome" in Settings > General runs it again. "Feature guide", beside it, lists everything Mobile does, one line each, with "Show me". With no computer paired yet, it shows pairing, installing and approving in place of the Overlord and Chat.
+The first time you open Mobile on a phone or browser, a short walkthrough starts with one line on what golems are (AI agents that do work for you, handed the work by the Overlord), then lights up the real controls one at a time, with one line each: the Fleet tab, the Overlord, Waiting on you and Tasks under Work, the Overlord's Chat with its Send and mic, notifications, and Settings > General. The rest of the screen dims. Before it moves to another screen, a dot marked "Tap" lands on what you would tap to get there and ripples, then the screen changes. The mic step shows only where your phone has a mic you can use: Whisper on your hub, or your phone's own speech recognition once it has worked here. Next moves on; Skip leaves it; "Show the welcome" in Settings > General runs it again. "Feature guide", beside it, lists everything Mobile does, one line each, with "Show me". With no computer paired yet, it shows pairing, installing and approving in place of the Overlord and Chat.
 
 It ends in a few jobs to try: get to know my workspace, research a question and get a page back, fix a bug in a repo, triage my email, plan my week, or write your own. A tap opens the Overlord's Chat with that request in the box; nothing is sent until you tap Send. "Things to try" in Settings > General shows the same list.
 

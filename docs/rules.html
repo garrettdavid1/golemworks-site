@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Routing rules · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-G3VYflM5cZps3bxn/fmRS8izsEWzZvdJcsbu+CLY9I+jSEdZiVgXfxu5TTy5kbFT">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -14,7 +14,7 @@
   <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
   <main class="text">
     <h1>Routing rules</h1>
-    <p class="lede">Rules that act on an event without asking your Overlord: launch a golem or send a message when a routine reports something, close a golem whose flow passed its verify step, and send a golem back to review comments nobody answered.</p>
+    <p class="lede">Rules that act on an event without asking your Overlord: launch a golem or send a message when a routine reports something, close a golem whose flow passed its verify step, send a golem back to review comments nobody answered, and merge reviewed pull requests on repos you choose.</p>
 <p>A routing rule tells Golemworks what to do when something happens, so your Overlord does not have to decide it each time. Each rule has a trigger (what happened), a condition (which ones count) and one or more actions, done in order. Golemworks writes a line to the rules log every time a rule fires.</p>
 <p>Rules belong to one computer. A rule acts on what happens on that computer: a routine golem that runs on your work laptop is matched by a rule on your work laptop.</p>
 <h2>What a rule can do</h2>
@@ -32,7 +32,7 @@
 </tr>
 <tr>
 <td><code>say</code></td>
-<td>Sends a message to a golem by name, to your Overlord (<code>&quot;to&quot;: &quot;overlord&quot;</code>), or to the golem the event is about (<code>&quot;to&quot;: &quot;{golem}&quot;</code>, with <code>golem.done</code> and <code>pr.reviewed</code>). A parked or stopped golem is started again to read it</td>
+<td>Sends a message to a golem by name, to your Overlord (<code>&quot;to&quot;: &quot;overlord&quot;</code>), or to the golem the event is about (<code>&quot;to&quot;: &quot;{golem}&quot;</code>, with <code>golem.done</code>, <code>pr.reviewed</code> and <code>pr.ready</code>). A parked or stopped golem is started again to read it</td>
 </tr>
 <tr>
 <td><code>proposeDone</code></td>
@@ -42,15 +42,47 @@
 <td><code>close</code></td>
 <td>Closes the done golem once it has been quiet <code>afterMinutes</code> (default: your auto-close setting), after the same checks auto-close makes: nothing uncommitted or unpushed, no message waiting. With <code>golem.done</code> only</td>
 </tr>
+<tr>
+<td><code>merge</code></td>
+<td>Merges the golem's pull request, only on a repo you gave a standing go (see below). It is a rule's first action. With <code>pr.ready</code> only</td>
+</tr>
 </tbody>
 </table></div>
-<p>A rule's trigger is a routine golem finishing a run (<code>routine.reported</code>), a golem's STATUS first saying done (<code>golem.done</code>), or a reviewer's comments on a golem's open pull request (<code>pr.reviewed</code>).</p>
+<p>A rule's trigger is a routine golem finishing a run (<code>routine.reported</code>), a golem's STATUS first saying done (<code>golem.done</code>), a reviewer's comments on a golem's open pull request (<code>pr.reviewed</code>), or that pull request having nothing left to wait for (<code>pr.ready</code>).</p>
 <h2>The rules Golemworks ships</h2>
-<p>Two rules are on from the start. You can turn either off (<code>gw rules off &lt;id&gt;</code>) or to dry-run, but not edit or remove it.</p>
+<p>Three rules are on from the start; the third does nothing until you name a repo for it. You can turn any of them off (<code>gw rules off &lt;id&gt;</code>) or to dry-run, but not edit or remove it.</p>
 <p><strong><code>close-on-verified-done</code></strong>: when a golem says done and its flow moved past its verify step (the last step named Verify) with that step's check passing, it proposes the golem's task done and closes the golem. A golem with no flow, or one that never got past its verify step, is left to auto-close as before, and its task stays as it is.</p>
 <p>To close verified golems sooner, add your own rule with <code>&quot;close&quot;: { &quot;afterMinutes&quot;: 2 }</code>.</p>
 <p><strong><code>answer-review-comments</code></strong>: when GitHub Copilot's review left comments on a golem's open pull request and nobody answered them, the golem gets a message listing each one, and a parked golem is started again to read it. A comment is answered when its thread is resolved, or when the pull request's author replied after Copilot's last word in it. Pushing a fix without a reply does not answer it. Golemworks sends the message once for each set of open comments on each commit, so a push that leaves them open brings another.</p>
 <p>It reads GitHub through <code>gh</code>, signed in on this computer, every 3 minutes, and only for pull requests opened from that account. A golem's pull request is one from a branch of a worktree it made, the one it was launched for (<code>gw launch --pr</code>), or one it watches (<code>gw watch --reviews</code>). The message goes out once two reads in a row find the same comments, so expect it 3 to 6 minutes after the review. A golem you stopped yourself is left alone.</p>
+<p><strong><code>merge-reviewed-prs</code></strong>: merges a golem's pull request once GitHub Copilot has reviewed it and everything else holds, but only on a repo you gave a standing go. No repo has one until you say so, so out of the box this rule merges nothing.</p>
+<h2>Let rules merge on a repo</h2>
+<p>Give the go in a terminal tab you opened in the Golemworks window. It is refused anywhere else, and from a golem or your Overlord:</p>
+<pre><code>gw repo merge-go owner/app on --method squash --gate &quot;your-check {pr}&quot;
+gw repo merge-go
+gw repo merge-go owner/app off
+</code></pre>
+<p>The first line gives it, the second lists the repos that have one, the third takes it back (from any terminal of yours). <code>--method</code> is <code>squash</code>, <code>merge</code> or <code>rebase</code>.</p>
+<p>Only GitHub Copilot's review counts unless you name others with <code>--reviewer alice,sonar[bot]</code> (a bot's name ends in <code>[bot]</code>). A person's review counts once they approve; a comment from them does not. A rule your Overlord writes cannot add to that list.</p>
+<p><code>--gate</code> is a command that must exit 0 before every merge. Golemworks runs it in your home folder with <code>{pr}</code> (the pull request's link), <code>{repo}</code>, <code>{number}</code> and <code>{head}</code> (the commit) filled in. Keep it quick: it is stopped after 5 minutes, and other rules wait while it runs. <strong>Merging by rule skips the checks that run when a golem types <code>gh pr merge</code> itself</strong>, so if your repo relies on one of those, put it in the gate. Golems can read the gate with <code>gw repo merge-go</code>, so keep passwords out of it.</p>
+<p>A pull request is merged when all of these hold, read from GitHub when the rule fires and again after the gate:</p>
+<ul>
+<li>It is open, not a draft, opened from this computer's GitHub account, and merges into the default branch from the branch the golem's <code>gw worktree add</code> started. A branch that existed before (here or on GitHub), one the golem switched to later, and a pull request it was only launched for or watches are never merged.</li>
+<li>Copilot has reviewed it. A review that says Copilot could not read the change does not count, nor does one that was dismissed. Later pushes do not need another review: the message about the merge then says which commit was reviewed. If that is not enough for a repo, have the gate check it.</li>
+<li>Every review thread is resolved, Copilot's too. What is written in a thread after it is resolved holds nothing, so reopen the thread or make the PR a draft. A reply is not enough: golems write as your GitHub account, so your &quot;don't merge this&quot; would look like a golem's answer. On these repos the golem is told to resolve each thread it has settled.</li>
+<li>Nobody's request for changes still stands. A later comment from them does not take it back; their approval does, or dismissing the review.</li>
+<li>Its GitHub checks passed. A pull request with no checks is merged only when the repo's go has a gate.</li>
+<li>GitHub calls it mergeable, with any approval your repo requires.</li>
+<li>No golem on a branch of that name in any repo, or working in its worktree, is in the middle of a turn, stopped at a gate of its flow, or waiting for an answer: a question it asked, or a STATUS that needs you, is blocked or waits on the operator. A gate that passes when the pull request merges does not count. A checkout in the middle of a rebase or bisect is on no branch: it counts only by the branch <code>gw worktree add</code> made it on. A checkout whose branch cannot be read counts as on it. Golemworks knows where a golem is from its worktrees, the folder it was launched in, the folder it is in now, the checkouts it was in or edited files in during this turn, and the folders its watches run in. Over 50 checkouts in one turn count as on it. A background agent started in an earlier turn counts only while its checkout was used in the 10 minutes before the current turn began, or since. Once its golem's turn has ended, an agent still running a command holds nothing. A golem that works on a checkout only by naming it in a command, as <code>git -C</code> does, holds nothing. One launched for a pull request by its number alone, from a clone whose GitHub repo git does not give, counts for that number in every repo.</li>
+<li>No golem's question is on your Later list in Chat. One question there holds every merge by rule, whatever it is about, until you answer or drop it, or the golem takes it back while it is still open there: Golemworks cannot always tell which pull request a question is about. The Overlord's questions hold only the pull request they name.</li>
+<li>If the pull request was ever put on Waiting on you, you approved this commit there and have not dismissed it since. Closing and reopening it on GitHub changes nothing. Only Dismiss takes an approval back: a reply to the golem does not. If you rename a repo on GitHub, point every clone of it on this computer at the new name, then give the go again under that name. A golem that watches the pull request or was launched for it by the old name, and is on another branch, holds nothing. Check its dismissed pull requests: one dismissed before this version, or while GitHub could not be reached, is known only by the old name, so a rule may merge it.</li>
+<li>Nothing else that waits for you on this computer links it or names it as <code>owner/repo#N</code>. That is any item on Waiting on you (a task, another pull request's item), and any golem's open question, its context and choices included, or an Overlord's question you set aside with Later. A task's notes are not read, so name the pull request in its title. A question holds the merge only until it is answered, whatever the answer: to keep the pull request back after that, make it a draft. Any message you or the Overlord send a golem counts as an answer to its <code>gw ask</code>, unless you set that question aside with Later. PR quality's <strong>Needs a person's review</strong> does not hold a merge: to wait for a person, name them with <code>--reviewer</code>. A permission prompt is not a question, so one that names the pull request may not hold it.</li>
+<li>GitHub answered in full. An answer with anything missing is asked again later.</li>
+<li>The rule is still on, and not in dry-run.</li>
+</ul>
+<p>Only the commit that was checked is merged: a push in between stops it. The golem and your Overlord are told when it merges. While GitHub holds it back (an open thread, a running check), the rule has not fired and <code>gw rules log</code> has no line for it. Once the rule has fired, the log shows the merge as waiting, with the reason it waited when it last tried. A golem whose STATUS says it waits on you holds the merge until it writes a new one, even after you approve. Rules merge only while the pull request's golem is open: close the golem and its last line stays as it was. If the gate fails, your Overlord is told once and it is tried again every 10 minutes. To hold one pull request back, make it a draft.</p>
+<p>This guards against mistakes, not against a golem set on getting round it: golems run as you, with your GitHub sign-in, and could merge a pull request themselves. Branch protection on GitHub is the stronger lock.</p>
+<p>To see what it would merge first, run <code>gw rules dry-run merge-reviewed-prs on</code> before you give a go. A commit it logged as &quot;would merge&quot; is not merged when you turn dry-run off; the next push is.</p>
 <h2>Write a rule</h2>
 <p>Rules are saved from a JSON file. Write the file, try it, then load it:</p>
 <pre><code>gw rules import my-rules.json
@@ -72,7 +104,7 @@ gw rules list
 </tr>
 <tr>
 <td><code>on</code></td>
-<td>The trigger: <code>routine.reported</code>, <code>golem.done</code> or <code>pr.reviewed</code></td>
+<td>The trigger: <code>routine.reported</code>, <code>golem.done</code>, <code>pr.reviewed</code> or <code>pr.ready</code></td>
 </tr>
 <tr>
 <td><code>when</code></td>
@@ -138,6 +170,14 @@ gw rules list
   &quot;on&quot;: &quot;pr.reviewed&quot;,
   &quot;when&quot;: { &quot;reviewer&quot;: &quot;alice&quot;, &quot;unanswered&quot;: &quot;yes&quot; },
   &quot;do&quot;: { &quot;say&quot;: { &quot;to&quot;: &quot;{golem}&quot;, &quot;text&quot;: &quot;{reviewer} left {count} comment(s) on {pr}:\n{comments}\nAnswer each on its thread.&quot; } }
+}
+</code></pre>
+<p>For <code>pr.ready</code>, <code>when</code> can use <code>reviewer</code> (required here too), <code>bot</code>, <code>checks</code> (<code>passed</code>, or <code>none</code> when the repo has none), <code>mergeGo</code> (<code>yes</code> on a repo with your standing go), <code>pr</code>, <code>repo</code>, <code>golem</code> and <code>workspace</code>. It fires once per commit for each reviewer whose review is in. Keep <code>&quot;mergeGo&quot;: &quot;yes&quot;</code> in a rule that merges: without it the rule also fires on repos with no go, is refused, and that commit is not tried again when you give the go later. This rule merges on a person's review instead of Copilot's, on repos whose go names them (<code>--reviewer alice</code>):</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;merge-after-alice&quot;,
+  &quot;on&quot;: &quot;pr.ready&quot;,
+  &quot;when&quot;: { &quot;reviewer&quot;: &quot;alice&quot;, &quot;mergeGo&quot;: &quot;yes&quot; },
+  &quot;do&quot;: { &quot;merge&quot;: {} }
 }
 </code></pre>
 <p>Values match ignoring case; a <code>data.&lt;name&gt;</code> must be spelled as the run reported it. A list, such as <code>&quot;state&quot;: [&quot;attention&quot;, &quot;failed&quot;]</code>, matches any of its values.</p>
@@ -234,7 +274,7 @@ gw rules list
 </tr>
 <tr>
 <td><code>gw rules log [--rule &lt;id&gt;]</code></td>
-<td>Every firing, newest first: when, the rule, the run, and done, would, skipped, refused or failed with the reason</td>
+<td>Every firing, newest first: when, the rule, the run, and done, would, waiting, skipped, refused or failed with the reason</td>
 </tr>
 <tr>
 <td><code>gw rules cap &lt;n&gt;</code></td>
@@ -243,6 +283,10 @@ gw rules list
 <tr>
 <td><code>gw rules rm &lt;id&gt;</code></td>
 <td>Deletes a rule</td>
+</tr>
+<tr>
+<td><code>gw repo merge-go &lt;owner/repo&gt; off</code></td>
+<td>Stops rules merging on that repo</td>
 </tr>
 </tbody>
 </table></div>

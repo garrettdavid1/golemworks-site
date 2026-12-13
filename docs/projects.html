@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Projects · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-G3VYflM5cZps3bxn/fmRS8izsEWzZvdJcsbu+CLY9I+jSEdZiVgXfxu5TTy5kbFT">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -21,6 +21,16 @@
 <pre><code>gw project add &quot;Token cost&quot; --workspace Golemworks --description &quot;Cut what a pull request costs without lowering quality.&quot; --done-when &quot;Two weeks in a row at 5.0M tokens per pull request or less&quot; --done-when &quot;The weekly report is published&quot;
 </code></pre>
 <p>The description is at most 240 characters. A project needs at least one criterion.</p>
+<h3>What your Overlord does</h3>
+<p>Your Overlord names the project on the golems and tasks it starts for it, and brings the status line and criteria up to date when a golem reports. Every morning Golemworks tells it which numbers to check again, which projects are ready to finish and which had nothing done for 14 days. For a quiet one it asks you whether to continue, pause or cancel.</p>
+<h3>From a card in Chat</h3>
+<p>Your Overlord can offer a project too. The card in Chat shows the name, what it is, how it is finished and what it would bring in. Nothing is made until you answer:</p>
+<ul>
+<li><strong>Make it</strong> makes the project and puts what the card listed in it. Anything that went to another project meanwhile stays there, and the card says so. A page the card names by its link that Golemworks has not seen yet joins the Artifacts page then too.</li>
+<li><strong>Edit…</strong> lets you change the name, the description and the criteria first.</li>
+<li><strong>Not now</strong> makes nothing. Your Overlord does not offer the same one for 14 days, unless you ask for it.</li>
+</ul>
+<p>A card can also offer to finish a project once every criterion is met, or to cancel one. The cancel card opens the same list as Cancel project, so you see what stops first. On Mobile a card reads as a note. Answer it on your computer.</p>
 <h2>What finishes it</h2>
 <p>A criterion must be something that can be checked:</p>
 <div class="table"><table>
@@ -48,7 +58,52 @@
 <p>&quot;Improve quality&quot; is refused, because nobody could say when it is done.</p>
 <p>Each criterion reads Not started, In progress or Met. Met needs evidence: what shows it, with a link to the page, pull request or task if there is one, and the date it was checked. A golem can report evidence. You or your Overlord mark the criterion.</p>
 <p>Your Overlord changes the criteria only when you say so, and notes your words in the project's history. Rewording one keeps the old wording there and starts that criterion again.</p>
-<h2>See and change a project</h2>
+<h2>The Projects page</h2>
+<p>Projects in the sidebar, under Waiting on you, lists every project. A row has its name, workspace and description, then:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Priority</td>
+<td>Its place in its workspace's list. 1 is first</td>
+</tr>
+<tr>
+<td>Done when</td>
+<td>How many criteria are met. Under the description is the first one not met yet</td>
+</tr>
+<tr>
+<td>Next due</td>
+<td>The soonest date. Red when it has passed, with how many are late</td>
+</tr>
+<tr>
+<td>Needs you</td>
+<td>What waits on you, your dated tasks and the project's deadlines, together</td>
+</tr>
+<tr>
+<td>Running</td>
+<td>How many of its golems are running</td>
+</tr>
+</tbody>
+</table></div>
+<p>The order is the priority. To change it, drag a project up or down, use its ↑ and ↓ buttons, or press Alt+Up or Alt+Down on its row. The others move over, so the numbers always run from 1 with none missing. A new project goes last. Each workspace has its own order, and a project stays in its workspace's list.</p>
+<p>Click a row to open its project, or a column to sort by it. Sorted by another column, projects cannot be moved: click Priority to go back. Active, Finished and Canceled are tabs, and a paused project is under Active with its priority. The page keeps itself up to date.</p>
+<h2>A project's page</h2>
+<p>It opens with the description and what finishes it: each criterion with its evidence and the date it was checked. Click the evidence to open the page or task behind it. Then:</p>
+<ul>
+<li><strong>Now</strong> says where the work stands today.</li>
+<li><strong>Needs you</strong> lists what waits on you, your dated tasks and the project's deadlines, soonest first.</li>
+<li><strong>Running</strong> has its running golems. Click one to open it.</li>
+<li><strong>Tasks, Artifacts, PRs and History</strong> are tabs.</li>
+</ul>
+<p>Click Rename beside the title to give the project a new name: Enter saves it, Escape keeps the old one. The key, such as P-1, stays the same, and History shows both names. Click Edit beside the description to change it there.</p>
+<p><strong>Ask about this project</strong>, at the bottom, sends your question to your Overlord. Each project has its own thread in Chat: the first question starts it, and the answers come there. &quot;Open its Chat thread&quot; takes you to it.</p>
+<p><strong>Move to project</strong> is on each task, Artifact and pull request on this page, on each row of the Artifacts page, and on a task you open in Tasks. Pick another project or No project, then click Move.</p>
+<h2>Change a project from a terminal</h2>
 <div class="table"><table>
 <thead>
 <tr>
@@ -59,11 +114,15 @@
 <tbody>
 <tr>
 <td><code>gw project list</code></td>
-<td>Open projects with how many criteria are met. Add <code>--state all</code> for every one</td>
+<td>Open projects in priority order, with how many criteria are met. Add <code>--state all</code> for every one</td>
 </tr>
 <tr>
 <td><code>gw project show P-1</code></td>
-<td>The description, criteria with their evidence, deadlines and history</td>
+<td>The description, criteria with their evidence, deadlines and history, then what needs you and everything in the project</td>
+</tr>
+<tr>
+<td><code>gw project rename P-1 &quot;&lt;name&gt;&quot;</code></td>
+<td>Gives it a new name; P-1 stays its key</td>
 </tr>
 <tr>
 <td><code>gw project describe P-1 &quot;&lt;text&gt;&quot;</code></td>
@@ -86,6 +145,10 @@
 <td>Sets or moves a date. <code>--due none</code> removes it</td>
 </tr>
 <tr>
+<td><code>gw project priority P-1 2</code></td>
+<td>Puts it second in its workspace's list. <code>--up</code> and <code>--down</code> move it by one</td>
+</tr>
+<tr>
 <td><code>gw project pause P-1</code></td>
 <td>Marks it paused. <code>gw project resume P-1</code> makes it active again</td>
 </tr>
@@ -96,6 +159,160 @@
 </tbody>
 </table></div>
 <p>Golems can read every project. Only you and your Overlord change one.</p>
+<h2>What needs you</h2>
+<p><code>gw project show P-1</code> has a &quot;Needs you&quot; list: the project's items under &quot;Waiting on you&quot;, your tasks with a due date and the project's deadlines. The soonest date is first, dates that passed say overdue, and items with no date are last. Each date says where it comes from:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>It says</th>
+<th>The date is from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the task's date</td>
+<td>The task's due date, or the day to follow up with someone</td>
+</tr>
+<tr>
+<td>promised to Julius</td>
+<td>A task you promised to someone: <code>gw task add &quot;&lt;title&gt;&quot; --due 2026-12-18 --promised-to Julius</code></td>
+</tr>
+<tr>
+<td>the Waiting item's date</td>
+<td>An item your Overlord posted with <code>gw waiting post --due 2026-12-18</code></td>
+</tr>
+<tr>
+<td>project deadline</td>
+<td><code>gw project deadline</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>gw task update G-12 --promised-to none</code> takes a promise back. Promises stay on this computer and do not show in Mobile yet.</p>
+<h2>Put work in a project</h2>
+<p>Your Overlord names the project when it starts a golem or files a task for it. From a terminal:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw launch --project P-1 --brief &lt;file&gt;</code></td>
+<td>Starts a golem in the project. It starts in the project's workspace</td>
+</tr>
+<tr>
+<td><code>gw task add &quot;&lt;title&gt;&quot; --project P-1</code></td>
+<td>Files a task in the project, in its workspace</td>
+</tr>
+<tr>
+<td><code>gw task update G-12 --project P-1</code></td>
+<td>Puts a task in the project. Add <code>--workspace &lt;name&gt;</code> if the task is in another workspace. <code>--project none</code> takes it out</td>
+</tr>
+<tr>
+<td><code>gw task list --project P-1</code></td>
+<td>Lists the project's open tasks</td>
+</tr>
+<tr>
+<td><code>gw routine add &lt;name&gt; --project P-1 ...</code></td>
+<td>Saves a routine in the project. The golems it starts join too</td>
+</tr>
+</tbody>
+</table></div>
+<p>A golem started on a task in a project joins that project. So does one whose brief has a line such as <code>Project: P-1</code>. If more than one names a project, <code>--project</code> wins, then the brief, then the task. <code>gw launch --project none</code> starts a golem outside every project.</p>
+<p>A finished or canceled project takes no new work.</p>
+<h2>Cancel, reopen or finish a project</h2>
+<p>Only you can do these, from the project's page or a terminal.</p>
+<p><strong>Cancel project</strong> on the page opens a list of everything that stops. Give a reason, untick a task or pull request you want to keep open, then click Cancel project. Keep it closes the list and changes nothing. Afterwards the page says why it ended and what went with it, and has a Reopen button.</p>
+<p>From a terminal, <code>gw project cancel P-1 --dry-run</code> shows the same list, and <code>gw project cancel P-1 --reason &quot;&lt;why&gt;&quot;</code> cancels. A cancel does this:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Thing</th>
+<th>When you cancel</th>
+<th>When you reopen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open tasks</td>
+<td>Canceled, with your reason in their notes</td>
+<td>Back to the status they had</td>
+</tr>
+<tr>
+<td>Finished tasks</td>
+<td>Stay Done</td>
+<td>No change</td>
+</tr>
+<tr>
+<td>Waiting on you</td>
+<td>The project's items close</td>
+<td>Not posted again</td>
+</tr>
+<tr>
+<td>Routines</td>
+<td>Paused</td>
+<td>The ones the cancel paused start again</td>
+</tr>
+<tr>
+<td>Pull requests</td>
+<td>Open ones your golems opened close. Their branches stay. Any other pull request is left alone</td>
+<td>Listed, so you can reopen them on GitHub</td>
+</tr>
+<tr>
+<td>Launches held by a pause</td>
+<td>Dropped</td>
+<td>Not brought back</td>
+</tr>
+<tr>
+<td>Artifacts and plans</td>
+<td>Stay, marked &quot;Canceled project&quot;. No golem starts from a plan in it</td>
+<td>The mark goes</td>
+</tr>
+<tr>
+<td>Golems</td>
+<td>Each is told to save its work and stop. Golemworks closes it once its turn is over, the worktrees it made hold nothing unsaved and nothing it started still runs</td>
+<td>Listed, so you can start them again</td>
+</tr>
+</tbody>
+</table></div>
+<p>No golem is cut off: a merge, deploy or migration that is running finishes first. One still open after 15 minutes shows under &quot;Waiting on you&quot; with the reason. Close it yourself or let it finish. Its pull requests close after it does. Files a golem changed in a folder of yours stay there as they are.</p>
+<p>While golems are still stopping you can take the cancel back with Reopen or <code>gw project reopen P-1</code>. The ones still open are told to carry on.</p>
+<p>Add <code>--keep G-12</code> to leave a task open, outside the project, or <code>--keep &lt;address&gt;</code> to leave a pull request open. A pull request that would not close is named in <code>gw project show P-1</code> with the reason.</p>
+<p><code>gw project reopen P-1</code> opens the project again. A task or routine you changed after the cancel stays as you left it.</p>
+<p><strong>Finish project</strong> shows on the page once every criterion is met. <code>gw project finish P-1</code> does the same. Nothing in the project changes, and the command lists any task still open.</p>
+<h2>What joins by itself</h2>
+<p>What a golem makes while it is in a project joins that project: the tasks it files, its Artifacts and plans, its pull requests, its items under &quot;Waiting on you&quot; and its routines. Only work in the project's workspace joins. A pull request joins when it is from a branch the golem created with <code>gw worktree add</code>, so one it only reviews stays out.</p>
+<p>An Artifact or plan joins at the moment the golem makes it. One that another golem edits later stays where it is. A few are missed, such as a plan written while Golemworks was restarting. Put those in with <code>gw project move</code>. A claude.ai Artifact link that the Artifacts page never listed works too: it is added to the page and moved in one step.</p>
+<p>What you or your Overlord make joins only when you name the project. Add <code>--project P-1</code> to <code>gw waiting post</code> or <code>gw routine add</code>.</p>
+<h2>Move work in or out</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw project move &lt;item&gt; P-1</code></td>
+<td>Puts one thing in the project</td>
+</tr>
+<tr>
+<td><code>gw project move &lt;item&gt; none</code></td>
+<td>Takes it out. Nothing puts it back by itself</td>
+</tr>
+<tr>
+<td><code>gw project adopt P-1 --search &quot;token cost&quot;</code></td>
+<td>Takes in the tasks, golems, Artifacts, plans, routines and items under &quot;Waiting on you&quot; in the project's workspace that have all those words in their title or their golem's name. Add <code>--dry-run</code> to see the list first</td>
+</tr>
+</tbody>
+</table></div>
+<p>An item is a task key, a golem's or routine's name, the address of a pull request or an Artifact, a plan's file, or the id of an item under &quot;Waiting on you&quot;. If a golem and a routine share a name, write <code>golem:&lt;name&gt;</code> or <code>routine:&lt;name&gt;</code>.</p>
+<p><code>gw project adopt</code> leaves anything that is in another project, in another workspace or was taken out by hand. It lists each one with the reason. It takes no pull requests: move those by their address.</p>
+<p>When you move a golem, what it makes from then on joins the new project. What it already made stays where it is. To bring that along too, use <code>gw project adopt</code> with the golem's name.</p>
+<p>Only you and your Overlord move work. A golem can name a project when it files a task or saves a routine, and asks your Overlord to change it later.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>

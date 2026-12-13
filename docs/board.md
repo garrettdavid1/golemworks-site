@@ -29,6 +29,10 @@ Standby holds parked golems, golems with a paused flow, golems waiting on someth
 
 Completed is a table of closed golems, newest first: how each ended, its workspace, when it ended, how long it ran and was active, its tool calls and output tokens. Click a header to sort by it. Click a row for that golem's page: Purpose, Did, Result, its steps, its report and the files it wrote. A Done golem closes by itself after 10 quiet minutes. Change this in Settings > General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.
 
+## Long lists
+
+A list with more than 25 rows shows one page at a time, with the total, "Previous", "Next" and "Rows per page" (25, 50 or 100) under it. Sorting, filters and search cover the whole list, not just the page you see. You come back to the page you left while the window stays open, and each list remembers its rows per page. This holds for Completed, Tasks, Artifacts, PR quality, PR Walkthroughs, Waiting on you, Notes and the other tables. Mobile does the same for Tasks, Artifacts and Waiting on you, 25 rows at a time.
+
 ## Slots and caps
 
 Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The "Slots" meters appear when jobs use them. Set "Heavy-job slots" in Settings > General. The default is 2. At most two full test runs go at once; other jobs use the remaining slots. "Caps" show active golems against each workspace's limit. See "Workspaces".
@@ -39,7 +43,7 @@ Golems that browse with Claude in Chrome take turns: when two drive Chrome at on
 
 ## Usage meters
 
-At the bottom of the sidebar, "Weekly" shows how much of your Claude plan's week is used, with a mark for an even pace. If your plan has a 5-hour limit, turn on "Show the 5-hour usage window" in Settings. "stale" means no golem has replied lately. "System" shows disk and memory.
+At the bottom of the sidebar, "Weekly" shows how much of your Claude plan's week is used, with a mark for an even pace. If your plan has a 5-hour limit, turn on "Show the 5-hour usage window" in Settings. "stale" means no golem has replied lately. "System" shows disk and memory. With more than one Claude account, click "Accounts" to show one line per account.
 
 ## Sidebar
 

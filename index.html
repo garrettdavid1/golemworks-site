@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Golemworks: hand off the work. Step in only when it needs you. Beside it, the Board with sample projects.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-G3VYflM5cZps3bxn/fmRS8izsEWzZvdJcsbu+CLY9I+jSEdZiVgXfxu5TTy5kbFT">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 <script src="/waitlist/assets/gate.js" integrity="sha384-VycmyL2tNR1m2xCpXb5IvNmagVoGqP8+u2cLfVIVSj45CtOgostyXZ5S/ipz7jlk"></script>
 </head>
@@ -31,16 +31,20 @@
   <section class="hero" id="join">
     <h1>Hand off the work. Step in only when it needs you.</h1>
     <p class="lede">Golemworks is a desktop app for Windows and Mac that runs a crew of Claude Code agents on your own computer. Give them anything from shipping software end to end to keeping up with the household. Each one works through your steps, asks on your phone when it needs a decision, and comes back with the result.</p>
-    <div class="signup">
+    <div class="buy" data-hub="https://hub.golemworks.app">
+      <a class="btn" href="https://hub.golemworks.app/api/checkout/start" rel="nofollow">Buy now</a>
+      <p class="fine"><span class="early-note"><s><span class="sr">Was </span>$399</s> <span class="sr">now </span>$199 one-time for the first 50 people.</span> Sales tax is added where it applies. Full refund within 14 days.</p>
+      <p class="fine">Read the <a href="/docs/terms.html">Terms of Service</a> before you buy. <a href="#pricing">What you get</a></p>
+    </div>
+    <div class="signup no-checkout" hidden>
       <form method="post" data-post="https://hub.golemworks.app/api/waitlist" data-done="You are on the list." novalidate>
         <label for="email" class="fine">Email</label>
         <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
         <button class="btn" type="submit">Join the waitlist</button>
       </form>
       <p class="result" role="status" aria-live="polite"></p>
-      <p class="fine">We use your email only to tell you about the launch. <a href="/privacy.html">Privacy policy</a></p>
+      <p class="fine">Buying is closed right now. We will email you when it opens. <a href="/privacy.html">Privacy policy</a></p>
     </div>
-    <a class="more" href="#demo">Watch the 50-second demo</a>
   </section>
 
   <section class="proof" aria-label="Built with itself">
@@ -146,22 +150,24 @@
 
   <section class="pricing" id="pricing" aria-labelledby="price-title">
     <h2 id="price-title">Pricing</h2>
-    <p class="price">$399 <span class="muted">one-time</span></p>
+    <p class="price first-round"><s><span class="sr">Was </span>$399</s> <span class="sr">now </span>$199 <span class="muted">one-time, for the first 50 people</span></p>
+    <p class="price full-price" hidden>$399 <span class="muted">one-time</span></p>
+    <p class="early full-price" hidden>The first 50 places at $199 are taken.</p>
     <p class="tax muted">plus sales tax where it applies</p>
-    <p>Includes 12 months of updates. Renewing after that is optional.</p>
-    <p class="early">$199 for the first 50 people.</p>
-    <div class="buy" data-hub="https://hub.golemworks.app" hidden>
-      <a class="btn" id="buy" href="https://hub.golemworks.app/api/checkout/start" rel="nofollow">Buy now for $199</a>
-      <p class="fine">You pay through Polar, our reseller, which handles sales tax. After paying, you create your account with a passkey. Your Claude plan is separate. <a href="/privacy.html">Privacy policy</a></p>
+    <p>One license covers up to 5 of your own computers and includes 12 months of updates and the phone app. Renewing after that is optional.</p>
+    <div class="buy" data-hub="https://hub.golemworks.app">
+      <a class="btn" href="https://hub.golemworks.app/api/checkout/start" rel="nofollow">Buy now</a>
+      <p class="fine">You pay through Polar, our reseller, which handles sales tax. After paying, you create your account with a passkey. Your Claude plan is separate.</p>
+      <p class="fine">Read the <a href="/docs/terms.html">Terms of Service</a> before you buy. <a href="/privacy.html">Privacy policy</a></p>
     </div>
-    <div class="signup no-checkout">
+    <div class="signup no-checkout" hidden>
       <form method="post" data-post="https://hub.golemworks.app/api/waitlist" data-done="You are on the list." novalidate>
-        <label for="email-pricing">Join the waitlist to hear when the $199 early price opens</label>
+        <label for="email-pricing">Join the waitlist to hear when buying opens</label>
         <input type="email" id="email-pricing" name="email" placeholder="you@example.com" autocomplete="email" required>
         <button class="btn" type="submit">Join the waitlist</button>
       </form>
       <p class="result" role="status" aria-live="polite"></p>
-      <p class="fine">Your Claude plan is separate. There is no checkout yet: the waitlist hears first when it opens. <a href="/privacy.html">Privacy policy</a></p>
+      <p class="fine">Your Claude plan is separate. Buying is closed right now: the waitlist hears first when it opens. <a href="/privacy.html">Privacy policy</a></p>
     </div>
   </section>
 
@@ -187,6 +193,6 @@
   </footer>
 </div>
 <script src="/waitlist/assets/form.js" integrity="sha384-l1j18A7raXP00yGnj13ZCKao4iPsSKrArlBcJ2S8iW7Cugo+S68l5iskZwyfaW1h"></script>
-<script src="/waitlist/assets/buy.js" integrity="sha384-5yJ6OgRybZa0OwovVpa7uhJcXej5sgHz7NcUh6KSnoS65S1mmZwZhFJhb/ptW7ze"></script>
+<script src="/waitlist/assets/buy.js" integrity="sha384-J4jh2h0kjLoZOAXLHUoTVkt394Fi4gnqd45zoB7Px//25GvhYCgR7XzcSks+f5lx"></script>
 </body>
 </html>

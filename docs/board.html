@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Board · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-G3VYflM5cZps3bxn/fmRS8izsEWzZvdJcsbu+CLY9I+jSEdZiVgXfxu5TTy5kbFT">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -73,12 +73,14 @@
 <h2>Standby and Completed</h2>
 <p>Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with <code>gw standby add</code>. A golem that needs you stays on the Board.</p>
 <p>Completed is a table of closed golems, newest first: how each ended, its workspace, when it ended, how long it ran and was active, its tool calls and output tokens. Click a header to sort by it. Click a row for that golem's page: Purpose, Did, Result, its steps, its report and the files it wrote. A Done golem closes by itself after 10 quiet minutes. Change this in Settings &gt; General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.</p>
+<h2>Long lists</h2>
+<p>A list with more than 25 rows shows one page at a time, with the total, &quot;Previous&quot;, &quot;Next&quot; and &quot;Rows per page&quot; (25, 50 or 100) under it. Sorting, filters and search cover the whole list, not just the page you see. You come back to the page you left while the window stays open, and each list remembers its rows per page. This holds for Completed, Tasks, Artifacts, PR quality, PR Walkthroughs, Waiting on you, Notes and the other tables. Mobile does the same for Tasks, Artifacts and Waiting on you, 25 rows at a time.</p>
 <h2>Slots and caps</h2>
 <p>Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The &quot;Slots&quot; meters appear when jobs use them. Set &quot;Heavy-job slots&quot; in Settings &gt; General. The default is 2. At most two full test runs go at once; other jobs use the remaining slots. &quot;Caps&quot; show active golems against each workspace's limit. See <a href="/docs/workspaces.html">Workspaces</a>.</p>
 <h2>Chrome turns</h2>
 <p>Golems that browse with Claude in Chrome take turns: when two drive Chrome at once, every golem's tabs can freeze for minutes. The golem using Chrome shows a &quot;Chrome&quot; badge on its card, and one waiting shows its place, such as &quot;Chrome queue: 1st of 2&quot;. A golem gives up Chrome after 5 minutes without a Chrome call, or when its pane closes. While others wait, it also gives it up when it finishes its turn or once they have waited 10 minutes, never in the middle of a Chrome call. Run <code>gw chrome</code> to see who has it.</p>
 <h2>Usage meters</h2>
-<p>At the bottom of the sidebar, &quot;Weekly&quot; shows how much of your Claude plan's week is used, with a mark for an even pace. If your plan has a 5-hour limit, turn on &quot;Show the 5-hour usage window&quot; in Settings. &quot;stale&quot; means no golem has replied lately. &quot;System&quot; shows disk and memory.</p>
+<p>At the bottom of the sidebar, &quot;Weekly&quot; shows how much of your Claude plan's week is used, with a mark for an even pace. If your plan has a 5-hour limit, turn on &quot;Show the 5-hour usage window&quot; in Settings. &quot;stale&quot; means no golem has replied lately. &quot;System&quot; shows disk and memory. With more than one Claude account, click &quot;Accounts&quot; to show one line per account.</p>
 <h2>Sidebar</h2>
 <div class="table"><table>
 <thead>

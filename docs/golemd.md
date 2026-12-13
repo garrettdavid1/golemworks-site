@@ -15,6 +15,8 @@ Open Golemworks. It starts golemd if it is not running. To have golemd start whe
 
 Check with `gw status`.
 
+When a golem resumes and the `slots.endOnResume` setting is on (it ships off), golemd ends any test run its old session left going, so the run no longer holds a heavy slot or blocks a new one, and tells the golem which runs it ended so it reruns only those.
+
 ## Restart
 
 In the app, open Settings > golemd and press "Restart golemd". It shows what each golem is doing first. Or run `gw restart` in a terminal.

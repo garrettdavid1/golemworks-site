@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flows and gates · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-G3VYflM5cZps3bxn/fmRS8izsEWzZvdJcsbu+CLY9I+jSEdZiVgXfxu5TTy5kbFT">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -82,6 +82,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>With the <code>flows.rerunCutChecks</code> setting on (it ships off), if golemd restarts while a check runs, for example for an update, it runs the check again by itself once it is back, and the golem's step moves when it passes. A test the check waits to run keeps its place in the line for a heavy slot. After a fourth restart in the same check, the check fails and the golem reports the step again.</p>
 <h2>Add a gate</h2>
 <ol>
 <li>Create a step and set &quot;What the step does&quot; to &quot;Gate (the operator approves)&quot;. The operator is you.</li>
@@ -118,6 +119,7 @@
 </table></div>
 <p>After a rejection the golem reworks the step and asks again. See <a href="/docs/asks-and-approvals.html">Asks and approvals</a>.</p>
 <p>A golem waiting at a gate may stop itself to free the machine. Your Approve or Reject starts it again with your decision.</p>
+<p>When the <code>flows.gateWaits</code> setting is on (it ships off), Golemworks counts a golem as waiting on a gate while the gate holds, even if its session is still running: on a merge or review when GitHub can pass the gate, otherwise on you. The step's timer shows that time as waiting for approval or for GitHub, not as idle, and the factory review counts it under that reason. After a rejection the golem is reworking, so the gate's wait ends until it asks again.</p>
 <h2>Let GitHub pass a gate</h2>
 <p>A gate can also pass when a reviewer approves the golem's pull request on GitHub, or when the pull request merges. You do not have to press Approve.</p>
 <ol>
@@ -125,7 +127,7 @@
 <li>In the file, add a <code>github</code> line to the gate step: <code>&quot;github&quot;: { &quot;until&quot;: &quot;approved&quot;, &quot;from&quot;: [&quot;alice&quot;] }</code>. Use <code>&quot;until&quot;: &quot;merged&quot;</code> to wait for the merge instead. Leave out <code>from</code> to accept an approval from anyone but the pull request's author.</li>
 <li>Run <code>gw flows import &lt;file&gt; --replace</code>.</li>
 </ol>
-<p>The golem reports the gate with its pull request: <code>gw step self &lt;n&gt; --pr &lt;number&gt;</code>. The pull request must be open. Golemworks then checks GitHub every 3 minutes. The card says &quot;Waiting on GitHub&quot;, and the gate does not show under Needs you. If the golem reports the gate again with another pull request, Golemworks watches the new one instead.</p>
+<p>The golem reports the gate with its pull request: <code>gw step self &lt;n&gt; --pr &lt;number&gt;</code>. The pull request must be open. One exception: a gate that waits for the merge passes at once if the pull request has already merged, as long as the golem opened it during this flow from a worktree it created with <code>gw worktree add</code> (the worktree's own branch, or another branch it switched to there for a second pull request). Golemworks then checks GitHub every 3 minutes. The card says &quot;Waiting on GitHub&quot;, and the gate does not show under Needs you. If the golem reports the gate again with another pull request, Golemworks watches the new one instead.</p>
 <p>Only a reviewer's latest decision counts: an approval followed by &quot;request changes&quot; does not pass the gate. Bots never count unless you name them in <code>from</code>.</p>
 <p>When the approval or merge comes, the golem moves to the next step. If it was parked or had stopped, Golemworks starts it again and tells it what happened. If the pull request is closed, or nothing comes for 7 days, the gate goes back to you. You can still approve or reject it yourself at any time.</p>
 <p>Reviewer names stay on your computer.</p>

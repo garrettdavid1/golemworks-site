@@ -30,6 +30,8 @@ Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "D
 | Warn after | Minutes before the step's time is highlighted. Empty means 30 |
 | Check command | Optional. The step is done only when this command succeeds. Run from the golem's starting folder, it runs in the golem's worktree. Not for gates |
 
+With the `flows.rerunCutChecks` setting on (it ships off), if golemd restarts while a check runs, for example for an update, it runs the check again by itself once it is back, and the golem's step moves when it passes. A test the check waits to run keeps its place in the line for a heavy slot. After a fourth restart in the same check, the check fails and the golem reports the step again.
+
 ## Add a gate
 
 1. Create a step and set "What the step does" to "Gate (the operator approves)". The operator is you.
@@ -50,6 +52,8 @@ After a rejection the golem reworks the step and asks again. See "Asks and appro
 
 A golem waiting at a gate may stop itself to free the machine. Your Approve or Reject starts it again with your decision.
 
+When the `flows.gateWaits` setting is on (it ships off), Golemworks counts a golem as waiting on a gate while the gate holds, even if its session is still running: on a merge or review when GitHub can pass the gate, otherwise on you. The step's timer shows that time as waiting for approval or for GitHub, not as idle, and the factory review counts it under that reason. After a rejection the golem is reworking, so the gate's wait ends until it asks again.
+
 ## Let GitHub pass a gate
 
 A gate can also pass when a reviewer approves the golem's pull request on GitHub, or when the pull request merges. You do not have to press Approve.
@@ -58,7 +62,7 @@ A gate can also pass when a reviewer approves the golem's pull request on GitHub
 2. In the file, add a `github` line to the gate step: `"github": { "until": "approved", "from": ["alice"] }`. Use `"until": "merged"` to wait for the merge instead. Leave out `from` to accept an approval from anyone but the pull request's author.
 3. Run `gw flows import <file> --replace`.
 
-The golem reports the gate with its pull request: `gw step self <n> --pr <number>`. The pull request must be open. Golemworks then checks GitHub every 3 minutes. The card says "Waiting on GitHub", and the gate does not show under Needs you. If the golem reports the gate again with another pull request, Golemworks watches the new one instead.
+The golem reports the gate with its pull request: `gw step self <n> --pr <number>`. The pull request must be open. One exception: a gate that waits for the merge passes at once if the pull request has already merged, as long as the golem opened it during this flow from a worktree it created with `gw worktree add` (the worktree's own branch, or another branch it switched to there for a second pull request). Golemworks then checks GitHub every 3 minutes. The card says "Waiting on GitHub", and the gate does not show under Needs you. If the golem reports the gate again with another pull request, Golemworks watches the new one instead.
 
 Only a reviewer's latest decision counts: an approval followed by "request changes" does not pass the gate. Bots never count unless you name them in `from`.
 

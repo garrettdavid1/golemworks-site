@@ -6,6 +6,18 @@ The Overlord is one golem that stays on and manages the others. It starts when s
 
 It tells you which golems need you and what each one asks. It keeps the others moving. It answers a golem itself only when the answer is already settled. It does no task work of its own: research, releases, checks and tests go to golems, so it stays free to answer you. Golem reports that are not urgent reach it in batches, every 10 minutes by default.
 
+## Pull requests waiting to be merged
+
+When a golem's pull request has passed its checks and the golem is only waiting for the merge, Golemworks keeps track of it so it isn't forgotten. It reads GitHub every few minutes and sorts each one by who it is waiting for:
+
+| Waiting on | When | What happens |
+|---|---|---|
+| The Overlord | Nothing else stands in the way | After 60 minutes the Overlord gets one message about it |
+| You | It is on Waiting on you without your OK, or the golem says it is waiting for you | Nothing is sent |
+| A teammate | GitHub is still waiting for their review, or the golem names them | Nothing is sent |
+
+Each batch of reports the Overlord gets also lists them. To see the list yourself, run `gw pr waiting` (add `--refresh` to read GitHub now). To change the 60 minutes, set `orchestrator.readyPrMinutes` in Golemworks' `config.json` and restart golemd; 0 sends no message.
+
 ## Chat
 
 The Overlord's tab has two views.
@@ -78,10 +90,11 @@ Press **Later** on a question to set it aside. Use it when you need the Overlord
 - The Overlord hears that it is not answered: it does not act on it or ask it again, and it takes your next message right away.
 - Under the question card, "2 for later" shows how many wait. See all lists them, marked "for later" with a label such as L1.
 - While they wait you can keep talking: send messages and reply in threads as usual.
-- Open any of them, in any order, whenever you want: pick an option or write an answer and press Send. The Overlord gets it as your message, with the question quoted.
+- The Overlord's question card stays in Chat, on the computer and your phone, marked "Set aside as L1".
+- Open any of them, in any order, whenever you want: pick an option or write an answer and press Send. The Overlord gets it as your message, with the question quoted. Its card then reads "Answered later (L1)" with your pick.
 - Drop takes a question off the list, and the asker hears it will not be answered.
 
-Later works on the Overlord's questions and on golems' questions, on the computer and on your phone. A question a golem asked with gw ask stays open for that golem until you answer it, so it has no Drop.
+Later works on the Overlord's questions and on golems' questions, on the computer and on your phone. A question a golem asked with gw ask stays open for that golem too, so it has no Drop yet. A message to the golem about something else, or a new question from it, closes it there. It stays on your Later list, now with a Drop, until you answer or drop it. A golem can take its question back only while it is still open there. The list keeps the newest 100. If you answered it some other way, such as in the golem's terminal, press Drop.
 
 When the Overlord's header reads "Needs you: ..." with its question, click it: Chat opens with that question on the card, with what it is about, what each option does and costs, and which one it recommends. Your answer goes to the Overlord as your message, and its Needs you clears.
 
@@ -90,6 +103,8 @@ When the Overlord's header reads "Needs you: ..." with its question, click it: C
 Point at any message and click **Reply in thread**, at its top or beside its time, to keep a conversation about it together. The thread opens beside the chat (over it in a narrow window); drag its left edge to make it wider for a long thread (see "Resize panels" under "The Board"). What you write there goes to the Overlord with the message you're answering, and its reply lands in the thread, not at the bottom of the chat.
 
 The message that starts a thread shows a row under it: how many replies, when the last one came, and a dot when the Overlord has replied since you last looked. It also says "Question waiting" when the Overlord asked you something there. Click the row to open the thread. The thread shows that message at the top, full width, then a line with the number of replies, then the replies. Esc or ✕ closes it. To send a photo in the thread, click + beside its box, paste one, or drop it on the thread; it shows in the thread, and your Overlord gets the file to look at. Photos you send from your phone show there too.
+
+While a thread or the Threads list is still loading, the panel shows the Golemworks crystal. If it can't load, or takes more than 15 seconds, it says so: click **Try again**.
 
 **Threads**, beside Terminal and Waiting at the top of the Overlord's Chat, lists every thread with replies, newest reply first: its title, its newest reply, how many replies and when. A small, low-cost model (Claude Haiku, on your own Claude sign-in) writes each title once, a few seconds after the first reply; until then, or if it can't, the thread shows its first message instead. Hover a title to see the first message. To turn titles off, set `"chat": { "threadTitles": false }` in config.json. Its count is how many threads have replies you haven't seen. Click a thread to open it; opening one marks it read here and on your phone. Above the list, pick **Latest message** to put the thread with the newest message on top, or **Newest thread** to put the most recently started one there, and click **Unread only** to see just the threads with replies you haven't read; click it again to see them all. Golemworks remembers your choice on this computer. To come back to a thread later, point at any message in it and click **Mark unread**: the thread closes and shows as unread, here and on your phone, until you open it again. If the thread is open on your phone at that moment, that counts as opening it. Mark unread shows only in a thread that has replies.
 

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plugins and skills · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-G3VYflM5cZps3bxn/fmRS8izsEWzZvdJcsbu+CLY9I+jSEdZiVgXfxu5TTy5kbFT">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -75,6 +75,7 @@
 </tr>
 </tbody>
 </table></div>
+<p>When a source is a local checkout on its branch, with nothing uncommitted and no commits of its own, <code>gw plugins update</code> first fetches its origin and brings it up to date itself (a fast-forward), so the new pins are origin's. A checkout with changes, commits of its own or no branch is left as it is: the command says how far behind it is and exits 1, and you pull it yourself.</p>
 <p><code>gw plugins update</code> in a terminal also updates plugins you installed with Claude Code itself (<code>claude plugin install</code>) from the same repository as one of your sources, whether for you, a project or one folder only (local). Each is updated where it was installed. It lists them with their old and new version, and names any it could not update. The Update button on the Plugins page does not touch them. Golems already running keep their version until they restart.</p>
 <h2>Limit a workspace</h2>
 <p>Under &quot;Workspace limits&quot;, untick plugins a workspace should not get. You can also list <code>plugin:skill</code> names to keep only those skills there. Limits only take away.</p>

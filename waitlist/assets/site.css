@@ -35,12 +35,16 @@ figure img { display: block; width: 100%; height: auto; border-radius: 10px; bor
 .text { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .needs { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
 .pricing { display: flex; flex-direction: column; gap: 8px; }
-.price { font-family: var(--f-display); font-size: 2.6rem; font-weight: 700; }
+.price { font-family: var(--f-display); font-size: 2.6rem; font-weight: 700; line-height: 1.15; }
 .price span { font-size: 1rem; font-weight: 400; }
+.price .muted { display: block; line-height: 1.5; margin-top: 4px; }
+.price s, .early-note s { color: var(--muted); font-weight: 400; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .early { color: var(--crystal); font-weight: 700; }
 [hidden] { display: none !important; }
-.buy { margin: 16px 0 24px; }
+.buy { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; margin: 4px 0 16px; }
 .buy .btn { font-size: 1.1rem; }
+.hero .buy { margin: 0; gap: 10px; }
 .welcome .btn { margin: 8px 0; }
 .lost { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px; }
 .lost h2 { font-size: 1.1rem; }
@@ -74,7 +78,6 @@ pre { overflow-x: auto; }
 nav .links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 18px; font-size: .95rem; }
 nav .links a { color: var(--fg); text-decoration: none; }
 nav .links a:hover { color: var(--crystal); }
-.hero .more { font-weight: 700; }
 .cols h3, .cards h3 { font-family: var(--f-display); font-size: 1.1rem; margin: 0; line-height: 1.2; }
 .proof { display: flex; align-items: center; gap: 24px; border-block: 1px solid var(--line); padding: 24px 0; margin-top: -32px; }
 .proof .big { font-family: var(--f-display); font-size: clamp(3rem, 9vw, 4.6rem); font-weight: 800; line-height: 1; color: var(--crystal); }

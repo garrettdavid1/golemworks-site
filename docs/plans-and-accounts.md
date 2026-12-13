@@ -9,20 +9,30 @@ The bottom of the sidebar shows bars for your plan and your computer.
 | Bar | What it shows |
 |---|---|
 | Weekly | How much of your weekly plan limit is used |
-| 5-hour window | The 5-hour limit. Off by default: turn on "Show the 5-hour usage window" in Settings > General |
+| 5-hour window | The 5-hour limit, when your plan has one. Off by default: turn on "Show the 5-hour usage window" in Settings > General |
 | Disk and Memory | Space and memory on this computer |
 
 The mark on a plan bar is the even pace: where you would be if you spread use evenly. A bar turns amber when you are ahead of it and red at 95%. The numbers come from your golems, so a bar can be empty until a golem has replied. `gw usage` prints plan usage.
+
+With more than one Claude account, the bars sit under "Accounts". Click it to show one line per account: its name, a small bar and the percent. Click it again for every bar. Golemworks remembers your choice. A line shows the week. With the 5-hour window turned on in Settings, it shows that one instead, marked "5h", when it needs your attention more. Amber and red show there too. Point at a line for the full name and the exact numbers.
+
+An account no golem has used for 15 minutes is one gray line, also with "Accounts" open. It stays red when the account is at its limit. A "–" means nothing has been read since its week reset.
 
 At 90% usage, launches nobody asked for, such as scheduled ones, are refused. A launch you make yourself only warns.
 
 ## More than one Claude account
 
-Open Settings > Claude accounts.
+Open Settings > Claude accounts. The first account listed is the one you signed in to with plain `claude`, and it stays that one whichever golem restarts Golemworks.
 
 1. Choose "Add a Claude account" and give it a name.
 2. A tab opens. Sign in there.
-3. Check that the account says "signed in".
+3. Check that the account says "signed in", and that the plan next to it is the one you meant.
+
+Each account shows whose plan it is on, such as "Personal plan, Max 20x" or "Acme, Team plan". You see it in Settings, in `gw account list`, where you pick an account for a launch, and when you point at an account's name. "Same plan as" means two accounts are signed in to one plan, so they share its limit.
+
+If an account is signed in to a different plan later, Golemworks tells you and its usage bars start over. It checks once an hour, or when you choose "Check sign-in".
+
+Each account has its own usage. Its weekly and 5-hour numbers are on its row in Settings, and `gw usage` prints a block per account headed by its plan, with "off" where it is. The sidebar shows the accounts that are on; one you turn off leaves it once its last golem ends. Mobile shows each account's bars and whether it is a personal or a company plan, never the organization's name.
 
 | To do this | Use |
 |---|---|
@@ -31,6 +41,12 @@ Open Settings > Claude accounts.
 | Move every golem to another account | "Move everything to", then click again |
 | Keep an employer's account apart | Tick "Employer account" and list its workspaces |
 | Remove an added account | Remove. It signs out and moves that account's folder aside |
+| Add an account for one plan of your login | Add a Claude account, pick Personal plan or Company plan, then pick that plan on Claude's sign-in page; or `gw account add <name> --plan personal` |
+| Stop new golems on an account | "Turn off", then click again; or `gw account off <name>`, or ask the Overlord. "Turn on" or `gw account on <name>` turns it back on |
+
+An account that is off keeps its sign-in and usage. Launches, workspaces and routines set to it are refused with the reason, and nothing moves to it. Golems already on it finish their work there, and "Move them to" moves them to the default account now. The default account stays on until you make another the default. An account you add that turns out to be a company plan starts off, so you turn it on when you want it.
+
+If a sign-in lands on another plan than the one you picked, or on another organization than an added account was on, Settings says so: "This signed in to Acme (Team plan), not your personal plan". Nothing new starts on that account until you choose "Sign in again" or "Keep Acme" (`gw account keep <name>`). Golems already on it keep working.
 
 Golemworks does not switch accounts on its own unless you ask it to. You can set "At N% weekly, move everything to" an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it.
 

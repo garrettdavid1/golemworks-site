@@ -777,23 +777,32 @@
     badge.hidden = !needing;
     badge.textContent = String(needing);
     badge.setAttribute("aria-label", `${needing} need${needing === 1 ? "s" : ""} you`);
+    const group = DESKTOP ? null : TabGroups.groupOf(screen);
     for (const a of tabs.querySelectorAll("a")) {
-      if (a.dataset.screen === screen) a.setAttribute("aria-current", "page");
+      // A group's tab is lit as "true": its switch names the page, so a screen reader hears "current page" once.
+      if (a.dataset.screen === screen || a.dataset.screen === group) a.setAttribute("aria-current", a.dataset.screen === group ? "true" : "page");
       else a.removeAttribute("aria-current");
     }
     const page = screen === "overlords" ? SETTINGS_PAGES.find((p) => p.id === settingsPage) : null;
     const adminTab = tabs.querySelector('[data-screen="admin"]');
     if (adminTab) adminTab.hidden = !me?.operator;
-    title.textContent = DESKTOP ? (DESKTOP_ADMIN ? "Admin" : DESKTOP_REPORT ? "Report a bug" : "Account") : page?.name || { admin: "Admin", fleet: "Fleet", overlords: "Settings", artifacts: "Artifacts", tasks: "Tasks", waiting: "Waiting on you", start: "Set up your computer" }[screen];
+    title.textContent = DESKTOP ? (DESKTOP_ADMIN ? "Admin" : DESKTOP_REPORT ? "Report a bug" : "Account") : page?.name || (group && TabGroups.GROUPS[group].name) || { admin: "Admin", fleet: "Fleet", overlords: "More", artifacts: "Artifacts", tasks: "Tasks", waiting: "Waiting on you", start: "Set up your computer" }[screen];
     document.getElementById("back").hidden = !page;
     document.querySelector(".brand-mark").hidden = Boolean(page);
     const view = { admin: adminView, report: reportView, fleet: fleetView, overlords: overlordsView, artifacts: artifactsView, tasks: tasksView, waiting: waitingView, start: startView }[screen]();
-    main.replaceChildren(...[].concat(view));
+    main.replaceChildren(...[].concat(group ? groupSwitch(group) : [], view));
     // Cards scrolled out of view stand still, as on the desktop.
     const board = document.getElementById("board");
     if (board && hasGolems()) Golems.watchBoard(board);
     if (screen === "fleet" && feed) showFocus();
     showBanner();
+  }
+
+  /** The switch at the top of a grouped tab (public/tab-groups.js): a link to each of its screens, the one showing marked. */
+  function groupSwitch(group) {
+    const { name, screens } = TabGroups.GROUPS[group];
+    // data-tour tab-<screen>: the walkthrough and the Feature guide point at a grouped screen here, as they did at its own tab.
+    return h("nav", { class: "segments", "aria-label": name }, screens.map((s) => h("a", { href: `#${s.screen}`, "data-tour": `tab-${s.screen}`, "aria-current": s.screen === screen ? "page" : null, onclick: (e) => (e.preventDefault(), location.replace(`#${s.screen}`)) }, s.name)));
   }
 
   /** The banner while anything is unencrypted (public/encryption-guide.js): its button opens Settings at Encryption; Later hides it until the page reloads. */
@@ -1832,14 +1841,18 @@
     return [h("h2", { class: "group" }, "Usage"), h("div", { class: "usage-shops" }, shops.map(usageShop))];
   }
 
+  /** Whether a plan window has reset since its reading: its percent says nothing about now. */
+  const windowEnded = (bar) => Boolean(bar?.resetsAt) && Date.parse(bar.resetsAt) <= Date.now();
+
   function usageShop(w) {
     const u = w.usage;
     // A workshop offline or not updating: its bars as last heard, gray.
     const old = w.online === false || Boolean(w.stale);
     const gray = old || u.stale;
     const plan = (p, grayed) => [
-      usageBar("Weekly", p.weekly, grayed, p.weekly && !p.weekly.none && p.weekly.resetsAt ? `resets ${resetDay(p.weekly.resetsAt)}` : "", u.loading),
-      p.fiveHour !== undefined ? usageBar("5-hour", p.fiveHour, grayed, p.fiveHour?.none ? "No 5-hour limit on this plan right now" : p.fiveHour?.resetsAt ? `resets ${clockTime(p.fiveHour.resetsAt)}` : "no window open", u.loading) : null,
+      usageBar("Weekly", p.weekly, grayed, windowEnded(p.weekly) ? `reset ${resetDay(p.weekly.resetsAt)}, no reading since` : p.weekly?.resetsAt ? `resets ${resetDay(p.weekly.resetsAt)}` : "", u.loading),
+      // As on the desktop: no row for a plan without the window (none) or once it ended; one not read yet (null) keeps its empty bar.
+      p.fiveHour !== undefined && !p.fiveHour?.none && !windowEnded(p.fiveHour) ? usageBar("5-hour", p.fiveHour, grayed, p.fiveHour?.resetsAt ? `resets ${clockTime(p.fiveHour.resetsAt)}` : "no window open", u.loading) : null,
     ];
     const machine = [
       usageBar("Disk", u.disk, old || u.disk?.stale, u.disk ? `${u.disk.freeGb.toFixed(1)} GB free` : ""),
@@ -1852,20 +1865,25 @@
     if (!accounts) return h("section", { class: "usage-shop", "aria-label": `${w.name} usage` }, [head, h("div", { class: "usage-bars" }, [...plan(u, gray), ...machine])]);
     return h("section", { class: "usage-shop", "aria-label": `${w.name} usage` }, [
       head,
-      ...accounts.map((a) => h("div", { class: "usage-account", role: "group", "aria-label": `${w.name} usage, ${ClaudeAccount.label(a.account)}` }, [h("div", { class: "usage-account-head" }, [h("span", {}, [w.name, " · ", ClaudeAccount.tag(h, a.account)]), a.stale && !gray ? h("span", { class: "usage-heard" }, "stale") : null]), h("div", { class: "usage-bars" }, plan(a, gray || a.stale))])),
+      ...accounts.map((a) => {
+        const whose = a.kind ? ` · ${a.kind} plan` : "";
+        const marks = [a.off ? "off" : "", a.stale && !gray ? "stale" : ""].filter(Boolean).join(", ");
+        const head = h("div", { class: "usage-account-head" }, [h("span", {}, [w.name, " · ", ClaudeAccount.tag(h, a.account), whose]), marks ? h("span", { class: "usage-heard" }, marks) : null]);
+        return h("div", { class: "usage-account", role: "group", "aria-label": `${w.name} usage, ${ClaudeAccount.label(a.account)}` }, [head, h("div", { class: "usage-bars" }, plan(a, gray || a.stale))]);
+      }),
       h("div", { class: "usage-bars usage-machine" }, machine),
     ]);
   }
 
   /** One bar: percent and fill (gray when stale), the pace mark, a note; no number is an empty dashed track with "–", never 0%. */
   function usageBar(label, data, gray, note, loading = false) {
-    const known = Boolean(data) && typeof data.percent === "number";
+    const known = Boolean(data) && typeof data.percent === "number" && !windowEnded(data);
     const percent = known ? Math.max(0, Math.min(100, data.percent)) : 0;
     const level = !known || gray ? "gray" : data.level || "normal";
-    const said = data?.none ? note : !data ? (loading ? "Loading" : "Not available") : note;
+    const said = !data ? (loading ? "Loading" : "Not available") : note;
     const fill = h("div", { class: "usage-fill" });
     fill.style.setProperty("width", `${percent}%`);
-    const pace = typeof data?.pace === "number" ? h("div", { class: "usage-pace" }) : null;
+    const pace = known && typeof data.pace === "number" ? h("div", { class: "usage-pace" }) : null;
     if (pace) pace.style.setProperty("left", `${data.pace}%`);
     return h("div", { class: "usage-bar", "data-level": level, "data-empty": !known }, [
       h("div", { class: "usage-head" }, [h("span", { class: "usage-label" }, label), h("span", { class: "usage-pct" }, known ? `${percent}%` : "–")]),
@@ -2327,12 +2345,13 @@
   const noticeNode = (b) =>
     h("div", { class: "chat-notice", "data-state": b.state, "data-event": b.event }, [h("span", { class: "chat-notice-icon", "aria-hidden": "true" }), h("span", { class: "chat-notice-label" }, b.label), h("time", { datetime: b.at }, clockTime(b.at))]);
 
-  const ASK_STATE = { open: "Waiting for your answer", answered: "Answered", dismissed: "Not answered" };
+  const ASK_STATE = { open: "Waiting for your answer", answered: "Answered", dismissed: "Not answered", aside: "Set aside as {label}", later: "Answered later ({label})" };
 
-  /** A question asked of him, as the desktop's Chat draws it: its options (the recommended one marked), then the pick and notes, or Waiting while open. */
-  function askNode(b, name = "the golem") {
+  /** A question asked of him, as the desktop's Chat draws it: its options (the recommended one marked), then the pick and notes, or Waiting while open. onReply opens the card's thread, when it has one. */
+  function askNode(b, name = "the golem", onReply = null) {
+    const stateWords = (ASK_STATE[b.state] || "").replace("{label}", b.label || "");
     return h("div", { class: "bubble ask", "data-state": b.state, "data-seq": Number.isInteger(b.seq) ? String(b.seq) : null }, [
-      h("div", { class: "chat-ask-head" }, [h("span", { class: "chat-ask-tag" }, "Question"), h("span", { class: "chat-ask-state", "data-state": b.state }, ASK_STATE[b.state]), h("time", { datetime: b.at }, clockTime(b.at))]),
+      h("div", { class: "chat-ask-head" }, [h("span", { class: "chat-ask-tag" }, "Question"), h("span", { class: "chat-ask-state", "data-state": b.state }, stateWords), h("time", { datetime: b.at }, clockTime(b.at))]),
       readControls(`asked:${b.id || b.at}`, Speech.asked(b.questions), name, "question"),
       ...b.questions.map((q) => {
         const options = Array.isArray(q.options) ? q.options : [];
@@ -2354,6 +2373,7 @@
           q.notes ? h("div", { class: "chat-ask-notes" }, [h("b", {}, "Your notes:"), " ", ...linked(q.notes)]) : null,
         ]);
       }),
+      onReply && b.replies ? repliesRow(b, onReply) : null,
     ]);
   }
 
@@ -2411,7 +2431,7 @@
   /** onReply(seq): opens a message's thread; null inside a thread, or for a golemd that keeps none. onAck: acker(g), the same. onUnread(seq): Mark unread, in a thread only. */
   function bubbleNode(b, name, replied = new Set(), voiceFrom = null, onReply = null, onAck = null, onUnread = null) {
     if (b.kind === "notice") return noticeNode(b);
-    if (b.kind === "ask") return askNode(b, name);
+    if (b.kind === "ask") return askNode(b, name, onReply);
     const meta = [h("time", { datetime: b.at }, clockTime(b.at))];
     if (b.side === "me") {
       if (b.from === "desktop") meta.unshift(h("span", {}, "Desktop"));
@@ -3522,7 +3542,8 @@
     if (!feed) return loading();
     if (DESKTOP) return ["encryption", "overlords", "workshops", "link", "services", "device", "requests", "changelog"].flatMap(settingsPart);
     const page = SETTINGS_PAGES.find((p) => p.id === settingsPage);
-    return page ? page.parts.flatMap(settingsPart) : [settingsList()];
+    // The phone's More tab: the Settings pages under their own heading, so "Settings > Mobile" still reads true.
+    return page ? page.parts.flatMap(settingsPart) : [h("h2", { class: "group" }, "Settings"), settingsList()];
   }
 
   /** The desktop's Report a bug view: the form alone, under the page's own title. */
@@ -3783,6 +3804,13 @@
     ]);
   }
 
+  /** One page of an Admin list (its id is its key) and the pager under it. */
+  function pagedList(id, label, items, row) {
+    const page = ListPager.page(id, [{ items }]);
+    const bar = ListPager.bar(h, page, label, render);
+    return [h("ul", { class: "list", id, ...ListPager.top(id) }, page.groups.flatMap((group) => group.items.map(row))), ...(bar ? [bar] : [])];
+  }
+
   /** The hub operator's: how many accounts and what each holds, as counts only, and the sign-up links that make new ones. */
   function accountsPanel() {
     const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -3791,7 +3819,7 @@
       h("p", { class: "note" }, `${operator.accounts - (operator.bought || 0)} of ${operator.maxAccounts} accounts${operator.bought ? `, plus ${operator.bought} bought (not held to that limit)` : ""}. You see activity counts, never content: the hub cannot read what any account holds.`),
       operator.backups ? h("p", { class: "note", id: "backup-state" }, backupLine(operator.backups)) : null,
       operator.backups?.on && operator.backups.offsite ? h("p", { class: "note", id: "offsite-state" }, offsiteLine(operator.backups.offsite)) : null,
-      h("ul", { class: "list" }, named.accounts.map((a) => {
+      ...pagedList("accounts", "Accounts", named.accounts, (a) => {
         const r = a.row;
         return h("li", { "data-account": String(r.account) }, [
           h("div", { class: "grow" }, [
@@ -3806,14 +3834,14 @@
           r.yours || DESKTOP ? null : r.banned ? h("button", { type: "button", class: "small", onclick: () => unbanAccount(a) }, "Unban") : h("button", { type: "button", class: "small danger", onclick: () => banSheet(a) }, "Ban"),
           r.yours || DESKTOP ? null : h("button", { type: "button", class: "small danger", onclick: () => deleteAccount(r) }, "Delete"),
         ]);
-      })),
+      }),
     ]);
     if (operator.appeals?.length) {
       const titles = new Map(named.accounts.map((a) => [a.row.ref, a]));
       panel.append(h("h3", { class: "subgroup" }, "Appeals"));
       // On a computer a golem could read an appeal, a stranger's text: the words and Unban stay in Mobile.
       if (DESKTOP) panel.append(h("p", { class: "note", id: "appeals-in-mobile" }, "Read appeals and unban in Mobile."));
-      panel.append(h("ul", { class: "list", id: "appeals" }, operator.appeals.slice(0, 20).map((e) => {
+      panel.append(...pagedList("appeals", "Appeals", operator.appeals, (e) => {
         const a = titles.get(e.ref);
         return h("li", { "data-appeal": e.ref }, [
           h("div", { class: "grow" }, [
@@ -3823,31 +3851,31 @@
           ]),
           DESKTOP || !a ? null : h("button", { type: "button", class: "small", onclick: () => unbanAccount(a) }, "Unban"),
         ]);
-      })));
+      }));
     }
     if (operator.adminLog?.length) {
       const titles = new Map(named.accounts.map((a) => [a.row.ref, a.title]));
       const verb = { ban: "Banned", unban: "Unbanned", delete: "Deleted" };
       panel.append(h("h3", { class: "subgroup" }, "Ban log"));
-      panel.append(h("ul", { class: "list", id: "admin-log" }, operator.adminLog.slice(0, 20).map((e) => h("li", {}, [
+      panel.append(...pagedList("admin-log", "Ban log", operator.adminLog, (e) => h("li", {}, [
         h("div", { class: "grow" }, [
           h("span", { class: "rank-name" }, `${verb[e.action] || e.action} ${titles.get(e.ref) || "a deleted account"}`),
           h("span", { class: "note" }, `${ago(e.at)}${e.by ? ` · by ${e.by}` : ""}${e.reason ? ` · “${e.reason}”` : ""}`),
         ]),
-      ]))));
+      ])));
     }
     if (signupLink && Date.parse(signupLink.expiresAt) > Date.now()) {
       panel.append(linkRow(signupLink, `Sign-up link${signupLink.name ? ` for ${signupLink.name}` : ""}${signupLink.copied ? ", copied" : ""}: one new account, one use, until ${new Date(signupLink.expiresAt).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}`, "Sign-up link copied."));
     }
     if (named.links.length) {
       panel.append(h("h3", { class: "subgroup" }, "Sign-up links"));
-      panel.append(h("ul", { class: "list", id: "signup-links" }, named.links.map((l) => h("li", { "data-signup": l.link.id }, [
+      panel.append(...pagedList("signup-links", "Sign-up links", named.links, (l) => h("li", { "data-signup": l.link.id }, [
         h("div", { class: "grow" }, [
           nameButton(l.title, operatorActs && !DESKTOP ? () => labelSheet(l) : null),
           h("span", { class: "note" }, `${l.note ? `“${l.note}” · ` : ""}${l.line}`),
         ]),
         l.link.state === "open" && !DESKTOP ? h("button", { type: "button", class: "small danger", onclick: () => revokeSignup(l.link) }, "Revoke") : null,
-      ]))));
+      ])));
     }
     // Read only on a computer: a golem could read a link made there, so making, naming and deleting stay in Mobile.
     panel.append(DESKTOP ? h("p", { class: "note", id: "accounts-read-only" }, "Make, name and revoke sign-up links, and ban or delete accounts, in Mobile.") : h("div", { class: "row" }, [h("button", { type: "button", class: "small", id: "make-signup", onclick: () => labelSheet(null) }, "Make a sign-up link")]));
@@ -4881,8 +4909,14 @@
     if (!artifactCards || !artifacts) return;
     const { pinned, groups, shown, total, searching } = ArtifactList.groups(artifacts, { ...artifactFilters, query: artifactQuery });
     const several = artifacts.workshops.length > 1;
-    const nodes = pinned.length ? [h("h2", { class: "group artifact-pinned" }, `Pinned · ${pinned.length}`), ...pinned.map(({ w, item, snippet }) => artifactCard(w, item, snippet, several))] : [];
-    nodes.push(...groups.flatMap(({ w, entries }) => [h("h2", { class: "group" }, `${w.name} · ${entries.length}${w.online ? "" : " · offline"}`), ...entries.map(({ item, snippet }) => artifactCard(w, item, snippet))]));
+    const sections = [{ pinned: true, items: pinned }, ...groups.map(({ w, entries }) => ({ w, items: entries.map((entry) => ({ w, ...entry })) }))];
+    const page = ListPager.page("artifacts", sections, JSON.stringify([artifactFilters, artifactQuery.trim()]));
+    const nodes = page.groups.flatMap((group, i) => [
+      h("h2", { class: group.pinned ? "group artifact-pinned" : "group", ...(i ? {} : ListPager.top("artifacts")) }, group.pinned ? `Pinned · ${group.count}` : `${group.w.name} · ${group.count}${group.w.online ? "" : " · offline"}`),
+      ...group.items.map(({ w, item, snippet }) => artifactCard(w, item, snippet, group.pinned && several)),
+    ]);
+    const bar = ListPager.bar(h, page, "Artifacts", showArtifacts);
+    if (bar) nodes.push(bar);
     const none = searching ? `No artifacts match “${artifactQuery.trim()}”${artifactFilters.workshop || artifactFilters.kind ? " with these filters" : ""}.` : total ? "Nothing matches these filters." : "Claude artifacts your golems publish and the Markdown they write show here.";
     if (!shown) nodes.push(h("div", { class: "empty" }, [h("strong", {}, "No artifacts"), none]));
     artifactCards.replaceChildren(...nodes);
@@ -5028,7 +5062,12 @@
     if (waiting.note) list.append(h("p", { class: "note" }, waiting.note));
     const section = (title, items) => {
       if (!items.length) return;
-      list.append(h("h2", { class: "group" }, `${title} · ${items.length}`), ...items.map(waitingCard));
+      // Each section has its own pages, so a long Now leaves the people and Later in reach.
+      const key = `waiting:${title}`;
+      const page = ListPager.page(key, [{ items }]);
+      list.append(h("h2", { class: "group", ...ListPager.top(key) }, `${title} · ${items.length}`), ...page.groups.flatMap((group) => group.items.map(waitingCard)));
+      const bar = ListPager.bar(h, page, title, render);
+      if (bar) list.append(bar);
     };
     section("Now", waiting.now);
     for (const group of waiting.people) section(`Waiting on ${group.person}`, group.items);
@@ -5221,10 +5260,18 @@
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(t);
     }
-    for (const [name, items] of [...groups].sort(([a], [b]) => a.localeCompare(b))) list.append(h("h2", { class: "group" }, `${name} · ${items.length}`), ...items.map(taskCard));
+    taskGroups(list, [...groups].sort(([a], [b]) => a.localeCompare(b)));
     // While a workshop seals the list, an empty one is not "no tasks": the note above says what is happening.
     if (!shown.length && !tasks.seeding) list.append(h("div", { class: "empty" }, [h("strong", {}, "No tasks"), tasks.tasks.length ? "Nothing matches these filters." : "Add one here, on either desktop, or with gw task add."]));
     return list;
+  }
+
+  /** One page of the tasks under their headings ([[name, tasks]]), and the pager. */
+  function taskGroups(list, groups) {
+    const page = ListPager.page("tasks", groups.map(([name, items]) => ({ name, items })), JSON.stringify(taskFilters));
+    for (const [i, group] of page.groups.entries()) list.append(h("h2", { class: "group", ...(i ? {} : ListPager.top("tasks")) }, `${group.name} · ${group.count}`), ...group.items.map(taskCard));
+    const bar = ListPager.bar(h, page, "Tasks", render);
+    if (bar) list.append(bar);
   }
 
   /** Today: the operator's open tasks due today, then overdue, then urgent ones not yet due, each highest priority first. */
@@ -5239,11 +5286,8 @@
       ["Overdue", mine.filter((t) => t.due && t.due < today).sort((a, b) => b.due.localeCompare(a.due))],
       ["Urgent", mine.filter((t) => t.priority === "urgent" && (!t.due || t.due > today)).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"))],
     ];
-    for (const [name, items] of groups) {
-      if (!items.length) continue;
-      items.sort((a, b) => rank[a.priority] - rank[b.priority]);
-      list.append(h("h2", { class: "group" }, `${name} · ${items.length}`), ...items.map(taskCard));
-    }
+    for (const [, items] of groups) items.sort((a, b) => rank[a.priority] - rank[b.priority]);
+    taskGroups(list, groups);
     if (!groups.some(([, items]) => items.length) && !tasks.seeding) list.append(h("div", { class: "empty" }, [h("strong", {}, "Nothing due today"), "Nothing of yours is due today, overdue or urgent. Show: Open lists the rest."]));
     return list;
   }
@@ -5347,6 +5391,15 @@
   // #inbox (an older push or bookmark) lands on Fleet; #overlords (older links, pushes, docs) opens Settings; the desktop shows only Settings.
   const screenOf = (name) => (DESKTOP ? (DESKTOP_ADMIN ? "admin" : DESKTOP_REPORT ? "report" : "overlords") : name === "settings" ? "overlords" : name === "admin" ? (me?.operator ? "admin" : "fleet") : ["overlords", "artifacts", "tasks", "waiting", "start"].includes(name) ? name : "fleet");
 
+  /** This browser's localStorage, or null where reading it throws (storage blocked). */
+  function storage() {
+    try {
+      return localStorage;
+    } catch {
+      return null;
+    }
+  }
+
   function route() {
     stopReading();
     const hash = location.hash.replace(/^#/, "");
@@ -5355,7 +5408,11 @@
     const fromList = screen === "overlords" && !settingsPage;
     const was = settingsPage;
     if (screen !== "overlords") lastScreen = screen;
-    screen = screenOf(name);
+    // #work opens the Work screen this phone showed last (public/tab-groups.js); #waiting and #tasks open theirs and become it.
+    screen = screenOf(DESKTOP ? name : TabGroups.resolve(name, storage()));
+    if (!DESKTOP) TabGroups.remember(screen, storage());
+    // The entry says the screen shown, so Back to it never opens whichever Work screen was shown since.
+    if (!DESKTOP && screen !== name && Object.hasOwn(TabGroups.GROUPS, name)) history.replaceState(history.state, "", `#${screen}${hash.slice(path.length)}`);
     settingsPage = !DESKTOP && screen === "overlords" && SETTINGS_PAGES.some((p) => p.id === sub) ? sub : "";
     // Marked on the entry itself the first time it shows, so a reload or a later return never changes what is behind it.
     if (settingsPage && !history.state) history.replaceState({ underList: fromList }, "");

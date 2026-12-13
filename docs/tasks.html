@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tasks · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-G3VYflM5cZps3bxn/fmRS8izsEWzZvdJcsbu+CLY9I+jSEdZiVgXfxu5TTy5kbFT">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -17,7 +17,7 @@
     <p class="lede">Your to-do list, starting a golem from a task and confirming it is done.</p>
 <p>The Tasks page is your list of things to do, grouped by workspace. A task gets a number such as G-12.</p>
 <h2>Add and find</h2>
-<p>Type a title in &quot;New task&quot;, pick a workspace, priority and due date if you like, and press &quot;Add&quot;. The list shows open tasks. Filter it by workspace or status, or search it.</p>
+<p>Type a title in &quot;New task&quot;, pick a workspace, priority and due date if you like, and press &quot;Add&quot;. The list shows open tasks. Filter it by workspace or status, or search it. A long list comes in pages; a workspace's heading counts all its tasks, on every page (see &quot;Long lists&quot; in &quot;The Board&quot;).</p>
 <h2>Edit</h2>
 <p>Click a task's title, change the fields and press &quot;Save&quot;.</p>
 <div class="table"><table>
@@ -55,7 +55,7 @@
 </tbody>
 </table></div>
 <h2>Start a golem</h2>
-<p>Press &quot;Start golem&quot;. The golem gets the title and notes as its brief and starts in the task's workspace (General if it has none). The task changes to Doing. Write notes the golem can act on. See <a href="/docs/briefs.html">Writing a brief</a>.</p>
+<p>Press &quot;Start golem&quot;. The golem gets the title and notes as its brief and starts in the task's workspace (General if it has none), and in its project if it is part of one. The task changes to Doing. Write notes the golem can act on. See <a href="/docs/briefs.html">Writing a brief</a>.</p>
 <p>The button is missing if the task is closed, already has a golem, or belongs to a workspace this computer does not have.</p>
 <h2>Finish</h2>
 <p>A golem does not close your task. It says the work is done and shows why. Press &quot;Confirm done&quot; if you agree. &quot;Done&quot; closes a task yourself, and &quot;Reopen&quot; brings it back. Your Overlord can close one when you tell it to.</p>
@@ -74,6 +74,10 @@
 <tr>
 <td><code>gw task add &quot;&lt;title&gt;&quot;</code></td>
 <td>Adds a task</td>
+</tr>
+<tr>
+<td><code>gw task add &quot;&lt;title&gt;&quot; --project P-1</code></td>
+<td>Adds one to a project, in its workspace. See <a href="/docs/projects.html">Projects</a></td>
 </tr>
 <tr>
 <td><code>gw task list</code></td>

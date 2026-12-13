@@ -9,6 +9,7 @@ Golemworks suggests products from each repo's architecture map:
 - Repos that belong together, such as golemworks, golemworks-hub and golemworks-site, become one product.
 - A repo with several apps (folders under apps/ or services/) becomes one product per app, with the libraries that app uses. A library two apps share is in both.
 - Apps can sit one folder lower, as in an Nx monorepo. apps/browser/ehr (the web app) and apps/server/ehr (its server) share the name ehr, so they make one product with the libraries each uses. A folder inside an app, such as apps/web/functions, belongs to that app, and so does a function folder named after it, such as apps/lambda/admin-pre-token-generator for admin.
+- Apps that call each other over http, such as a web app and the api it calls, are suggested as one product, however many apps call in a ring.
 - An app's product holds the libraries its running code uses. Tests, seed files, mocks, stories, build configs and e2e projects don't count, and nothing is followed on through tools/ or scripts/, which touch every app's code. So a database library's seed script doesn't pull another app's database into this product.
 - A product is named after its app folder: apps/browser/order-desk is Order Desk, and a short name like ehr is written EHR.
 
@@ -28,7 +29,7 @@ In **Data flow** an arrow runs the way data moves, colored by how it moves (HTTP
 
 ## A product's picture
 
-Click a product to see it drawn: every part of its repos in one picture, each repo in its own color (the key above the picture says which). The picture is in bands: apps and UI on top, services in the middle, data and storage at the bottom, so an arrow from a part to one it uses mostly runs down. A dashed arrow is one repo calling another, such as the app talking to the hub, labeled with how (http, websocket). Click a part to open its repo. Below the picture you can add a repo to the product or remove one.
+Click a product to see it drawn: every part of its repos in one picture, each repo in its own color (the key above the picture says which). Under each part's name is what it does, or its folders until Claude has said; a part that is the whole repo says the whole repo. The picture is in bands: apps and UI on top, services in the middle, data and storage at the bottom, so an arrow from a part to one it uses mostly runs down. A dashed arrow is one repo calling another, such as the app talking to the hub, labeled with how (http, websocket). Click a part to open its repo. Below the picture you can add a repo to the product or remove one.
 
 ## A repo through the product's lens
 

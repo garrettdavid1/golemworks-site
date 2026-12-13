@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plans and Claude accounts · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-w3u3XMlkCi386QqTW+D7I0+u6E7JxnhoORCrdU7KBz0+oEMOkYcOp1ricvo9KmKE">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-G3VYflM5cZps3bxn/fmRS8izsEWzZvdJcsbu+CLY9I+jSEdZiVgXfxu5TTy5kbFT">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -32,7 +32,7 @@
 </tr>
 <tr>
 <td>5-hour window</td>
-<td>The 5-hour limit. Off by default: turn on &quot;Show the 5-hour usage window&quot; in Settings &gt; General</td>
+<td>The 5-hour limit, when your plan has one. Off by default: turn on &quot;Show the 5-hour usage window&quot; in Settings &gt; General</td>
 </tr>
 <tr>
 <td>Disk and Memory</td>
@@ -41,14 +41,19 @@
 </tbody>
 </table></div>
 <p>The mark on a plan bar is the even pace: where you would be if you spread use evenly. A bar turns amber when you are ahead of it and red at 95%. The numbers come from your golems, so a bar can be empty until a golem has replied. <code>gw usage</code> prints plan usage.</p>
+<p>With more than one Claude account, the bars sit under &quot;Accounts&quot;. Click it to show one line per account: its name, a small bar and the percent. Click it again for every bar. Golemworks remembers your choice. A line shows the week. With the 5-hour window turned on in Settings, it shows that one instead, marked &quot;5h&quot;, when it needs your attention more. Amber and red show there too. Point at a line for the full name and the exact numbers.</p>
+<p>An account no golem has used for 15 minutes is one gray line, also with &quot;Accounts&quot; open. It stays red when the account is at its limit. A &quot;–&quot; means nothing has been read since its week reset.</p>
 <p>At 90% usage, launches nobody asked for, such as scheduled ones, are refused. A launch you make yourself only warns.</p>
 <h2>More than one Claude account</h2>
-<p>Open Settings &gt; Claude accounts.</p>
+<p>Open Settings &gt; Claude accounts. The first account listed is the one you signed in to with plain <code>claude</code>, and it stays that one whichever golem restarts Golemworks.</p>
 <ol>
 <li>Choose &quot;Add a Claude account&quot; and give it a name.</li>
 <li>A tab opens. Sign in there.</li>
-<li>Check that the account says &quot;signed in&quot;.</li>
+<li>Check that the account says &quot;signed in&quot;, and that the plan next to it is the one you meant.</li>
 </ol>
+<p>Each account shows whose plan it is on, such as &quot;Personal plan, Max 20x&quot; or &quot;Acme, Team plan&quot;. You see it in Settings, in <code>gw account list</code>, where you pick an account for a launch, and when you point at an account's name. &quot;Same plan as&quot; means two accounts are signed in to one plan, so they share its limit.</p>
+<p>If an account is signed in to a different plan later, Golemworks tells you and its usage bars start over. It checks once an hour, or when you choose &quot;Check sign-in&quot;.</p>
+<p>Each account has its own usage. Its weekly and 5-hour numbers are on its row in Settings, and <code>gw usage</code> prints a block per account headed by its plan, with &quot;off&quot; where it is. The sidebar shows the accounts that are on; one you turn off leaves it once its last golem ends. Mobile shows each account's bars and whether it is a personal or a company plan, never the organization's name.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -77,8 +82,18 @@
 <td>Remove an added account</td>
 <td>Remove. It signs out and moves that account's folder aside</td>
 </tr>
+<tr>
+<td>Add an account for one plan of your login</td>
+<td>Add a Claude account, pick Personal plan or Company plan, then pick that plan on Claude's sign-in page; or <code>gw account add &lt;name&gt; --plan personal</code></td>
+</tr>
+<tr>
+<td>Stop new golems on an account</td>
+<td>&quot;Turn off&quot;, then click again; or <code>gw account off &lt;name&gt;</code>, or ask the Overlord. &quot;Turn on&quot; or <code>gw account on &lt;name&gt;</code> turns it back on</td>
+</tr>
 </tbody>
 </table></div>
+<p>An account that is off keeps its sign-in and usage. Launches, workspaces and routines set to it are refused with the reason, and nothing moves to it. Golems already on it finish their work there, and &quot;Move them to&quot; moves them to the default account now. The default account stays on until you make another the default. An account you add that turns out to be a company plan starts off, so you turn it on when you want it.</p>
+<p>If a sign-in lands on another plan than the one you picked, or on another organization than an added account was on, Settings says so: &quot;This signed in to Acme (Team plan), not your personal plan&quot;. Nothing new starts on that account until you choose &quot;Sign in again&quot; or &quot;Keep Acme&quot; (<code>gw account keep &lt;name&gt;</code>). Golems already on it keep working.</p>
 <p>Golemworks does not switch accounts on its own unless you ask it to. You can set &quot;At N% weekly, move everything to&quot; an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it.</p>
 <p>Tick &quot;Automatic&quot; on that rule (or add <code>--auto</code> to <code>gw account failover</code>) to skip the tap. Past the percent, each golem on the account moves, including golems in workspaces set to it. Each moves to the other account when it next gets work. A golem never moves in the middle of a turn or while a deploy runs in the background. New launches that would start on the account start on the other one. After the account's week resets, golems go back the same way. The Overlord is told when each happens.</p>
 <p>Check two settings on each account:</p>
