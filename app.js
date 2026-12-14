@@ -3828,10 +3828,10 @@
         return h("li", { "data-account": String(r.account) }, [
           h("div", { class: "grow" }, [
             nameButton(a.title, a.name && !DESKTOP ? () => labelSheet(a) : null),
-            a.name ? h("span", { class: "note" }, `Account ${r.account} · ${a.joined}${a.note ? ` · “${a.note}”` : ""}`) : h("span", { class: "note" }, a.unopened ? `${a.joined} · its name opens on a device with the account key` : a.joined),
+            a.name || a.buyer ? h("span", { class: "note" }, `Account ${r.account} · ${a.joined}${a.note ? ` · “${a.note}”` : ""}`) : h("span", { class: "note" }, a.unopened ? `${a.joined} · its name opens on a device with the account key` : a.joined),
             h("span", { class: "note" }, `${r.workshops} computer${r.workshops === 1 ? "" : "s"} (${r.online} online) · ${r.passkeys} passkey${r.passkeys === 1 ? "" : "s"} · ${r.phones} with notifications · ${mb(r.bytes)} · ${r.encryption === "required" ? "" : `older account: encryption ${r.encryption} · `}${r.lastSeenAt ? `active ${ago(r.lastSeenAt)}` : "not active yet"}`),
             r.daysActive30 === undefined ? null : h("span", { class: "note usage" }, Invites.usageLine(r)),
-            r.email ? h("span", { class: "note" }, r.email) : null,
+            r.email && r.email !== a.title ? h("span", { class: "note" }, r.email) : null,
             r.banned ? h("span", { class: "note banned" }, `Banned ${ago(r.banned.at)}${r.banned.reason ? ` · “${r.banned.reason}”` : ""}`) : null,
           ]),
           a.nameable && operatorActs && !DESKTOP ? h("button", { type: "button", class: "small", onclick: () => labelSheet(a) }, "Name it") : null,
@@ -3895,7 +3895,8 @@
   function labelSheet(item) {
     const making = !item;
     const canSeal = Boolean(operatorActs);
-    const name = h("input", { type: "text", maxlength: String(Invites.NAME_MAX), placeholder: "Who is this for?", "aria-label": "Name", value: item?.name || "", autocomplete: "off", enterkeyhint: "next" });
+    // A bought account's Name it starts from its buyer's name, so one Save names it on the computer too.
+    const name = h("input", { type: "text", maxlength: String(Invites.NAME_MAX), placeholder: "Who is this for?", "aria-label": "Name", value: item?.name || item?.row?.buyerName || "", autocomplete: "off", enterkeyhint: "next" });
     const note = h("input", { type: "text", maxlength: String(Invites.NOTE_MAX), placeholder: "Note (optional)", "aria-label": "Note", value: item?.note || "", autocomplete: "off", enterkeyhint: "done" });
     const error = h("p", { class: "error", role: "status" });
     const submit = async () => {

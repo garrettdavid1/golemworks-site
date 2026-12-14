@@ -40,7 +40,9 @@ With the `flows.rerunCutChecks` setting on (it ships off), if golemd restarts wh
 
 ## Answer a gate
 
-The golem stops and its card shows the gate. It cannot approve its own gate.
+The golem stops and its card shows the gate. It cannot approve its own gate, and neither can another golem, except the Overlord or the golem that launched it.
+
+If that refuses a golem it should not, run `gw settings --gate-guard off` in a terminal outside Golemworks: any golem but the gate's own then answers it, and each one is logged. `gw settings --gate-guard on` puts the rule back. Only you can change it; a golem cannot.
 
 | Where | Approve | Send back |
 |---|---|---|

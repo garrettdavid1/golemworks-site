@@ -42,6 +42,10 @@
 <td>Run <code>gw doctor</code></td>
 </tr>
 <tr>
+<td>You turned on the walk helper, and now golemd's log keeps naming it, or a <code>gw</code> command is refused because golemd could not tell which program sent it</td>
+<td>Run <code>gw settings --walk-helper off</code> in a terminal outside Golemworks: golemd stops its PowerShell helper and finds the program the slower way, as before. It is off until you turn it on with <code>gw settings --walk-helper on</code>. Only you can change it; a golem cannot</td>
+</tr>
+<tr>
 <td>An update failed</td>
 <td>The app goes back to the previous version. Settings &gt; golemd shows the reason</td>
 </tr>
@@ -110,7 +114,7 @@
 </tr>
 <tr>
 <td>Tests or a build wait in a queue</td>
-<td>Only so many run at once. See the &quot;Heavy-job slots&quot; setting under Settings &gt; General. Short runs (up to 8 test files) and installs whose packages are already downloaded use a separate quick line, so they rarely wait behind long ones. After a few stuck jobs Golemworks lowers how many run at once for a while; <code>gw slot</code> says so, and <code>gw settings --heavy-floor 2</code> keeps that limit from dropping below two (it never goes above Heavy-job slots, and a second job still waits while memory is short). <code>gw settings --heavy 4</code> sets Heavy-job slots from the command line. At most two full test runs (<code>pnpm test</code> or <code>npm test</code> with nothing after it) go at once, so a third waits even with a slot free; <code>gw slot</code> marks it &quot;full-suite cap&quot;. <code>slots.fullSuites</code> in config.json changes that number. The heavy-job limit also drops while your virus scanner falls behind, when a file just written takes a second or more to read back, and <code>gw slot</code> names that as the reason.</td>
+<td>Only so many run at once. See the &quot;Heavy-job slots&quot; setting under Settings &gt; General. Short runs (up to 8 test files) and installs whose packages are already downloaded use a separate quick line, so they rarely wait behind long ones. After a few stuck jobs Golemworks lowers how many run at once for a while; <code>gw slot</code> says so, and <code>gw settings --heavy-floor 2</code> keeps that limit from dropping below two (it never goes above Heavy-job slots, and a second job still waits while memory is short). <code>gw settings --heavy 4</code> sets Heavy-job slots from the command line. At most two full test runs (<code>pnpm test</code> or <code>npm test</code> with nothing after it) go at once, so a third waits even with a slot free; <code>gw slot</code> marks it &quot;full-suite cap&quot;. <code>slots.fullSuites</code> in config.json changes that number. A second full test run from the same folder is refused at once with the run already going there, and a queued run whose golem's Claude session ended is dropped; both exit with 127 having run nothing, and the golem's resume message names a dropped run with its log. <code>gw settings --one-suite-per-folder off</code> or <code>--drop-gone-sessions off</code> turns either rule off at once. The heavy-job limit also drops while your virus scanner falls behind, when a file just written takes a second or more to read back, and <code>gw slot</code> names that as the reason.</td>
 </tr>
 <tr>
 <td>A test or build was ended as hung</td>
@@ -131,6 +135,10 @@
 <tr>
 <td>A golem's worktree lost its node_modules</td>
 <td>Its branch was merged and the golem sat idle for 30 minutes, so Golemworks freed that disk space. The files you changed are still there. Run <code>gw worktree add &lt;name&gt;</code> again to reinstall. <code>gw worktree free-merged &lt;golem&gt;</code> frees them right away</td>
+</tr>
+<tr>
+<td>A Claude pane opened by hand, by a script or a golem, is refused with &quot;only the operator opens a Claude pane by hand&quot;</td>
+<td>Golems start with <code>gw launch</code>. It happens only with the pane guard on. If a tool of yours needs it, run <code>gw settings --pane-guard off</code> in a terminal outside Golemworks: any caller opens one again, as before, and each one is logged. <code>gw settings --pane-guard on</code> puts the rule back. Only you can change it; a golem cannot</td>
 </tr>
 <tr>
 <td>A golem says it can't share how Golemworks is built</td>

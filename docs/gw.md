@@ -73,6 +73,10 @@ A flow's gate can wait on reviewers too: see "Flows and gates".
 
 The hub's copy has numbers and kinds of job only: no golem names, commands, file paths or error text. Process lists and alerts stay on their own computer, so run `gw analytics machine` there for those.
 
+## See how long work takes to merge
+
+`gw analytics cycle` shows, for pull requests merged in the last 7 days, how long the work took per flow: from the task being created, from the golem starting, and from the pull request opening, each to the merge. Each column gives how many pull requests it counted, the median and the slowest tenth, in hours. A task time is there only when the golem's brief named its task (`Task: G-123`). Add `--days 30` to look further back, or `--json` for the raw numbers. The Monday factory review reports the same numbers.
+
 ## See how long reviews take
 
 `gw analytics reviews` shows, for merged pull requests your golems worked on or linked in the last 30 days, how long each reviewer took from being asked to review to sending their review. It lists each pull request and each reviewer's median and slowest times, and who never reviewed before the merge. Add `--days 90` to look further back, or `--json` for the raw numbers.
@@ -172,3 +176,5 @@ Golems use many more commands among themselves. You can ignore those.
 ## Commands only you can run
 
 Some commands are yours alone, a few of them your Overlord's too: changing Claude accounts, Chat, notes, the calendar, approving routines, closing your tasks. gw proves they come from you with a key Golemworks keeps for you and never gives a golem. It works in any terminal you open yourself, and in a terminal tab you open in the Golemworks window. The same command run by a golem, a routine's command or a Claude Code session is refused with "no operator proof". Run it from your own terminal or do it in the window. A terminal tab or a Golemworks window opened before this check came in does not count: open a new tab, or restart the app.
+
+Only you, your Overlord and a golem itself type into that golem's terminal. If that refuses something it should not, `gw settings --typing-guard off` lets any caller type into a golem again, and each time is logged. `gw settings --typing-guard on` puts the rule back. Only you can change it; a golem cannot. Your own terminal tabs stay yours either way.

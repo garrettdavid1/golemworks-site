@@ -44,4 +44,5 @@ To hide some workspaces' tasks on this computer, use Settings > General, "Task w
 | `gw task list` | Lists tasks |
 | `gw task show <key>` | Shows one |
 | `gw task start <key>` | Starts a golem on it |
+| `gw task add "<title>" --thread <n>` | Adds one that came from Chat thread #n: a golem started on it posts its progress there. See "The Overlord and Chat" |
 | `gw task done <key>` | Closes it |

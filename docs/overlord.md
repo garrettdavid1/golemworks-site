@@ -16,6 +16,8 @@ When a golem's pull request has passed its checks and the golem is only waiting 
 | You | It is on Waiting on you without your OK, or the golem says it is waiting for you | Nothing is sent |
 | A teammate | GitHub is still waiting for their review, or the golem names them | Nothing is sent |
 
+When a golem reports a pull request ready with the commit it checked (`ready: gw:638 ... at 1a2b3c4d`), Golemworks remembers that commit. A merge of that pull request is then refused if new commits were pushed since, so a fix pushed a minute before the merge is never merged unchecked; the golem checks the new commit and reports ready again. To turn this check off, set `merge.headCheck` to false in Golemworks' `config.json`; it applies at once, with no restart.
+
 Each batch of reports the Overlord gets also lists them. To see the list yourself, run `gw pr waiting` (add `--refresh` to read GitHub now). To change the 60 minutes, set `orchestrator.readyPrMinutes` in Golemworks' `config.json` and restart golemd; 0 sends no message.
 
 ## Chat
@@ -111,6 +113,12 @@ While a thread or the Threads list is still loading, the panel shows the Golemwo
 **Threads**, beside Terminal and Waiting at the top of the Overlord's Chat, lists every thread with replies, newest reply first: its title, its newest reply, how many replies and when. A small, low-cost model (Claude Haiku, on your own Claude sign-in) writes each title once, a few seconds after the first reply; until then, or if it can't, the thread shows its first message instead. Hover a title to see the first message. To turn titles off, set `"chat": { "threadTitles": false }` in config.json. Its count is how many threads have replies you haven't seen. Click a thread to open it; opening one marks it read here and on your phone. Above the list, pick **Latest message** to put the thread with the newest message on top, or **Newest thread** to put the most recently started one there, and click **Unread only** to see just the threads with replies you haven't read; click it again to see them all. Golemworks remembers your choice on this computer. To come back to a thread later, point at any message in it and click **Mark unread**: the thread closes and shows as unread, here and on your phone, until you open it again. If the thread is open on your phone at that moment, that counts as opening it. Mark unread shows only in a thread that has replies.
 
 When you send a message in the main chat, the Overlord's answer goes in that message's thread, with its notes and any question it asks you: your message shows how many replies it has, so each conversation stays together. Reports from golems stay in the main chat. When the Overlord later answers something you asked, or asks you a question about it, the answer or question goes in that thread, even while it's working on a golem's report; what it says after you answer lands there too.
+
+### Golem progress in your thread
+
+When the Overlord starts a golem for something you asked in a thread, that golem's progress shows in the same thread, so you don't have to ask how it's going. You get one short line when it starts, when it opens a pull request (with its link), when the pull request is merged, when it is waiting on you or the Overlord or is blocked (with the reason; a wait on CI or another golem stays out), and when it is done (with what it did). Each line shows once; test runs and smaller steps stay out of it. A golem started for no thread posts nothing there.
+
+The Overlord fills this in for you. To pick the thread yourself, start the golem with `gw launch --thread <n>`, or file the task with `gw task add "<title>" --thread <n>`: a golem started on that task posts in that thread. The number is the one a thread's header shows. To turn the lines off, run `gw settings --golem-milestones off` (`on` turns them back on).
 
 ### Thumbs-up
 

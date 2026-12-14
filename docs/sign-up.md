@@ -8,7 +8,7 @@ If you bought Golemworks at golemworks.app, the page you land on after paying sh
 
 ## What the person who sent your link sees
 
-The person who runs your hub sees when your account was made and last active, on how many of the last 7 and 30 days it was used, how many times it signed in this week, how many computers, phones and passkeys it has, how much it stores, and how many recordings it made today with the microphone. They also see the name they gave your link, and if you bought Golemworks, the email you bought it with. They never see what you do in Golemworks: no messages, chats, tasks, files, golem or computer names, and not your Claude account. The sign-up page and Settings > Account say this too.
+The person who runs your hub sees when your account was made and last active, on how many of the last 7 and 30 days it was used, how many times it signed in this week, how many computers, phones and passkeys it has, how much it stores, and how many recordings it made today with the microphone. They also see the name they gave your link, and if you bought Golemworks, the name and email you bought it with. They never see what you do in Golemworks: no messages, chats, tasks, files, golem or computer names, and not your Claude account. The sign-up page and Settings > Account say this too.
 
 ## Create your account
 
@@ -105,14 +105,14 @@ The admins see your appeal with the reason for the suspension. You can send thre
 
 ## Running the hub: Admin
 
-If you run the hub, Mobile has an Admin tab, and the desktop app an Admin page in the sidebar, that only your account sees. It lists every account: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the email it was bought with. The desktop app's Admin page has four sections on the left:
+If you run the hub, Mobile has an Admin tab, and the desktop app an Admin page in the sidebar, that only your account sees. It lists every account: when it joined and was last active, its computers, phones and passkeys, its recordings today, the name you gave its link, and for a bought account, the name and email it was bought with. In Mobile a bought account you have not named shows its buyer's name (or email, if the purchase had no name) in place of "Account 5", and its Name it starts from that name: save it, and the desktop's Admin page shows the name too. The desktop app's Admin page has four sections on the left:
 
 - **Accounts**: a table with one row per account: its name (or "Account 2"), whether it is active or banned, when it joined and was last seen, its computers (and how many are online), phones and passkeys, how many of the last 30 days it was active, and the storage it uses. Press a column's heading to sort by it, pick Active or Banned to filter, and type in the search box to find an account by name, note or number.
 - **Sign-up links**: every link with its name, state (open, used, revoked or expired), when it was made, when it was used or runs out, and the account it made.
 - **Ban log**: each ban, unban and delete, when, which account, and which of your devices did it.
 - **Site traffic**: visits to your public site (golemworks.app), counted by your own hub without cookies. Pick Today, 7 days or 30 days to see visitors and page views, a bar for each day, and the top pages, the sites that linked to you, `utm_source` and `utm_campaign` from your links, countries and devices. A visitor counts once a day, so someone who comes back another day counts again. Countries come from the browser's time zone, never its internet address. Nothing is counted from a browser that asks not to be tracked. Days run midnight to midnight UTC.
 
-The desktop page shows no ban reasons, emails or appeal words: a golem can read what is on the desktop, so those stay in Mobile. Press "Refresh" at the top to read the hub again.
+The desktop page shows no ban reasons, buyers' names or emails, or appeal words (a bought account you have not named says so): a golem can read what is on the desktop, so those stay in Mobile. Press "Refresh" at the top to read the hub again.
 
 The desktop's buttons send the action to your phone. Ban, Unban, Revoke and "New sign-up link" each ask first on the page; press "Send to phone" and your phone gets a notification. Tap it: Mobile opens Admin on that account or link with its button ready, and you confirm with Face ID there. Nothing changes until you do. The hub refuses these actions from a computer, so a golem on it can never ban an account or make a sign-up link. If no phone gets your notifications, the page says so: turn them on in Mobile under Settings > General.
 
