@@ -400,6 +400,17 @@ button.routine-name { background: none; border: 0; padding: 0; color: inherit; f
 .rank-item .grow { display: flex; flex-direction: column; gap: 2px; }
 .rank-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .move { width: 36px; min-height: 36px; padding: 0; font-size: 0.875rem; }
+/* Projects (Work's third screen): rank-list rows with the workspace as a quiet tag beside the name. */
+.segments.projects-sort button { min-height: 36px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.segments.projects-sort button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, var(--panel-raised)); color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.project-row { padding-left: 8px; }
+.project-row:has(.handle) { padding-left: 4px; }
+.project-row .grow { min-width: 0; }
+.project-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.project-top .rank-name { flex: 0 1 auto; min-width: 0; }
+.project-ws { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.project-list + .project-group, .project-list + .send-errors + .project-group { margin-top: 14px; }
+.project-group { margin-bottom: 6px; }
 .code { font-family: var(--mono); font-size: 1.875rem; font-weight: 800; letter-spacing: 0.08em; text-align: center; padding: 8px 0 2px; user-select: all; -webkit-user-select: all; }
 .list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 /* The workshop link's rules, under its switch. */

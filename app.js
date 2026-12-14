@@ -716,6 +716,7 @@
     if (screen === "artifacts") loadArtifacts();
     if (screen === "tasks") loadTasks();
     if (screen === "waiting") loadWaiting();
+    if (screen === "projects") loadProjects();
   }
 
   /** A render nobody asked for (a poll, a motion ending): skipped mid-drag or while a picker is open, so neither is torn away. */
@@ -790,10 +791,10 @@
     const page = screen === "overlords" ? SETTINGS_PAGES.find((p) => p.id === settingsPage) : null;
     const adminTab = tabs.querySelector('[data-screen="admin"]');
     if (adminTab) adminTab.hidden = !me?.operator;
-    title.textContent = DESKTOP ? (DESKTOP_ADMIN ? "Admin" : DESKTOP_REPORT ? "Report a bug" : "Account") : page?.name || (group && TabGroups.GROUPS[group].name) || { admin: "Admin", fleet: "Fleet", overlords: "More", artifacts: "Artifacts", tasks: "Tasks", waiting: "Waiting on you", start: "Set up your computer" }[screen];
+    title.textContent = DESKTOP ? (DESKTOP_ADMIN ? "Admin" : DESKTOP_REPORT ? "Report a bug" : "Account") : page?.name || (group && TabGroups.GROUPS[group].name) || { admin: "Admin", fleet: "Fleet", overlords: "More", artifacts: "Artifacts", tasks: "Tasks", waiting: "Waiting on you", projects: "Projects", start: "Set up your computer" }[screen];
     document.getElementById("back").hidden = !page;
     document.querySelector(".brand-mark").hidden = Boolean(page);
-    const view = { admin: adminView, report: reportView, fleet: fleetView, overlords: overlordsView, artifacts: artifactsView, tasks: tasksView, waiting: waitingView, start: startView }[screen]();
+    const view = { admin: adminView, report: reportView, fleet: fleetView, overlords: overlordsView, artifacts: artifactsView, tasks: tasksView, waiting: waitingView, projects: projectsView, start: startView }[screen]();
     main.replaceChildren(...[].concat(group ? groupSwitch(group) : [], view));
     // Cards scrolled out of view stand still, as on the desktop.
     const board = document.getElementById("board");
@@ -3577,7 +3578,7 @@
         h("button", { class: "move", type: "button", "aria-label": `Move ${w.name} up`, disabled: i === 0, onclick: () => move(w.id, -1) }, "▲"),
         h("button", { class: "move", type: "button", "aria-label": `Move ${w.name} down`, disabled: i === feed.workshops.length - 1, onclick: () => move(w.id, 1) }, "▼"),
       ]);
-      dragOn(item, list);
+      dragOn(item, list, (order) => order.join() !== feed.workshops.map((w) => w.id).join() && saveOrder(order));
       return item;
     });
     list.append(...items);
@@ -3601,8 +3602,8 @@
     saveOrder(order);
   }
 
-  /** Drag by the handle (touch or mouse): the item follows the finger and the list reorders under it. */
-  function dragOn(item, list) {
+  /** Drag by the handle (touch or mouse): the item follows the finger and the list reorders under it; drop(order) gets each row's data-id or data-key as they lie. */
+  function dragOn(item, list, drop) {
     const handle = item.querySelector(".handle");
     handle.addEventListener("pointerdown", (down) => {
       down.preventDefault();
@@ -3630,8 +3631,7 @@
         item.classList.remove("dragging");
         dragging = false;
         item.style.transform = "";
-        const order = [...list.children].map((n) => n.dataset.id);
-        if (order.join() !== feed.workshops.map((w) => w.id).join()) saveOrder(order);
+        drop([...list.children].map((n) => n.dataset.id || n.dataset.key));
       };
       handle.addEventListener("pointermove", onMove);
       handle.addEventListener("pointerup", onUp, { once: true });
@@ -5392,8 +5392,97 @@
     loadTasks();
   }
 
+  // ---------- projects ----------
+
+  // Each encrypted workshop's open projects as this device opened them: { open, projects }, { problem } or null (none sent yet).
+  let projects = null; // { [workshopId]: ... }
+  let projectsAsk = 0;
+
+  /** Fetches and opens every encrypted workshop's Projects record; a plaintext workshop sends none, so it is not asked. */
+  async function loadProjects() {
+    if (!feed) return;
+    const ask = ++projectsAsk;
+    const got = {};
+    const keyed = feed.workshops.filter((w) => sealedWorkshop(w.id));
+    try {
+      await Promise.all(keyed.map(async (w) => {
+        const record = await api("GET", `/api/projects/${encodeURIComponent(w.id)}`);
+        got[w.id] = sealed ? await sealed.projects(feed.accountId, w.id, record) : { problem: "Mobile here cannot open encrypted lists" };
+      }));
+    } catch (error) {
+      if (error.status === 401) return start();
+      for (const w of keyed) got[w.id] ||= { problem: error.message };
+    }
+    // A later fetch (a move's new order) wins over one begun before it.
+    if (ask !== projectsAsk) return;
+    projects = got;
+    if (screen === "projects") quietRender();
+  }
+
+  /** Priority | Workspace, kept on this phone (public/projects-list.js). */
+  function projectsSort(sort) {
+    const pick = (value, label) => h("button", { type: "button", "aria-pressed": String(sort === value), onclick: () => (ProjectsList.keepSort(storage(), value), render()) }, label);
+    return h("div", { class: "segments projects-sort", role: "group", "aria-label": "Sort projects" }, [pick("priority", "Priority"), pick("workspace", "Workspace")]);
+  }
+
+  function projectsView() {
+    if (!feed || !projects) return loading();
+    const sort = ProjectsList.sortOf(storage());
+    const out = h("div", { class: "cards projects" }, [projectsSort(sort)]);
+    const keyed = feed.workshops.filter((w) => sealedWorkshop(w.id));
+    const plain = feed.workshops.filter((w) => !sealedWorkshop(w.id));
+    // No workshop picker on Work's screens: with several, each one's list under its name.
+    for (const w of keyed) {
+      const got = projects[w.id];
+      const key = `projects:${w.id}`;
+      if (keyed.length > 1) out.append(h("h2", { class: "group" }, w.name));
+      if (!got) out.append(h("p", { class: "note" }, `${w.name} has not sent its projects yet${w.online === false ? "; it is offline" : ""}.`));
+      else if (got.problem) out.append(h("p", { class: "note" }, `Projects from ${w.name} did not open: ${got.problem}.`));
+      else if (!got.projects.length) out.append(h("div", { class: "empty" }, [h("strong", {}, "No open projects"), "Projects made on the desktop or with gw project show here in priority order."]));
+      else {
+        if (w.online === false) out.append(h("p", { class: "note" }, `${w.name} is offline: this is the order it sent last, and projects move again once it is back.`));
+        out.append(...ProjectsList.list(h, got.projects, {
+          sort,
+          movable: w.online !== false,
+          onStep: (p, by) => moveProject(w, ProjectsList.step(p, by)),
+          drag: (item, list) => dragOn(item, list, (order) => {
+            const move = ProjectsList.dropped(got.projects, item.dataset.key, order);
+            if (move) moveProject(w, move);
+            else render();
+          }),
+        }), errorSlot(key));
+      }
+    }
+    // Sealed only, from the first day: a workshop that is not encrypted sends no list (as the Overlord's chat and the / list).
+    if (plain.length) {
+      const names = plain.length === 1 ? `${plain[0].name} isn't` : plain.length === 2 ? `${plain[0].name} and ${plain[1].name} aren't` : `${plain.length} workshops aren't`;
+      out.append(h("p", { class: "note projects-plain" }, [`${names} encrypted yet. Projects come to Mobile only encrypted, so the hub never reads them. `, h("a", { href: "#settings/account" }, "Set up encryption")]));
+    }
+    if (!feed.workshops.length) out.append(h("div", { class: "empty" }, [h("strong", {}, "No workshop paired"), "Pair a computer in Settings > Mobile; its projects show here once it is encrypted."]));
+    return out;
+  }
+
+  /** A drag or an arrow (Face ID): sealed for the workshop, which moves it unless the order changed since this list showed; the new order comes in its next record. */
+  async function moveProject(w, move) {
+    const key = `projects:${w.id}`;
+    clearError(key);
+    try {
+      const acts = await sealerFor(w.id);
+      if (!acts) throw new Error("Projects move only encrypted, and this device can't encrypt for that workshop yet. Nothing was sent");
+      // Built once: a passkey check covers this exact body, so the resend must match it.
+      const body = Acts.projectMove(acts, w.id, move);
+      const out = await withFaceId(() => api("POST", `/api/workshops/${encodeURIComponent(w.id)}/project-priority`, body));
+      if (out.unconfirmed) toast("Sent; the workshop has not confirmed it yet");
+    } catch (error) {
+      sayError(key, error.message);
+    }
+    // On any answer, the list again: the new order, or after a refusal the order as it is now.
+    await loadProjects();
+    render();
+  }
+
   // #inbox (an older push or bookmark) lands on Fleet; #overlords (older links, pushes, docs) opens Settings; the desktop shows only Settings.
-  const screenOf = (name) => (DESKTOP ? (DESKTOP_ADMIN ? "admin" : DESKTOP_REPORT ? "report" : "overlords") : name === "settings" ? "overlords" : name === "admin" ? (me?.operator ? "admin" : "fleet") : ["overlords", "artifacts", "tasks", "waiting", "start"].includes(name) ? name : "fleet");
+  const screenOf = (name) => (DESKTOP ? (DESKTOP_ADMIN ? "admin" : DESKTOP_REPORT ? "report" : "overlords") : name === "settings" ? "overlords" : name === "admin" ? (me?.operator ? "admin" : "fleet") : ["overlords", "artifacts", "tasks", "waiting", "projects", "start"].includes(name) ? name : "fleet");
 
   /** This browser's localStorage, or null where reading it throws (storage blocked). */
   function storage() {
@@ -5434,6 +5523,7 @@
     if (screen === "artifacts") loadArtifacts();
     if (screen === "tasks") loadTasks();
     if (screen === "waiting") loadWaiting();
+    if (screen === "projects") loadProjects();
     render();
     if (settingsPage !== was || screen === "start") main.scrollTop = 0;
     main.focus({ preventScroll: true });
@@ -5539,6 +5629,8 @@
     // The Orchestrator's Quiet feed changed: only an open chat fetches it.
     events.addEventListener("quiet", quietMissed);
     events.addEventListener("quiet", () => quietArrived().catch(() => {}));
+    // A workshop sent a new Projects list (after a move, the new order): an open Projects screen fetches it.
+    events.addEventListener("projects", () => screen === "projects" && loadProjects());
   }
 
   /** A stream refused once (the hub answering 502 mid-release) is closed for good and never retries: a poll that gets through opens a new one. */

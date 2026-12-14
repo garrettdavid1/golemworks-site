@@ -44,19 +44,27 @@ Your Overlord changes the criteria only when you say so, and notes your words in
 
 ## The Projects page
 
-Projects in the sidebar, under Waiting on you, lists every project. A row has its name, workspace and description, then:
+Projects in the sidebar, under Waiting on you, lists every project. A row has its name and description, then:
 
 | Column | What it says |
 |---|---|
 | Priority | Its place among every open project, in every workspace. 1 is first |
+| Workspace | The workspace it belongs to |
 | Done when | How many criteria are met. Under the description is the first one not met yet |
 | Next due | The soonest date. Red when it has passed, with how many are late |
 | Needs you | What waits on you, your dated tasks and the project's deadlines, together |
 | Running | How many of its golems are running |
 
-The order is the priority, and it runs across workspaces: a project in one workspace can sit between two of another workspace's. The page shows each workspace's projects together, with their numbers from that one order, so a gap in a workspace's numbers is where another workspace's projects sit. To change the order, drag a project up or down among its workspace's projects, use its ↑ and ↓ buttons, or press Alt+Up or Alt+Down on its row: it takes the place of the next project of its workspace. At the top or bottom of its workspace's projects, ↑ and ↓ move it one place in the whole order, past the other workspace's project next to it. The others move over, so the numbers always run from 1 with none missing. A new project goes last.
+The order is the priority, and it runs across workspaces: a project in one workspace can sit between two of another workspace's. The others move over when one moves, so the numbers always run from 1 with none missing. A new project goes last.
 
-Click a row to open its project, or a column to sort by it. Sorted by another column, projects cannot be moved: click Priority to go back. Active, Finished and Canceled are tabs, and a paused project is under Active with its priority. The page keeps itself up to date.
+The Active tab is one list of every workspace's projects. Click the **Priority** or **Workspace** column to sort by it:
+
+- **Sorted by priority** (the default), drag a project above or below any other, whatever its workspace, use its ↑ and ↓ buttons, or press Alt+Up or Alt+Down on its row: ↑ and ↓ move it one place.
+- **Sorted by workspace**, each workspace's projects sit together, in priority order, with their numbers from the one order, so a gap in a workspace's numbers is where another workspace's projects sit. Drag a project among its workspace's projects, or use ↑ and ↓: it takes the place of the next project of its workspace. At the top or bottom of its workspace's projects, ↑ and ↓ move it one place in the whole order, past the other workspace's project next to it.
+
+With one workspace picked in the menu above the list, it shows only that workspace's projects and moves them as when sorted by workspace. The page remembers the sort and the workspace picked on this computer.
+
+Click a row to open its project, where its priority shows as, for example, "Priority 4 of 10". Sorted by another column, projects cannot be moved: click Priority or Workspace to go back. Active, Finished and Canceled are tabs, and a paused project is under Active with its priority. The page keeps itself up to date.
 
 ## A project's page
 
