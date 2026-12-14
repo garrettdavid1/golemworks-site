@@ -132,6 +132,27 @@ The Overlord is always on: Golemworks keeps one running for you. Settings > Over
 |---|---|
 | Name | What you call it |
 | Starts in | The folder it works in |
+| Top projects to keep moving | How many of your highest-priority projects it keeps moving (3 by default) |
+| Ask me for decisions on the top projects | Whether it asks you again for a decision a top project waits on (on by default), how often and the quiet hours |
+
+### Keep the top projects moving
+
+Golemworks watches your top projects by priority, 3 by default. Change the count in Settings > Overlord, from 1 to 10.
+
+- **Nothing moving.** When a top project has had no golem working for 30 minutes and nothing waits on you, the Overlord is told to launch its next step or ask you what blocks it. A parked golem, or one waiting on you, does not count as working. One waiting on CI, a merge or another golem does. The same project comes up again at most every 2 hours. Paused projects are skipped.
+- **Your decisions.** While "Ask me for decisions on the top projects" is on, the Overlord asks you again for one decision a top project waits on, each interval (every hour, 3 hours, 6 hours or once a day; 3 hours by default). It asks one question at a time, with the project, its priority and what the decision is about. The highest-priority project comes first, then the next one you have not answered. A decision you answer, or a project where a golem starts working, drops out at once.
+- **Quiet hours.** No decision asks between these times, 21:00 to 08:00 by default. They may cross midnight. Clear both times for none. The nudges to launch the next step still come at night, since golems work overnight.
+
+From a terminal:
+
+```
+gw settings project-asks-top 5
+gw settings project-asks on
+gw settings project-asks-every 6h
+gw settings project-asks-quiet 22:00-07:00
+```
+
+`project-asks off` turns the asks off, and `project-asks-quiet none` drops the quiet hours. Each change applies at once.
 
 To start over, close the Overlord's tab and choose "Start a fresh Overlord": its conversation ends and a fresh one starts at once. Your golems and tasks stay.
 

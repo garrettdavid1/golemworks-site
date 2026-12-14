@@ -193,8 +193,30 @@
 <td>Starts in</td>
 <td>The folder it works in</td>
 </tr>
+<tr>
+<td>Top projects to keep moving</td>
+<td>How many of your highest-priority projects it keeps moving (3 by default)</td>
+</tr>
+<tr>
+<td>Ask me for decisions on the top projects</td>
+<td>Whether it asks you again for a decision a top project waits on (on by default), how often and the quiet hours</td>
+</tr>
 </tbody>
 </table></div>
+<h3>Keep the top projects moving</h3>
+<p>Golemworks watches your top projects by priority, 3 by default. Change the count in Settings &gt; Overlord, from 1 to 10.</p>
+<ul>
+<li><strong>Nothing moving.</strong> When a top project has had no golem working for 30 minutes and nothing waits on you, the Overlord is told to launch its next step or ask you what blocks it. A parked golem, or one waiting on you, does not count as working. One waiting on CI, a merge or another golem does. The same project comes up again at most every 2 hours. Paused projects are skipped.</li>
+<li><strong>Your decisions.</strong> While &quot;Ask me for decisions on the top projects&quot; is on, the Overlord asks you again for one decision a top project waits on, each interval (every hour, 3 hours, 6 hours or once a day; 3 hours by default). It asks one question at a time, with the project, its priority and what the decision is about. The highest-priority project comes first, then the next one you have not answered. A decision you answer, or a project where a golem starts working, drops out at once.</li>
+<li><strong>Quiet hours.</strong> No decision asks between these times, 21:00 to 08:00 by default. They may cross midnight. Clear both times for none. The nudges to launch the next step still come at night, since golems work overnight.</li>
+</ul>
+<p>From a terminal:</p>
+<pre><code>gw settings project-asks-top 5
+gw settings project-asks on
+gw settings project-asks-every 6h
+gw settings project-asks-quiet 22:00-07:00
+</code></pre>
+<p><code>project-asks off</code> turns the asks off, and <code>project-asks-quiet none</code> drops the quiet hours. Each change applies at once.</p>
 <p>To start over, close the Overlord's tab and choose &quot;Start a fresh Overlord&quot;: its conversation ends and a fresh one starts at once. Your golems and tasks stay.</p>
 <h3>Short replies</h3>
 <p>The Overlord keeps its Chat replies short. When it finishes a reply, Golemworks checks it and sends it back for a rewrite when it is over 70 words, names a ticket as plain text (like golemworks#477) instead of a link, or has more than five list lines. Only the rewrite reaches Chat, on the desktop and in Mobile, and your phone gets one notification for it. The same goes for anything else that sends the Overlord's reply back before it finishes. Because of that check, the Overlord's last reply in a turn shows when the turn finishes, a few seconds after it writes it. Its questions to you have the same word limit, checked before they show. After two rewrites in one turn the reply goes through as it is.</p>

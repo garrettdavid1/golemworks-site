@@ -8,7 +8,7 @@ Golemworks is a desktop app that runs several Claude Code sessions at once and s
 |---|---|
 | Golem | One Claude Code session that Golemworks started, with its own terminal |
 | Board | The main screen, one card per golem |
-| Overlord | One golem that is always on and manages the others. Start here: tell it what you want done. It starts when setup finishes, and Settings > Overlord renames it |
+| Overlord | One golem that is always on and manages the others. Start here: tell it what you want done. It starts when setup finishes. It keeps your top 3 projects moving and asks you for their decisions every 3 hours outside quiet hours; Settings > Overlord renames it and changes those |
 | Workspace | A named group of golems on the Board, with the folder they start in |
 | Brief | A text file that tells a golem what to do |
 | Flow | A list of steps a golem follows |
