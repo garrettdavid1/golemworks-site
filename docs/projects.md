@@ -48,13 +48,13 @@ Projects in the sidebar, under Waiting on you, lists every project. A row has it
 
 | Column | What it says |
 |---|---|
-| Priority | Its place in its workspace's list. 1 is first |
+| Priority | Its place among every open project, in every workspace. 1 is first |
 | Done when | How many criteria are met. Under the description is the first one not met yet |
 | Next due | The soonest date. Red when it has passed, with how many are late |
 | Needs you | What waits on you, your dated tasks and the project's deadlines, together |
 | Running | How many of its golems are running |
 
-The order is the priority. To change it, drag a project up or down, use its ↑ and ↓ buttons, or press Alt+Up or Alt+Down on its row. The others move over, so the numbers always run from 1 with none missing. A new project goes last. Each workspace has its own order, and a project stays in its workspace's list.
+The order is the priority, and it runs across workspaces: a project in one workspace can sit between two of another workspace's. The page shows each workspace's projects together, with their numbers from that one order, so a gap in a workspace's numbers is where another workspace's projects sit. To change the order, drag a project up or down among its workspace's projects, use its ↑ and ↓ buttons, or press Alt+Up or Alt+Down on its row: it takes the place of the next project of its workspace. At the top or bottom of its workspace's projects, ↑ and ↓ move it one place in the whole order, past the other workspace's project next to it. The others move over, so the numbers always run from 1 with none missing. A new project goes last.
 
 Click a row to open its project, or a column to sort by it. Sorted by another column, projects cannot be moved: click Priority to go back. Active, Finished and Canceled are tabs, and a paused project is under Active with its priority. The page keeps itself up to date.
 
@@ -85,7 +85,8 @@ Click Rename beside the title to give the project a new name: Enter saves it, Es
 | `gw project check P-1 2 met --evidence "<what shows it>" --link <address>` | Marks criterion 2 |
 | `gw project criteria P-1 --add "<text>"` | Adds a criterion. `--edit 2 "<text>"` rewords one, `--drop 2 --reason "<why>"` removes one |
 | `gw project deadline P-1 "<what>" --due 2026-12-18` | Sets or moves a date. `--due none` removes it |
-| `gw project priority P-1 2` | Puts it second in its workspace's list. `--up` and `--down` move it by one |
+| `gw project priority P-1 2` | Puts it second of every open project, in any workspace. `--up` and `--down` move it by one place. `gw project rank` is the same command |
+| `gw project rank-undo` | Puts back each workspace's own order from before priority ran across workspaces, for going back to the earlier version. Yours or the Overlord's |
 | `gw project pause P-1` | Marks it paused. `gw project resume P-1` makes it active again |
 | `gw project link P-1 P-2` | Ties two projects together, for work across two workspaces |
 

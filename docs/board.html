@@ -73,6 +73,12 @@
 <h2>Standby and Completed</h2>
 <p>Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with <code>gw standby add</code>. A golem that needs you stays on the Board.</p>
 <p>Completed is a table of closed golems, newest first: how each ended, its workspace, when it ended, how long it ran and was active, its tool calls and output tokens. Click a header to sort by it. Click a row for that golem's page: Purpose, Did, Result, its steps, its report and the files it wrote. A Done golem closes by itself after 10 quiet minutes. Change this in Settings &gt; General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.</p>
+<p>The same setting tidies up three other leftovers. The first two ship off, and your Overlord turns them on after checking them on your computer:</p>
+<ul>
+<li>A terminal whose command has finished (a CI run, a test, a sign-in tab) closes after the same 10 minutes, unless it would leave unsaved work or a running container behind. Its last screen is saved first, in the closed-screens folder inside Golemworks' data folder (the newest 100 are kept), so a failed run's output is still there to read. A watch that Golemworks still restarts or reports on stays until it is finished.</li>
+<li>A watcher golem closes once the PR its STATUS names is merged or closed, or once it reports the same error five times in a row. If Golemworks cannot tell which repo the PR is in, your Overlord is told once, and the watcher stays until someone closes it. A refused close shows on the card as &quot;Watch over, couldn't close&quot; with the reason.</li>
+<li>A golem started without a task is never closed. If no message gives it one within 30 minutes, your Overlord is told once, as urgent, and its card reads &quot;No task since launch at&quot; and the time. Send it its task or close it.</li>
+</ul>
 <h2>Long lists</h2>
 <p>A list with more than 25 rows shows one page at a time, with the total, &quot;Previous&quot;, &quot;Next&quot; and &quot;Rows per page&quot; (25, 50 or 100) under it. Sorting, filters and search cover the whole list, not just the page you see. You come back to the page you left while the window stays open, and each list remembers its rows per page. This holds for Completed, Tasks, Artifacts, PR quality, PR Walkthroughs, Waiting on you, Notes and the other tables. Mobile does the same for Tasks, Artifacts and Waiting on you, 25 rows at a time.</p>
 <h2>Slots and caps</h2>

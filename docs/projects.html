@@ -70,7 +70,7 @@
 <tbody>
 <tr>
 <td>Priority</td>
-<td>Its place in its workspace's list. 1 is first</td>
+<td>Its place among every open project, in every workspace. 1 is first</td>
 </tr>
 <tr>
 <td>Done when</td>
@@ -90,7 +90,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The order is the priority. To change it, drag a project up or down, use its ↑ and ↓ buttons, or press Alt+Up or Alt+Down on its row. The others move over, so the numbers always run from 1 with none missing. A new project goes last. Each workspace has its own order, and a project stays in its workspace's list.</p>
+<p>The order is the priority, and it runs across workspaces: a project in one workspace can sit between two of another workspace's. The page shows each workspace's projects together, with their numbers from that one order, so a gap in a workspace's numbers is where another workspace's projects sit. To change the order, drag a project up or down among its workspace's projects, use its ↑ and ↓ buttons, or press Alt+Up or Alt+Down on its row: it takes the place of the next project of its workspace. At the top or bottom of its workspace's projects, ↑ and ↓ move it one place in the whole order, past the other workspace's project next to it. The others move over, so the numbers always run from 1 with none missing. A new project goes last.</p>
 <p>Click a row to open its project, or a column to sort by it. Sorted by another column, projects cannot be moved: click Priority to go back. Active, Finished and Canceled are tabs, and a paused project is under Active with its priority. The page keeps itself up to date.</p>
 <h2>A project's page</h2>
 <p>It opens with the description and what finishes it: each criterion with its evidence and the date it was checked. Click the evidence to open the page or task behind it. Then:</p>
@@ -146,7 +146,11 @@
 </tr>
 <tr>
 <td><code>gw project priority P-1 2</code></td>
-<td>Puts it second in its workspace's list. <code>--up</code> and <code>--down</code> move it by one</td>
+<td>Puts it second of every open project, in any workspace. <code>--up</code> and <code>--down</code> move it by one place. <code>gw project rank</code> is the same command</td>
+</tr>
+<tr>
+<td><code>gw project rank-undo</code></td>
+<td>Puts back each workspace's own order from before priority ran across workspaces, for going back to the earlier version. Yours or the Overlord's</td>
 </tr>
 <tr>
 <td><code>gw project pause P-1</code></td>
