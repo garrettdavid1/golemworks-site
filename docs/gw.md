@@ -33,6 +33,10 @@
 
 Use the golem's name as `gw list` shows it.
 
+With `messages.wakeParked` set to true in Golemworks' `config.json`, a message one golem sends another with `gw say <golem>` reaches it even when it is parked: Golemworks starts it so it reads the message. It is off by default, so a message to a parked golem waits for its next start. If it still has not taken the message 2 minutes later, it is started again, up to 3 times and never more than once in 2 minutes, and then the sender is told the message did not land. A message that repeats one the golem already got and worked on arrives marked as a resend, so it does not redo that work. Only a golem's or the Overlord's message starts a parked golem; your own `gw say` waits for its next start. The resend mark also needs it on. Turning it on or off applies at once, with no restart.
+
+With `names.unique` set to true in Golemworks' `config.json`, every golem gets a name no other golem has. If the name a launch would use belongs to a running or parked golem, or to a closed golem that still has a worktree or a pull request, the new golem gets the next free one: `-2`, `-3` and so on. `gw launch` prints the name it picked. A name you give with `--name` is refused while a running or parked golem has it. A new golem never takes over an older golem's worktrees. If `gw say <name>` finds two golems with that name, it sends nothing and lists their pane ids, so you can send to one with `gw say <pane id>`. It is off by default, so a launch takes a name a parked or closed golem has and `gw say` sends to the first golem with the name, as before. Turning it on or off applies at once, with no restart.
+
 ## Wait on a pull request's checks
 
 | Command | What it does |
@@ -77,11 +81,40 @@ The hub's copy has numbers and kinds of job only: no golem names, commands, file
 
 `gw analytics cycle` shows, for pull requests merged in the last 7 days, how long the work took per flow: from the task being created, from the golem starting, and from the pull request opening, each to the merge. Each column gives how many pull requests it counted, the median and the slowest tenth, in hours. A task time is there only when the golem's brief named its task (`Task: G-123`). Add `--days 30` to look further back, or `--json` for the raw numbers. The Monday factory review reports the same numbers.
 
+`gw analytics lane` sets Golemworks pull requests that merged through the green lane (see PR quality) against reviewed ones: of those merged at least 7, 14 or 30 days ago, how many needed a later fix within that time, and whether the green lane is over its 5% line for 7 days. It looks back 30 days; `--days` changes that.
+
+## Say what a change is for
+
+`gw analytics changes` compares golems' runs before and after each change to Golemworks: a merge, a flow or step edit, a plugin update. A change can name the one measure it should improve and one it must not make worse. For a merge, put two lines in a commit message:
+
+    Target: slot wait
+    Guardrail: success %
+
+For anything else, run `gw analytics target #714 "slot wait" --guardrail "success %"` (a pull request number, a commit, or a flow or step from `gw analytics changes --json`) before any golem runs on the change: a target named later is shown but not used, since it could be picked from the results. The measures are wall-clock, slot wait, full-suite reruns, step backs, needs-you minutes, tokens and success rate. You can also name an Admin > Stats measure by its card label (cycle time, review rounds per PR, PR quality grade, PRs needing a fix, first-pass ready, PR size, tokens per PR, tokens per changed line): it puts the change on that measure's chart. `gw analytics changes` does not test those measures, so a change naming one is judged on any measure. Such a change is called helped only when its target got better, the guardrail did not get worse, and no other measure got clearly worse. A target with no guardrail counts as naming nothing. A change that names nothing is judged on any measure, as before. Only you can turn this off: `gw settings --target-verdict off` judges every change that way.
+
+## See whether golems are getting better
+
+`gw stats` shows how well golems work tasks and pull requests: how long work takes from the golem starting to the merge, how many golems on a flow finished, how many review rounds a golem needed before its pull request, the AI judge's grade, how big pull requests are, and the tokens each pull request and each changed line took. Each line compares the last 7 days with the 3 weeks before and says whether that is better or worse. `gw stats tokensPerPr` shows one measure week by week and day by day. Add `--json` for every number, 26 weeks back. It reads what Golemworks already recorded, so a pull request appears once its golem's record or its quality card does.
+
+It also shows how many pull requests needed a fix within 24 hours, 7, 14 and 30 days of merging (reverted, or named as fixed or followed up by a later merged pull request), and how many the merge steward found ready on its first look. Golemworks searches for fixes once a day; `gw stats fixes` searches now. A window counts a pull request on the day it ends, so the 30-day number this week is for pull requests merged about a month ago. The merge steward's verdict counts when its line starts `ready: gw:<number> ... at <commit>` or `fix: gw:<number> ... at <commit>`.
+
+`gw stats <measure> --summary` shows an AI summary of a measure: 3 to 5 sentences on its direction, its biggest move, the changes that could have contributed and what to watch, with the model, when it was made and the tokens it took. Golemworks remakes each summary once a day; add `--refresh` to remake it now (it asks again only when the numbers changed). A needs-a-fix window such as `needsFix7` names the whole card. Name two or three measures with commas (`gw stats grade,prSize --summary`) to compare them. A summary that names a number the data does not have (a data number rounded to a decimal, such as 4.3 for 4.29, or a percent rounded from a percent, counts as the data's) is asked for once more, told which numbers the data lacks; refused a second time, the last good one stays with its date, and `--summary` prints the refused words.
+
+`gw stats <measure> --changes` lists the changes that could have moved a measure, by day, and why each one could: the change names the measure as its target or guardrail, changes how the measure is counted, is a new version of a step or flow whose runs the measure counts, or changes a setting the measure depends on, such as the model or the slots. It does not say a change caused a move. Merges that could not have moved any measure are counted separately.
+
 ## See how long reviews take
 
 `gw analytics reviews` shows, for merged pull requests your golems worked on or linked in the last 30 days, how long each reviewer took from being asked to review to sending their review. It lists each pull request and each reviewer's median and slowest times, and who never reviewed before the merge. Add `--days 90` to look further back, or `--json` for the raw numbers.
 
 It reads GitHub with `gh` the first time it sees each merged pull request. Reviewer names stay on your computer: they are not in the factory review, the hub or anything Golemworks sends. Pull requests from private workspaces are left out.
+
+## See the factory's defects
+
+Golems log what slows them down with `gw feedback`. Each morning the factory review groups those lines by cause into defects, and files one task for each new defect in the review's workspace. A later line with a known cause joins that defect instead of filing another task.
+
+`gw defect list` shows each defect with its lines, the minutes they cost and its task. `gw defect show FD-3` lists one defect's lines. `gw defect weekly` shows the minutes lost each week, from the minutes golems gave with `--cost`.
+
+When a merged pull request fixes a defect, run `gw defect fixed FD-3 --pr 123`. The defect closes by itself if no golem reports that problem again in the 7 days after the merge (it waits one more day, so the morning review can sort the last reports first). If one does, the defect reopens and its task gets a note that the fix did not hold. The last line of `gw defect weekly` shows how many fixed defects came back.
 
 ## Read what Golemworks knows about a repo
 

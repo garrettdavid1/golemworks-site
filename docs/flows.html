@@ -137,6 +137,10 @@
 <p>A golem can skip only a step it added to its own run. To skip one of the flow's own steps, such as the live check when you close a golem out before its merge, run <code>gw steps &lt;golem&gt; --skip &lt;n&gt; --reason &quot;&lt;why&gt;&quot;</code> yourself. The step shows as skipped, not done. Skipping a step behind or ahead of the golem leaves it where it is; skipping the step it is on moves it to the next one. A gate is never skipped: approve or reject it instead.</p>
 <h2>Share flows</h2>
 <p><code>gw flows export &lt;file&gt;</code> saves your flows and <code>gw flows import &lt;file&gt;</code> adds them.</p>
+<h2>How the nightly review changes flows</h2>
+<p>Each night the factory review reads what slowed golems down and proposes fixes. Each run has a token limit of 3,000,000 tokens, about twice the largest run of its first month. A review that reaches it is asked to stop and write up what it has, and is closed five minutes later. Its report then says the limit was hit.</p>
+<p>Each fix that would change a flow, a step or a rule is then checked blind. A second golem gets only the proposed change and real past runs and feedback it would touch, never the review's reasoning, and tries to find a case where the change would go wrong. The report ends with each change's result. One that passes ships the usual way: a pull request your Overlord merges. One that fails does not ship, and the report names the case it failed on.</p>
+<p><code>gw settings --factory-blind-check off</code> turns the blind check off, so proposed changes go to your Overlord unchecked as before; <code>on</code> turns it back on. Only you can change it, and it applies to the next review.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>

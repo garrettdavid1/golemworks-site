@@ -2,6 +2,8 @@
 
 The Board is the main screen. Your Overlord is at the top, then your golems, then any Routine Golems (golems that check something again and again) at the bottom. The Routine Golems header shows how many there are and starts closed; click it to open or close the list, and this computer remembers your choice. While it is closed, a routine golem that needs you or whose last run failed still shows under the header.
 
+Your Overlord's card shows **Merged today**: how many of your pull requests GitHub merged since midnight on this computer's clock, in any repo, with a crystal for each. Golemworks asks GitHub through gh once a minute. Until GitHub has answered (just after golemd starts, or while gh is signed out or rate limited) the count shows "?" instead of a number. If GitHub stops answering later, the last count it gave stays for 30 minutes, then the count shows "?" again.
+
 ## A card
 
 A card shows the golem's name, workspace, place in the list, last activity, flow, steps, latest activity and STATUS line. Click it to open the golem's terminal. Drag cards to reorder them, or use Alt+Up and Alt+Down. "Open brief" and "Artifacts" open its files. "Park" ends its session to free the computer, and "Resume" continues the conversation. To close a golem, open it, press "Close", then press "Close?".
@@ -41,7 +43,7 @@ A list with more than 25 rows shows one page at a time, with the total, "Previou
 
 ## Slots and caps
 
-Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The "Slots" meters appear when jobs use them. Set "Heavy-job slots" in Settings > General. The default is 2. At most two full test runs go at once; other jobs use the remaining slots. "Caps" show active golems against each workspace's limit. See "Workspaces".
+Slots limit how many heavy jobs (full test runs and builds) run at once, so your computer stays usable. The "Slots" meters appear when jobs use them. Set "Heavy-job slots" in Settings > General. The default is 2. At most two full test runs go at once ("Full test suites at once" in Settings > General, or `gw settings --full-suites <n>`; a change applies at once); other jobs use the remaining slots. "Caps" show active golems against each workspace's limit. See "Workspaces".
 
 ## Chrome turns
 

@@ -13,6 +13,8 @@ A new Windows version reaches the hub once each change passes its tests, usually
 
 After each update, Golemworks checks that the app window you have open can still act as you: send in Chat, answer questions, close tasks. If it can't, Waiting on you shows "Your Golemworks window cannot act as you", on your phone too. The window restarts by itself when you come back to it; if the item stays, close the app and open it again. To check by hand, run `gw operator-check`: it says pass, or what failed.
 
+An installed copy also deletes the admin-only entries of What's new from the older versions it keeps for going back, ten minutes after it starts. It does nothing of the kind on a Mac yet. To turn it off, set `update.stripAdminEntries` to false in Golemworks' `config.json`; it applies at the next such check, with no restart.
+
 See "Phone".
 
 ## Instructions from your hub

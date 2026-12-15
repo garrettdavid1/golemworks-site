@@ -717,6 +717,7 @@
     if (screen === "tasks") loadTasks();
     if (screen === "waiting") loadWaiting();
     if (screen === "projects") loadProjects();
+    if (onAdminStats() && !stats) loadStats();
   }
 
   /** A render nobody asked for (a poll, a motion ending): skipped mid-drag or while a picker is open, so neither is torn away. */
@@ -3556,10 +3557,115 @@
     return settingsPart("requests").slice(1);
   }
 
-  /** The Admin screen (#admin; the desktop's ?page=admin): every account, sign-up links and the Ban log, for the hub's operator only. The hub checks each route again. */
+  /** The Admin screen (#admin; the desktop's ?page=admin): every account, sign-up links and the Ban log, for the hub's operator only; on a phone, Stats too, behind an Accounts | Stats switch (the desktop app has its own Admin > Stats). The hub checks each route again. */
   function adminView() {
-    if (operator) return settingsPart("accounts");
-    return me?.operator ? loading() : [h("p", { class: "note" }, "Admin is for the person who runs this hub.")];
+    if (!operator && !me?.operator) return [h("p", { class: "note" }, "Admin is for the person who runs this hub.")];
+    if (DESKTOP) return operator ? settingsPart("accounts") : loading();
+    const part = adminPart();
+    const pick = (value, label) => h("button", { type: "button", "aria-pressed": String(part === value), "data-admin": value, onclick: () => (keepAdminPart(value), value === "stats" && loadStats(), render()) }, label);
+    const head = h("div", { class: "segments admin-switch", role: "group", "aria-label": "Admin" }, [pick("accounts", "Accounts"), pick("stats", "Stats")]);
+    if (part === "stats") return [head, statsView()];
+    return [head, ...(operator ? settingsPart("accounts") : [loading()])];
+  }
+
+  // Admin's switch on a phone, kept on it: Accounts (before any) or Stats.
+  const ADMIN_PART_KEY = "gwh-admin-part";
+  function adminPart() {
+    let saved = null;
+    try {
+      saved = storage()?.getItem(ADMIN_PART_KEY);
+    } catch {}
+    return saved === "stats" ? "stats" : "accounts";
+  }
+  function keepAdminPart(part) {
+    try {
+      storage()?.setItem(ADMIN_PART_KEY, part);
+    } catch {}
+  }
+  const onAdminStats = () => !DESKTOP && screen === "admin" && me?.operator && adminPart() === "stats";
+
+  // ---------- Admin > Stats ----------
+
+  // Each encrypted workshop's Stats as this phone opened them: { report, at }, { problem } or null (none sent yet); golemd sends them only from the operator's workshops.
+  let stats = null; // { [workshopId]: ... }
+  let statsAsk = 0;
+  const statsShown = {}; // each workshop's page (the rows, one row's detail or Compare) and its choices; kept while the app is open
+  // Hide change lines, kept on this phone for every workshop's charts.
+  const STATS_LINES_KEY = "gwh-stats-hide-lines";
+  let statsLinesHere = null; // the choice while the app is open, where storage fails
+  const statsLines = {
+    get hidden() {
+      if (statsLinesHere !== null) return statsLinesHere;
+      try {
+        return storage()?.getItem(STATS_LINES_KEY) === "1";
+      } catch {
+        return false;
+      }
+    },
+    hide(on) {
+      statsLinesHere = Boolean(on);
+      try {
+        if (on) storage()?.setItem(STATS_LINES_KEY, "1");
+        else storage()?.removeItem(STATS_LINES_KEY);
+      } catch {}
+    },
+  };
+
+  /** Fetches and opens every encrypted workshop's Stats record; a plaintext workshop sends none, so it is not asked. */
+  async function loadStats() {
+    if (!feed || !me?.operator) return;
+    const ask = ++statsAsk;
+    const byWorkshop = {};
+    const encrypted = feed.workshops.filter((w) => sealedWorkshop(w.id));
+    try {
+      const settled = await Promise.allSettled(
+        encrypted.map(async (w) => {
+          const record = await api("GET", `/api/operator/stats/${encodeURIComponent(w.id)}`);
+          const opened = sealed ? await sealed.stats(feed.accountId, w.id, record) : { problem: "Mobile here cannot open encrypted lists" };
+          if (!opened?.body) return opened;
+          const report = StatsView.expand(opened.body);
+          return report ? { report } : { problem: "Stats came in a shape this app does not read; update the workshop and this app" };
+        }),
+      );
+      // One answer per workshop: a failed fetch is that workshop's problem, and a signed-out one starts over.
+      for (const [i, r] of settled.entries()) {
+        if (r.status === "rejected" && r.reason?.status === 401) return start();
+        byWorkshop[encrypted[i].id] = r.status === "fulfilled" ? r.value : { problem: r.reason?.message || String(r.reason) };
+      }
+    } catch (error) {
+      for (const w of encrypted) byWorkshop[w.id] ||= { problem: error.message };
+    }
+    // A later fetch (a new record) wins over one begun before it.
+    if (ask !== statsAsk) return;
+    stats = byWorkshop;
+    if (onAdminStats()) quietRender();
+  }
+
+  /** After a tap on Stats: the screen again, at the top on a new page, with focus on the control asked for (inside that workshop's Stats). */
+  function statsRedraw(workshopId, { top = false, focus = null } = {}) {
+    render();
+    if (top) main.scrollTop = 0;
+    if (focus) main.querySelector(`[data-workshop="${CSS.escape(workshopId)}"] ${focus}`)?.focus({ preventScroll: !top });
+  }
+
+  function statsView() {
+    if (!feed || !stats) return loading();
+    const encrypted = feed.workshops.filter((w) => sealedWorkshop(w.id));
+    const sent = encrypted.filter((w) => stats[w.id]);
+    const out = h("div", { class: "admin-stats" });
+    for (const w of sent) {
+      const workshopStats = stats[w.id];
+      if (sent.length > 1) out.append(h("h2", { class: "group" }, w.name));
+      if (workshopStats.problem) out.append(h("p", { class: "note" }, `Stats from ${w.name} did not open: ${workshopStats.problem}.`));
+      else {
+        if (w.online === false) out.append(h("p", { class: "note" }, `${w.name} is offline: these are the Stats it sent last.`));
+        statsShown[w.id] ||= StatsView.newView();
+        const box = h("div", { "data-workshop": w.id }, [StatsView.screen(h, workshopStats.report, statsShown[w.id], (to = {}) => statsRedraw(w.id, to), statsLines)]);
+        out.append(box);
+      }
+    }
+    if (!sent.length) out.append(h("div", { class: "empty" }, [h("strong", {}, "No Stats yet"), encrypted.length ? "golemd sends them from the encrypted workshop where your account runs this hub, every 15 minutes once it runs a version that has them." : "Stats come to Mobile only encrypted: set up encryption in Settings > Account."]));
+    return out;
   }
 
   /** The header's back arrow on a Settings page: the history entry behind it when that is the list, else the list in its place. */
@@ -5525,6 +5631,7 @@
     if (screen === "tasks") loadTasks();
     if (screen === "waiting") loadWaiting();
     if (screen === "projects") loadProjects();
+    if (onAdminStats()) loadStats();
     render();
     if (settingsPage !== was || screen === "start") main.scrollTop = 0;
     main.focus({ preventScroll: true });
@@ -5632,6 +5739,8 @@
     events.addEventListener("quiet", () => quietArrived().catch(() => {}));
     // A workshop sent a new Projects list (after a move, the new order): an open Projects screen fetches it.
     events.addEventListener("projects", () => screen === "projects" && loadProjects());
+    // A workshop sent new Stats (at most every 15 minutes): an open Admin > Stats fetches them.
+    events.addEventListener("stats", () => onAdminStats() && loadStats());
   }
 
   /** A stream refused once (the hub answering 502 mid-release) is closed for good and never retries: a poll that gets through opens a new one. */

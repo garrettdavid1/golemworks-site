@@ -50,7 +50,13 @@ If a sign-in lands on another plan than the one you picked, or on another organi
 
 Golemworks does not switch accounts on its own unless you ask it to. You can set "At N% weekly, move everything to" an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it. With the `usage.attribution` setting on (it ships off), a golem showing Claude's "You've hit your weekly limit" message counts as 100% for its account, so the offer comes even if the bars lag, and each account's usage counts only readings from golems whose Claude runs in that account's folder.
 
+While golems move, the Board shows "Moving to <account>: N of M". Hover it for how many moved, how many wait for their turn to end, and how many need you. `gw account list` shows the same on that account's line. On its first start on the new account, Claude asks "This session belongs to another account" and then whether to share the conversation's history with that account. Golemworks answers both for you: it picks "Copy to <that account's login> and continue", then Continue. It answers only when the login Claude shows is the one that account signed in as. Otherwise the golem waits with Needs you for you to answer it.
+
+A golem that uses Claude in Chrome stays on the account its Chrome works with when you move everything, since Chrome is signed in to one account. The move says which golems stayed. To move one anyway, move it by name: `gw account move <golem> <account>`.
+
 Tick "Automatic" on that rule (or add `--auto` to `gw account failover`) to skip the tap. Past the percent, each golem on the account moves, including golems in workspaces set to it. Each moves to the other account when it next gets work. A golem never moves in the middle of a turn or while a deploy runs in the background. New launches that would start on the account start on the other one. After the account's week resets, golems go back the same way. The Overlord is told when each happens.
+
+Golemworks' own Claude calls (Chat thread titles, pull request scores, the after-merge follow-up checks and the Stats fix search) run on the account new launches start on, so they follow the override and an automatic rule too. When no account can take work, they stop with that reason in the log instead of guessing. `gw settings --background-calls-follow-launch off` puts them back on the Overlord's account or your default account, with no failover; `on` undoes it.
 
 Check two settings on each account:
 
@@ -73,3 +79,18 @@ Turn it on in Settings > General, or run `gw tokens save on`. It is off by defau
 Running golems keep their model. Turn it off with `gw tokens save off`. `gw tokens` says whether it is on, since when, and who turned it on.
 
 The "At N% weekly, move everything to" rule also turns token saving on. Token saving the rule turned on goes off by itself once that account's weekly limit resets, once its usage is back under the rule (say you raised the percent), or once new launches start on another account that has room (after Move everything, say). The Overlord gets one Chat message saying so. Token saving you turned on yourself stays on until you turn it off. If the rule turned it on and you then run `gw tokens save on`, it counts as yours.
+
+## Token breaker
+
+The token breaker stops a golem that is burning tokens without getting anywhere. It is set very high, so it never stops a golem that is doing real work.
+
+It is off until you or the Overlord run `gw settings --token-breaker on`. Off, it still watches: `gw breaker` shows each golem's spend, and a golem past its ceiling gets the warning in golemd's log, but nothing is paused.
+
+Each flow step gets a ceiling: ten times what that step usually takes at most, and never less than 500 million tokens. A golem past its ceiling that is still making progress (changing files, committing, running tests or moving to the next step) only gets a warning in golemd's log and keeps going. It is paused only when it is past the ceiling and has also gone 30 minutes of work without any progress, or has made the same failing call five times.
+
+A paused golem stops its turn and gets no messages. The Overlord gets one message saying how much it spent, what it was doing, and how to resume it. You are not asked. To see what the breaker sees, run `gw breaker`; `gw breaker ceilings` lists each step's ceiling.
+
+- `gw breaker resume <golem>` puts it back to work with another ceiling's worth for that step. `--ceiling 2000M` sets the ceiling instead, and `--note "<text>"` is passed to the golem. The Overlord or you can resume a golem; the golem cannot resume itself.
+- Pressing Enter in a paused golem's terminal also puts it back to work. The golem stays paused until you or the Overlord do one of these, or close it, even if it ends its flow or its Claude. Other golems can't close it, and while it's paused a golem is started on an existing conversation only by its session id, not by its title.
+- `gw settings --token-breaker off` turns the breaker off and lets go of any golem it paused. You or the Overlord can turn it on. Anyone can turn it off, the Overlord and other golems included, except a golem it paused.
+- `gw breaker backtest` replays the last 30 days of golems and says how many it would have paused, and how many of those went on to merge.

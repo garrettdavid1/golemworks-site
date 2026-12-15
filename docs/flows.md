@@ -81,3 +81,11 @@ A golem can skip only a step it added to its own run. To skip one of the flow's 
 ## Share flows
 
 `gw flows export <file>` saves your flows and `gw flows import <file>` adds them.
+
+## How the nightly review changes flows
+
+Each night the factory review reads what slowed golems down and proposes fixes. Each run has a token limit of 3,000,000 tokens, about twice the largest run of its first month. A review that reaches it is asked to stop and write up what it has, and is closed five minutes later. Its report then says the limit was hit.
+
+Each fix that would change a flow, a step or a rule is then checked blind. A second golem gets only the proposed change and real past runs and feedback it would touch, never the review's reasoning, and tries to find a case where the change would go wrong. The report ends with each change's result. One that passes ships the usual way: a pull request your Overlord merges. One that fails does not ship, and the report names the case it failed on.
+
+`gw settings --factory-blind-check off` turns the blind check off, so proposed changes go to your Overlord unchecked as before; `on` turns it back on. Only you can change it, and it applies to the next review.

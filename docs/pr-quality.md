@@ -38,6 +38,21 @@ A pull request that changes the UI or a language file gets one more line, **UI c
 - **Translated:** strings added to one language's file, such as `locales/en.json`, should be added to the others too. Strings the others lack are a look, naming the languages and the strings. If the repo uses a translation service such as Crowdin, the others are filled in later, so the line only notes the new strings.
 - **Accessible:** with **Running the code** on, Golemworks' own accessibility linter (jsx-a11y) reads the changed React files before and after, in a container with no network. Only problems the change adds count, such as an image with no alt text or a link with no address: one or two are a look, more a problem. It uses Golemworks' settings, not the repo's, so it reads forks too.
 
+### The green lane
+
+A golem's pull request in Golemworks itself (golemworks or golemworks-hub) can merge on its own, with no review round and no step for the Overlord, when everything says it is safe. It takes the green lane when, at its newest commit:
+
+- its card says **low risk** and nothing flags it for a person's review, and it touches no sign-in or money code;
+- the AI judge graded every line 4 or more, and was sure of each;
+- no line on its card is a problem, such as an unfixed blocking finding from the golem's own reviewer;
+- the newest nightly test run passed, and ran in the last two days;
+- `gw pr check` passes (no changelog entry that would break main), the live rehearsal check passes, and the repo's `gw repo merge-go` gate passes when it has one (lint belongs there: the lane runs no code from the PR);
+- GitHub calls it mergeable, with no change asked for and every review thread resolved.
+
+The golem must be waiting at its merged gate, the step after it reported the pull request with `gw step self <n> --pr <link>`. Golemworks waits while the golem is in a turn, while a question or a Waiting on you item names the pull request, or while GitHub is still working out whether it can merge, and looks again every 5 minutes for up to an hour. When it merges, the golem and the merge steward hear "merged:", the golem carries on, and the Overlord sees a line in its digest. Anything that does not qualify goes the usual way, through review. Every repo besides these two keeps its own rules.
+
+It is off until you or the Overlord turn it on (`gw settings --green-lane on`); `gw settings --green-lane off` stops it at once. `gw analytics lane` shows how often green-lane merges needed a fix within 7, 14 and 30 days, against reviewed ones. If more than 5% of them needed a fix within 7 days, turn it off.
+
 ### Who reviews sets the bar
 
 Size and review rounds are graded by who reviews the pull request. A GitHub review by a person who is not the author makes it a person's. Reviews only from bots, such as Copilot or CodeRabbit, make it an AI agent's. With no review, the repo's default applies: a person when half or more of its last 50 merged pull requests had a person's review, or when it has fewer than 10, otherwise an AI agent. The Repos page asks once, "Who reviews PRs here: a person or an AI agent?", with that guess first, and your answer wins.
@@ -146,3 +161,9 @@ A golem changing code in a GitHub repo writes its plan with a **Where it goes** 
 When the repo has no map yet, the golem runs `gw repo map request` and waits. The first golem to ask tells the Overlord, which launches one golem on the **Map a repo** flow (it ships with Golemworks): it builds and names the map, checks each guessed line against the code, puts what the code cannot settle on the repo's question card on Waiting on you, and finishes with `gw repo map ready`. That tells every golem still waiting to carry on. A second golem that asks for the same repo joins the wait.
 
 Urgent work does not wait: `gw plan check --urgent` records the plan as not reviewed and still requests the map. A map build past 2 hours lets the waiting golems go ahead the same way, and the Overlord is told once. Their pull request cards show the plan line as **not measured** because the plan was not reviewed: no map when it was planned. That pass holds only for the plan it was recorded for, and only until the map exists.
+
+## Who wrote a post
+
+Golems post to GitHub as your account, so each pull request description, comment and review a golem writes in your own repos starts with a line naming it, such as `golem: fix-login`. A post without that line is yours, but only if it was written after the marker went live: Golemworks records that time the first time it runs with the marker, and an unmarked post from your account before then is "unknown author", never yours. Repos owned by others (an employer's or a client's) are left as golems write them, since other people read them there.
+
+`gw pr posts <link>` lists every post on a pull request with who wrote it: a golem by name, you, unknown author, or another account. When a golem waits on a pull request's reviews, your own comment now wakes it, and another golem's does not. To stop marking, set `golemMarker.enabled` to `false` in config.json; golems then post as written.

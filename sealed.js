@@ -245,6 +245,16 @@
       return { open: rows.length, projects: rows };
     }
 
+    /** A workshop's Stats (Admin > Stats, the operator's) from its sealed stats record, as the body golemd sealed ({ v, since, measures, ... }: public/stats-view.js expand reads it); null when none came, { problem } when it does not open here. */
+    async function stats(accountId, workshopId, got) {
+      if (!got?.sealed) return null;
+      try {
+        return { body: open(await keys(), accountId, workshopId, "stats", "current", got.sealed), at: typeof got.at === "string" ? got.at : null };
+      } catch (error) {
+        return { problem: error.code === "no-key" ? "this device isn't approved yet: approve it from another device" : error.code === "rolled-back" ? "the hub served an older copy of Stats" : "Stats did not open here (changed, moved or under another key)" };
+      }
+    }
+
     /** The Artifacts page with each sealed workshop's list opened; one that does not open shows none. */
     async function artifacts(view) {
       if (!view?.workshops?.some((w) => w.sealed || wasSealed(w.id))) return view;
@@ -314,7 +324,7 @@
       return { ...view, ...sections(items) };
     }
 
-    return { feed, history, quiet, commands, projects, artifacts, artifactText, speech, chatFound, waiting, wasSealed };
+    return { feed, history, quiet, commands, projects, stats, artifacts, artifactText, speech, chatFound, waiting, wasSealed };
   }
 
   return { create, sections, fromTasks, withTasks };
