@@ -8,9 +8,11 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 |---|---|
 | "golemd unreachable, retrying" | Wait a minute. Close the window and open Golemworks again. Then try `gw restart` |
 | Golemworks seems stuck | Settings > golemd > "Restart golemd" |
+| golemd does not answer at all, and `gw restart` says "golemd is not running" | Run `gw restart --force`. When golemd still holds its port but has not answered for 30 seconds, it ends that one process (your golems keep running) and starts a fresh golemd. With `gw watchdog install` and `"watchdog": { "endSilent": true }` in config.json, the watchdog does the same by itself after about 2 minutes of silence and tells the Overlord; that is off by default, and off the watchdog only alerts |
 | Still failing | Settings > golemd shows where the log file is |
 | Stray processes slow the computer | Run `gw doctor` |
 | You turned on the walk helper, and now golemd's log keeps naming it, or a `gw` command is refused because golemd could not tell which program sent it | Run `gw settings --walk-helper off` in a terminal outside Golemworks: golemd stops its PowerShell helper and finds the program the slower way, as before. It is off until you turn it on with `gw settings --walk-helper on`. Only you can change it; a golem cannot |
+| Since an update, golemd's checks of which program sent a request, or which processes to end, fail or run slowly | Run `gw settings --system-shell off` in a terminal outside Golemworks: golemd's process queries go back to the PowerShell they ran before (a `pwsh` on PATH first), and golemd's log records the change. `gw settings --system-shell on` puts System32's Windows PowerShell back; it is on by default. Only you or the Overlord can change it; a golem cannot |
 | An update failed | The app goes back to the previous version. Settings > golemd shows the reason |
 | A command of yours, or a golem's, is refused with "pane token counts only from inside its own terminal" or "no operator proof" when it should work | The token guard is on (it is off by default). Run `gw settings --token-guard off` in a terminal outside Golemworks: a golem's token then counts from anywhere and your proof is refused only inside a golem's terminal, as before. `gw settings --token-guard on` puts the rule back. Only you can change it; a golem cannot |
 
@@ -21,6 +23,7 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 | Claude Code "Not found" | Install it from code.claude.com, open a new terminal, run `claude` once, then press "Check again" |
 | "Not signed in" | Run `claude` and sign in, then press "Check again" |
 | git "Not found" | Install it from git-scm.com |
+| A setup check says "No answer in time" | The program is there but was slow to answer, as a first run often is while the computer checks a newly installed program. Setup already asked twice. Wait a minute, then press "Check again"; if it keeps happening, run it once in a terminal (`claude --version` or `git --version`) and accept anything the computer asks |
 | `gw` is not recognized | Open a new terminal. Add it in setup's "gw on PATH" step |
 | Golems fail to start on Windows | Smart App Control may be blocking this build, which is not code-signed |
 | A launch says Claude Code is "probably mid-update" | Claude Code was replacing itself. Golemworks waits up to 30 seconds for the update to finish; if it takes longer, launch again in a minute |

@@ -1,6 +1,6 @@
 # The gw command
 
-`gw` drives Golemworks from a terminal. You do not need it to use the app. Setup's "gw on PATH" step makes it available. Open a new terminal after adding it.
+`gw` drives Golemworks from a terminal. Golems use it all the time; you do not need it to use the app yourself. Setup's "gw on PATH" step makes it available to both. Open a new terminal after adding it.
 
 ## Look around
 
@@ -33,7 +33,11 @@
 
 Use the golem's name as `gw list` shows it.
 
-With `messages.wakeParked` set to true in Golemworks' `config.json`, a message one golem sends another with `gw say <golem>` reaches it even when it is parked: Golemworks starts it so it reads the message. It is off by default, so a message to a parked golem waits for its next start. If it still has not taken the message 2 minutes later, it is started again, up to 3 times and never more than once in 2 minutes, and then the sender is told the message did not land. A message that repeats one the golem already got and worked on arrives marked as a resend, so it does not redo that work. Only a golem's or the Overlord's message starts a parked golem; your own `gw say` waits for its next start. The resend mark also needs it on. Turning it on or off applies at once, with no restart.
+With `messages.wakeParked` set to true in Golemworks' `config.json`, a message one golem sends another with `gw say <golem>` reaches it even when it is parked: Golemworks starts it so it reads the message. It is off by default, so a message to a parked golem waits for its next start. If it still has not taken the message 2 minutes later, it is started again, up to 3 times and never more than once in 2 minutes, and then the sender is told the message did not land. A message that repeats one the golem already got and worked on arrives marked as a resend, so it does not redo that work. Only a golem's or the Overlord's message starts a parked golem; your own `gw say` waits for its next start. The resend mark also needs it on. Turning it on or off applies at once, with no restart. With it on, a golem that tries to park itself while a message from another golem is still waiting for it is told to read the message first; a golem you or the Overlord park with such a message waiting is started again 2 minutes later to read it.
+
+If you press Esc in a golem while a message is on its way to it, the message is typed into the golem once its line is free, so it still starts a turn.
+
+`gw deliveries [<golem>]` lists the newest messages between golems and what became of each: taken, typed, started a parked golem to read it, or did not land.
 
 With `names.unique` set to true in Golemworks' `config.json`, every golem gets a name no other golem has. If the name a launch would use belongs to a running or parked golem, or to a closed golem that still has a worktree or a pull request, the new golem gets the next free one: `-2`, `-3` and so on. `gw launch` prints the name it picked. A name you give with `--name` is refused while a running or parked golem has it. A new golem never takes over an older golem's worktrees. If `gw say <name>` finds two golems with that name, it sends nothing and lists their pane ids, so you can send to one with `gw say <pane id>`. It is off by default, so a launch takes a name a parked or closed golem has and `gw say` sends to the first golem with the name, as before. Turning it on or off applies at once, with no restart.
 

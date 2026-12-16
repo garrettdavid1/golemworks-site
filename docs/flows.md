@@ -32,6 +32,8 @@ Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "D
 
 With the `flows.rerunCutChecks` setting on (it ships off), if golemd restarts while a check runs, for example for an update, it runs the check again by itself once it is back, and the golem's step moves when it passes. A test the check waits to run keeps its place in the line for a heavy slot. After a fourth restart in the same check, the check fails and the golem reports the step again.
 
+A check's time limit counts only the time it runs. While a test it starts waits in the line for a heavy slot, `gw step` shows "waiting for a heavy slot (3rd of 9 in line)" and that time is not counted. The wait has its own limit, 8 hours by default (the `flows.checkQueueCapMinutes` setting, 0 for none); past it the check fails and says it waited too long for a slot.
+
 ## Add a gate
 
 1. Create a step and set "What the step does" to "Gate (the operator approves)". The operator is you.

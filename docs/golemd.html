@@ -41,6 +41,7 @@
 <p>When a golem resumes and the <code>slots.endOnResume</code> setting is on (it ships off), golemd ends any test run its old session left going, so the run no longer holds a heavy slot or blocks a new one, and tells the golem which runs it ended so it reruns only those.</p>
 <h2>Restart</h2>
 <p>In the app, open Settings &gt; golemd and press &quot;Restart golemd&quot;. It shows what each golem is doing first. Or run <code>gw restart</code> in a terminal.</p>
+<p>If golemd has frozen and answers nothing, <code>gw restart --force</code> ends it and starts a fresh one (see Troubleshooting).</p>
 <p>Restart it when it seems stuck, or when the app says an update is ready. Read the list in the restart window before you confirm. If it offers &quot;Wait for quiet, then restart&quot;, choose that. &quot;Restart now&quot; cuts off work in progress.</p>
 <h2>What the app tells you</h2>
 <div class="table"><table>

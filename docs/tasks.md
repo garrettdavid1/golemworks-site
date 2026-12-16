@@ -46,3 +46,6 @@ To hide some workspaces' tasks on this computer, use Settings > General, "Task w
 | `gw task start <key>` | Starts a golem on it |
 | `gw task add "<title>" --thread <n>` | Adds one that came from Chat thread #n: a golem started on it posts its progress there. See "The Overlord and Chat" |
 | `gw task done <key>` | Closes it |
+| `gw task note <key> "<line>" --expect-title "<words>"` | Adds a line only if that task's title has those words, so a wrong number changes nothing. Works on note, propose-done, done, start and update |
+
+When two computers add a task at the same moment, they can pick the same number. The one Mobile gets first keeps it. So `gw task add` waits for Mobile to confirm the number before printing it. If Mobile doesn't confirm it within a few seconds, it prints the task's id instead and says the number may still change. The id always works: `gw task show <id>` shows the final number later.

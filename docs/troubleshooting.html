@@ -34,6 +34,10 @@
 <td>Settings &gt; golemd &gt; &quot;Restart golemd&quot;</td>
 </tr>
 <tr>
+<td>golemd does not answer at all, and <code>gw restart</code> says &quot;golemd is not running&quot;</td>
+<td>Run <code>gw restart --force</code>. When golemd still holds its port but has not answered for 30 seconds, it ends that one process (your golems keep running) and starts a fresh golemd. With <code>gw watchdog install</code> and <code>&quot;watchdog&quot;: { &quot;endSilent&quot;: true }</code> in config.json, the watchdog does the same by itself after about 2 minutes of silence and tells the Overlord; that is off by default, and off the watchdog only alerts</td>
+</tr>
+<tr>
 <td>Still failing</td>
 <td>Settings &gt; golemd shows where the log file is</td>
 </tr>
@@ -44,6 +48,10 @@
 <tr>
 <td>You turned on the walk helper, and now golemd's log keeps naming it, or a <code>gw</code> command is refused because golemd could not tell which program sent it</td>
 <td>Run <code>gw settings --walk-helper off</code> in a terminal outside Golemworks: golemd stops its PowerShell helper and finds the program the slower way, as before. It is off until you turn it on with <code>gw settings --walk-helper on</code>. Only you can change it; a golem cannot</td>
+</tr>
+<tr>
+<td>Since an update, golemd's checks of which program sent a request, or which processes to end, fail or run slowly</td>
+<td>Run <code>gw settings --system-shell off</code> in a terminal outside Golemworks: golemd's process queries go back to the PowerShell they ran before (a <code>pwsh</code> on PATH first), and golemd's log records the change. <code>gw settings --system-shell on</code> puts System32's Windows PowerShell back; it is on by default. Only you or the Overlord can change it; a golem cannot</td>
 </tr>
 <tr>
 <td>An update failed</td>
@@ -75,6 +83,10 @@
 <tr>
 <td>git &quot;Not found&quot;</td>
 <td>Install it from git-scm.com</td>
+</tr>
+<tr>
+<td>A setup check says &quot;No answer in time&quot;</td>
+<td>The program is there but was slow to answer, as a first run often is while the computer checks a newly installed program. Setup already asked twice. Wait a minute, then press &quot;Check again&quot;; if it keeps happening, run it once in a terminal (<code>claude --version</code> or <code>git --version</code>) and accept anything the computer asks</td>
 </tr>
 <tr>
 <td><code>gw</code> is not recognized</td>

@@ -98,4 +98,4 @@ A golem reports each check with `gw tick self "<what it found>" --every <minutes
 
 ## On your phone
 
-On Mobile, each routine golem shows under Routine Golems at the bottom of the Active view (closed at first, like the Board's) with **Run now** and **Pause** or **Resume** (Face ID, like Unpause). Adding and changing them stays on your computer. Output from a command check stays on your computer, and so does a run's result line where the workspace sends names and steps only.
+On Mobile, each routine golem shows under Routine Golems at the bottom of the Active view (closed at first, like the Board's) with **Run now** and **Pause** or **Resume** (with your passkey, like Unpause). Adding and changing them stays on your computer. Output from a command check stays on your computer, and so does a run's result line where the workspace sends names and steps only.

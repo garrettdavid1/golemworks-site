@@ -99,8 +99,13 @@
 <td><code>gw task done &lt;key&gt;</code></td>
 <td>Closes it</td>
 </tr>
+<tr>
+<td><code>gw task note &lt;key&gt; &quot;&lt;line&gt;&quot; --expect-title &quot;&lt;words&gt;&quot;</code></td>
+<td>Adds a line only if that task's title has those words, so a wrong number changes nothing. Works on note, propose-done, done, start and update</td>
+</tr>
 </tbody>
 </table></div>
+<p>When two computers add a task at the same moment, they can pick the same number. The one Mobile gets first keeps it. So <code>gw task add</code> waits for Mobile to confirm the number before printing it. If Mobile doesn't confirm it within a few seconds, it prints the task's id instead and says the number may still change. The id always works: <code>gw task show &lt;id&gt;</code> shows the final number later.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>

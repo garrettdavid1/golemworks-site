@@ -117,13 +117,13 @@ In Mobile, Admin has an Accounts | Stats switch at the top. Stats there is the s
 
 The desktop page shows no ban reasons, buyers' names or emails, or appeal words (a bought account you have not named says so): a golem can read what is on the desktop, so those stay in Mobile. Press "Refresh" at the top to read the hub again.
 
-The desktop's buttons send the action to your phone. Ban, Unban, Revoke and "New sign-up link" each ask first on the page; press "Send to phone" and your phone gets a notification. Tap it: Mobile opens Admin on that account or link with its button ready, and you confirm with Face ID there. Nothing changes until you do. The hub refuses these actions from a computer, so a golem on it can never ban an account or make a sign-up link. If no phone gets your notifications, the page says so: turn them on in Mobile under Settings > General.
+The desktop's buttons send the action to your phone. Ban, Unban, Revoke and "New sign-up link" each ask first on the page; press "Send to phone" and your phone gets a notification. Tap it: Mobile opens Admin on that account or link with its button ready, and you confirm with your passkey there. Nothing changes until you do. The hub refuses these actions from a computer, so a golem on it can never ban an account or make a sign-up link. If no phone gets your notifications, the page says so: turn them on in Mobile under Settings > General.
 
 To ban an account:
 
 1. In Mobile, open the Admin tab and find the account.
 2. Press "Ban", type a reason if you want one (their computers show it on the suspended notice), and press "Ban" again.
-3. Confirm with Face ID.
+3. Confirm with your passkey (Face ID, a fingerprint or your password manager, whatever your phone asks for).
 
 The account is signed out everywhere at once and refused until you press "Unban" beside it. Unban gives everything back: its passkeys sign in again and its computers reconnect without pairing. You cannot ban your own account. The Ban log under the list shows each ban, unban and delete, when, which of your devices did it, and the reason.
 

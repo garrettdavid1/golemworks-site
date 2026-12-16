@@ -12,6 +12,8 @@ Press "Launch Golem" in the sidebar (Ctrl+Shift+G). Or ask the Overlord in Chat,
 | Flow | The steps it follows. "Quick task" suits a small, clear job |
 | Brief | The path of a text file with the task, for anything longer than a few lines. Leave Prompt empty to use it |
 
+Press "Launch" once. The button reads "Starting golem" until Golemworks answers, then the window names the golem, closes by itself and opens the golem's tab. Closing the window while it starts does not stop the golem. If no answer comes within a minute, look for the golem on the Board first; pressing "Launch" again in the same window never starts a second one.
+
 Claude Code may ask whether you trust the folder the first time. Answer in the golem's terminal.
 
 ## Reading its card

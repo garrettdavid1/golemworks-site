@@ -21,6 +21,8 @@ When a golem resumes and the `slots.endOnResume` setting is on (it ships off), g
 
 In the app, open Settings > golemd and press "Restart golemd". It shows what each golem is doing first. Or run `gw restart` in a terminal.
 
+If golemd has frozen and answers nothing, `gw restart --force` ends it and starts a fresh one (see Troubleshooting).
+
 Restart it when it seems stuck, or when the app says an update is ready. Read the list in the restart window before you confirm. If it offers "Wait for quiet, then restart", choose that. "Restart now" cuts off work in progress.
 
 ## What the app tells you
