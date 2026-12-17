@@ -74,6 +74,14 @@ When the approval or merge comes, the golem moves to the next step. If it was pa
 
 Reviewer names stay on your computer.
 
+## Watch a risky merge
+
+When a pull request merges while the AI judge graded its Risk 3 or lower, or `gw pr check` called it high risk, Golemworks adds a step called Post-merge watch to the golem's flow, right after Verify live. This covers Golemworks' own repositories.
+
+On that step the golem writes down what would show the risk happening and how to switch the change off, checks those signals every hour or few, and rests in between. If the risk shows up, it switches the change off or opens a fix at once and tells the Overlord.
+
+The step lasts until the next nightly test run has finished and at least a day has passed since the merge. Until then the card says "Watching PR #<n> until <time>", and the golem cannot move past the step. You or the Overlord can move it on early with `gw step <golem> <n>`. To stop adding the step, set `"postMergeWatch": { "enabled": false }` in config.json.
+
 ## Go back or skip a step
 
 A golem that has to redo earlier work, such as a follow-up pull request asked for after merge, moves back with `gw step self <n> --reason "<why>"`. The reason is kept with the flow's history.

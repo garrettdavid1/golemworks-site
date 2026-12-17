@@ -4,6 +4,10 @@ The Board is the main screen. Your Overlord is at the top, then your golems, the
 
 Your Overlord's card shows **Merged today**: how many of your pull requests GitHub merged since midnight on this computer's clock, in any repo, with a crystal for each. Golemworks asks GitHub through gh once a minute. Until GitHub has answered (just after golemd starts, or while gh is signed out or rate limited) the count shows "?" instead of a number. If GitHub stops answering later, the last count it gave stays for 30 minutes, then the count shows "?" again.
 
+Click the count to see what merged today, newest first. Each row has the pull request's title (click it to open the PR on GitHub), its repo and number, the workspace and Claude account of the golem that made it, the time it merged, and three of the AI judge's grades from 1 to 5: Correctness, Tests and Risk. A dash means Golemworks does not know: a PR no golem made has no workspace or account, and a PR the judge has not graded shows "Not graded".
+
+Mobile shows the same count on each Overlord's card. Tap it for the same list. A workspace that sends names and steps only keeps its PR titles off the phone, so those rows show the repo and number instead.
+
 ## A card
 
 A card shows the golem's name, workspace, place in the list, last activity, flow, steps, latest activity and STATUS line. Click it to open the golem's terminal. Drag cards to reorder them, or use Alt+Up and Alt+Down. The order is the golem priority list: golems higher on it get test and build slots first. See "Golem priority". "Open brief" and "Artifacts" open its files. "Park" ends its session to free the computer, and "Resume" continues the conversation. To close a golem, open it, press "Close", then press "Close?".

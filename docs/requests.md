@@ -4,12 +4,12 @@ A request is a bug, an idea, a question or anything else you want the person who
 
 ## Send one
 
-Press "Report a bug":
+Press "Send feedback":
 
-- Desktop app: in the sidebar, or Help > "Report a bug".
-- Mobile: Settings > "Report a bug".
+- Desktop app: in the sidebar, or Help > "Send feedback".
+- Mobile: Settings > "Send feedback".
 
-The form opens with Bug picked. It is also under "Send a request" in Settings > Account.
+The form opens with Bug picked; ideas and questions are welcome too, so change the kind if yours is not a bug. It is also under "Send a request" in Settings > Account.
 
 1. Pick Bug, Idea, Question or Other.
 2. Fill in the boxes. A Bug asks what happened and what you expected. An Idea asks what you want to do and why. A Question and Other each have one box.
@@ -32,7 +32,7 @@ Each request is an issue in your GitHub repository, with the labels `request`, `
 
 Set it up once:
 
-1. Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's `HUB_REQUESTS_GITHUB_TOKEN`, and the repository as `HUB_REQUESTS_REPO` (for example `you/golemworks`). Until both are set, Report a bug says requests are not turned on, and shows you how to turn them on.
+1. Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's `HUB_REQUESTS_GITHUB_TOKEN`, and the repository as `HUB_REQUESTS_REPO` (for example `you/golemworks`). Until both are set, Send feedback says requests are not turned on, and shows you how to turn them on.
 2. Let this computer's `gh` manage projects: `gh auth refresh -s project`.
 3. Run `gw requests setup --repo you/golemworks`. It makes the labels and a GitHub Project, "Golemworks Requests", with a "Request status" field. The repository must be private: setup refuses a public one, since every reporter's words, account reference and device would be public (`--public-ok` if that is meant).
 

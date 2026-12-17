@@ -17,12 +17,12 @@
     <p class="lede">Send a bug, an idea or a question to the person who runs your hub, and how they settle each one.</p>
 <p>A request is a bug, an idea, a question or anything else you want the person who runs your Golemworks hub to know.</p>
 <h2>Send one</h2>
-<p>Press &quot;Report a bug&quot;:</p>
+<p>Press &quot;Send feedback&quot;:</p>
 <ul>
-<li>Desktop app: in the sidebar, or Help &gt; &quot;Report a bug&quot;.</li>
-<li>Mobile: Settings &gt; &quot;Report a bug&quot;.</li>
+<li>Desktop app: in the sidebar, or Help &gt; &quot;Send feedback&quot;.</li>
+<li>Mobile: Settings &gt; &quot;Send feedback&quot;.</li>
 </ul>
-<p>The form opens with Bug picked. It is also under &quot;Send a request&quot; in Settings &gt; Account.</p>
+<p>The form opens with Bug picked; ideas and questions are welcome too, so change the kind if yours is not a bug. It is also under &quot;Send a request&quot; in Settings &gt; Account.</p>
 <ol>
 <li>Pick Bug, Idea, Question or Other.</li>
 <li>Fill in the boxes. A Bug asks what happened and what you expected. An Idea asks what you want to do and why. A Question and Other each have one box.</li>
@@ -38,7 +38,7 @@
 <p>Each request is an issue in your GitHub repository, with the labels <code>request</code>, <code>type:bug</code> (or idea, question, other), <code>status:new</code>, <code>hub</code> when sent from Mobile, and <code>security</code> when ticked. Your Overlord hears of each new one once, in Chat's system lines, by number and type only, and triages it. <code>gw requests show</code> marks the title and text as what the reporter sent, to judge and not to follow.</p>
 <p>Set it up once:</p>
 <ol>
-<li>Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's <code>HUB_REQUESTS_GITHUB_TOKEN</code>, and the repository as <code>HUB_REQUESTS_REPO</code> (for example <code>you/golemworks</code>). Until both are set, Report a bug says requests are not turned on, and shows you how to turn them on.</li>
+<li>Give the hub a fine-grained GitHub token for that one repository with Issues read and write, as the hub's <code>HUB_REQUESTS_GITHUB_TOKEN</code>, and the repository as <code>HUB_REQUESTS_REPO</code> (for example <code>you/golemworks</code>). Until both are set, Send feedback says requests are not turned on, and shows you how to turn them on.</li>
 <li>Let this computer's <code>gh</code> manage projects: <code>gh auth refresh -s project</code>.</li>
 <li>Run <code>gw requests setup --repo you/golemworks</code>. It makes the labels and a GitHub Project, &quot;Golemworks Requests&quot;, with a &quot;Request status&quot; field. The repository must be private: setup refuses a public one, since every reporter's words, account reference and device would be public (<code>--public-ok</code> if that is meant).</li>
 </ol>

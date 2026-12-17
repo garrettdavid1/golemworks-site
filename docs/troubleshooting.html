@@ -58,6 +58,10 @@
 <td>Run <code>gw settings --system-shell off</code> in a terminal outside Golemworks: golemd's process queries go back to the PowerShell they ran before (a <code>pwsh</code> on PATH first), and golemd's log records the change. <code>gw settings --system-shell on</code> puts System32's Windows PowerShell back; it is on by default. Only you or the Overlord can change it; a golem cannot</td>
 </tr>
 <tr>
+<td>Since an update, a golem's launch or restart is refused for its title, model, effort, env or options, a workspace setting is refused or missing from its golems, or a golem restarted into a new, empty conversation</td>
+<td>Run <code>gw settings --launch-checks off</code> in a terminal outside Golemworks: those checks then only write a warning to golemd's log and let the start through, a workspace's settings and env reach its golems as saved, and a restart reopens the last conversation, as before. To fix one setting instead, remove it with <code>gw workspace &lt;name&gt; --setting &lt;key&gt;=null</code>. <code>gw settings --launch-checks on</code> puts the checks back; they are on by default. Only you or the Overlord can change it; a golem cannot</td>
+</tr>
+<tr>
 <td>An update failed</td>
 <td>The app goes back to the previous version. Settings &gt; golemd shows the reason</td>
 </tr>

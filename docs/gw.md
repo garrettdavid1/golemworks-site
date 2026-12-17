@@ -56,6 +56,8 @@ The background watch survives a restart of the app and slows down by itself when
 
 When a watch ends, the message about it shows only its last lines. `gw watch output <name>` prints all of it, for 7 days after it ends.
 
+A golem that has to check something later rests in between with `gw watch <name> --for self --wake -- gw sleep --until <HH:MM>`, then `gw park self`: Golemworks starts it again at that time. `gw sleep <minutes>` waits that many minutes instead.
+
 ## Wait on reviewers
 
 | Command | What it does |
@@ -86,6 +88,8 @@ The hub's copy has numbers and kinds of job only: no golem names, commands, file
 ## See how long work takes to merge
 
 `gw analytics cycle` shows, for pull requests merged in the last 7 days, how long the work took per flow: from the task being created, from the golem starting, and from the pull request opening, each to the merge. Each column gives how many pull requests it counted, the median and the slowest tenth, in hours. A task time is there only when the golem's brief named its task (`Task: G-123`). Add `--days 30` to look further back, or `--json` for the raw numbers. The Monday factory review reports the same numbers.
+
+`gw analytics rebases` shows what rebasing cost your golems over the last 7 days: each golem's, flow's and repository's rebases, pulls and merges of its branch, how many hit conflicts and in which files, the turns and tokens spent resolving them, and how many test runs followed before the next push. `--days` looks further back.
 
 `gw analytics lane` sets Golemworks pull requests that merged through the green lane (see PR quality) against reviewed ones: of those merged at least 7, 14 or 30 days ago, how many needed a later fix within that time, and whether the green lane is over its 5% line for 7 days. It looks back 30 days; `--days` changes that.
 
@@ -217,3 +221,5 @@ Golems use many more commands among themselves. You can ignore those.
 Some commands are yours alone, a few of them your Overlord's too: changing Claude accounts, Chat, notes, the calendar, approving routines, closing your tasks. gw proves they come from you with a key Golemworks keeps for you and never gives a golem. It works in any terminal you open yourself, and in a terminal tab you open in the Golemworks window. The same command run by a golem, a routine's command or a Claude Code session is refused with "no operator proof". Run it from your own terminal or do it in the window. A terminal tab or a Golemworks window opened before this check came in does not count: open a new tab, or restart the app.
 
 Only you, your Overlord and a golem itself type into that golem's terminal. If that refuses something it should not, `gw settings --typing-guard off` lets any caller type into a golem again, and each time is logged. `gw settings --typing-guard on` puts the rule back. Only you can change it; a golem cannot. Your own terminal tabs stay yours either way.
+
+A guard turned off by editing config.json, not with `gw settings`, stays on when Golemworks restarts: `gw settings` shows it under "kept on at start" and your Overlord tells you. Run `gw settings` with that guard's switch, on or off, to settle it.

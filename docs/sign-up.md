@@ -65,7 +65,7 @@ While the sign-in box loads it says "Loading the sign-in page". If it hasn't loa
 
 If the computer is not paired with your account yet, the app shows "Pair this computer with your account" instead. In Mobile, Settings > Mobile > Pair a workshop shows the hub address and a one-time code to type in. No account yet? Open the sign-up link you were sent; see "Create your account" above.
 
-That one sign-in is used by every account page in the app: Settings > Account and Report a bug. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press "Sign out" under Settings > Account: the app goes back to "Sign in to Golemworks".
+That one sign-in is used by every account page in the app: Settings > Account and Send feedback. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press "Sign out" under Settings > Account: the app goes back to "Sign in to Golemworks".
 
 Your golems keep running while the app is signed out, and `gw` keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open. While golemd, Golemworks' background service, is starting or restarting, the app shows "Waiting for golemd" and opens by itself once it answers.
 

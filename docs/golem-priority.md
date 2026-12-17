@@ -55,6 +55,8 @@ Golemworks starts queued golems in the list's order: bucket first, then place. I
 
 Only you and the Overlord can start, cancel, or move a queued launch. To turn the queue off, set `queue.enabled` to false in `config.json`: launches then start at once, as before.
 
+When a golem's PR is green and waiting to be merged, a queued golem that would change the same files waits, and the next one in its bucket that touches none of them starts first. A queued launch's files are the ones its brief names and its PR's; a waiting resume's are its worktree's changes. It waits 30 minutes at most, and never when you placed it by hand. `gw queue list` shows the overlap, such as "overlaps #768: fleet.js; near merge". To turn this off, set `queue.overlapTiebreak` to false; `queue.overlapMaxMinutes` changes the 30 minutes.
+
 ## When a workspace is full
 
 A parked golem that something wakes (a watch, a gate decision, a rule, or another golem's message) waits in the launch queue if its workspace is at its cap, unless it ranks above a golem working there. Its messages wait for it, and Golemworks starts it again when there is room. `gw queue list` marks it "(resume)". Your own `gw resume` always starts it at once.
