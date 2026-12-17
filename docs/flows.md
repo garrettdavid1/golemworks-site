@@ -54,6 +54,16 @@ If that refuses a golem it should not, run `gw settings --gate-guard off` in a t
 
 After a rejection the golem reworks the step and asks again. See "Asks and approvals".
 
+## What a gate's card shows
+
+Under Waiting on you, on the computer and on your phone, a gate's card says what you approve in one plain sentence, such as "Approve the plan: one busy state everywhere. Approving lets the golem build 4 slices, each its own PR." Below it are up to 4 key points, such as the slices, the cost or the risk, and an "Open the plan" button for the page to read first. The golem writes these when it reaches the gate:
+
+`gw step self <n> --goal "<what approving starts>" --page <link> --point "<key point>"`
+
+A golem that gives none of them still shows a card: its title, a short ask, and the last page link it sent the Overlord, if any.
+
+A gate can insist on its page. Turn that on for a step with `gw flows step edit <step> --page on`. A golem that then reports the gate without `--page` is refused and told to attach the page first, so the gate never reaches you without one.
+
 A golem waiting at a gate may stop itself to free the machine. Your Approve or Reject starts it again with your decision.
 
 When the `flows.gateWaits` setting is on (it ships off), Golemworks counts a golem as waiting on a gate while the gate holds, even if its session is still running: on a merge or review when GitHub can pass the gate, otherwise on you. The step's timer shows that time as waiting for approval or for GitHub, not as idle, and the factory review counts it under that reason. After a rejection the golem is reworking, so the gate's wait ends until it asks again.

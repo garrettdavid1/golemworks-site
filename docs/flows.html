@@ -120,6 +120,11 @@
 </tbody>
 </table></div>
 <p>After a rejection the golem reworks the step and asks again. See <a href="/docs/asks-and-approvals.html">Asks and approvals</a>.</p>
+<h2>What a gate's card shows</h2>
+<p>Under Waiting on you, on the computer and on your phone, a gate's card says what you approve in one plain sentence, such as &quot;Approve the plan: one busy state everywhere. Approving lets the golem build 4 slices, each its own PR.&quot; Below it are up to 4 key points, such as the slices, the cost or the risk, and an &quot;Open the plan&quot; button for the page to read first. The golem writes these when it reaches the gate:</p>
+<p><code>gw step self &lt;n&gt; --goal &quot;&lt;what approving starts&gt;&quot; --page &lt;link&gt; --point &quot;&lt;key point&gt;&quot;</code></p>
+<p>A golem that gives none of them still shows a card: its title, a short ask, and the last page link it sent the Overlord, if any.</p>
+<p>A gate can insist on its page. Turn that on for a step with <code>gw flows step edit &lt;step&gt; --page on</code>. A golem that then reports the gate without <code>--page</code> is refused and told to attach the page first, so the gate never reaches you without one.</p>
 <p>A golem waiting at a gate may stop itself to free the machine. Your Approve or Reject starts it again with your decision.</p>
 <p>When the <code>flows.gateWaits</code> setting is on (it ships off), Golemworks counts a golem as waiting on a gate while the gate holds, even if its session is still running: on a merge or review when GitHub can pass the gate, otherwise on you. The step's timer shows that time as waiting for approval or for GitHub, not as idle, and the factory review counts it under that reason. After a rejection the golem is reworking, so the gate's wait ends until it asks again.</p>
 <h2>Let GitHub pass a gate</h2>

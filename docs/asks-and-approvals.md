@@ -9,7 +9,7 @@
 | Approval | Claude Code wants permission to run something | Open its pane and answer there |
 | Plan | A golem wants its plan approved before building | Open its pane and answer there |
 | Dialog | Claude Code is showing another choice | Open its pane and answer there |
-| Gate | A flow step waits for you | Approve lets it continue. To hold it, type the reason and press Send, and the golem reworks the step |
+| Gate | A flow step waits for you. The card says what approving starts, its key points, and links the page to read, such as the plan | Approve lets it continue. To hold it, type the reason and press Send, and the golem reworks the step |
 | Stopped | The Overlord stopped | Resume starts it again |
 | Paused | Golems are paused | Unpause lets them continue |
 | Says done | A golem says a task of yours is finished | Confirm done closes the task |
