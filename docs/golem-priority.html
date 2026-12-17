@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golem priority · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-jxr12MYVYSKOM7VVf9zLCb9jhJ6Bjs9b+95TrUX/MFe8JWshNfdu8Nfo76IUO2F4">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Golem priority</h1>
+    <p class="lede">One ordered list of golems decides who gets test and build slots first, in Urgent, Normal and Background buckets.</p>
+<p>The Board's golem list is also the priority order. Golems higher on it get heavy and light slots (test runs, builds, installs) first, and their messages are typed first.</p>
+<h2>Buckets</h2>
+<p>The list has three buckets, always in this order:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Bucket</th>
+<th>Who goes there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Urgent</td>
+<td>Golems you put there, and golems working an urgent task</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>Everything else</td>
+</tr>
+<tr>
+<td>Background</td>
+<td>Routine golems (watchers), and golems you put there</td>
+</tr>
+</tbody>
+</table></div>
+<p>A job in a lower bucket never starts ahead of one in a higher bucket.</p>
+<p>Put a golem in a bucket from a terminal:</p>
+<pre><code>gw priority &lt;golem&gt; --bucket urgent
+</code></pre>
+<p>Use <code>normal</code>, <code>background</code>, or <code>default</code> to give it back to Golemworks' choice. <code>gw slot priority &lt;golem&gt; 1</code> does the same: 1 is Urgent, 2 and 3 are Normal, 4 is Background.</p>
+<p>A job outside every golem waits first in Normal. The nightly run's jobs wait first in Urgent, since every merge waits on them. That holds for the scheduled run and for <code>gw nightly run</code> from a terminal or the Overlord; one a golem starts goes by that golem's place. To move a terminal's jobs or one run, use <code>gw slot priority &lt;terminal&gt; 1</code>, or <code>gw slot priority &quot;pid 1234&quot; 1</code> with the name <code>gw slot list</code> shows.</p>
+<h2>Where a new golem starts</h2>
+<p>Inside its bucket, Golemworks places a new golem for you:</p>
+<ol>
+<li>Golems with a project go in the order of their projects (the Projects page's priority).</li>
+<li>Golems with no project go below them, in the order of their workspaces' priority (<code>gw workspace &lt;name&gt; --priority &lt;n&gt;</code>, 1 is the top).</li>
+<li>Then by when they were launched.</li>
+</ol>
+<p>When you move a project or a workspace, these places update by themselves.</p>
+<h2>Your own order</h2>
+<p>Drag a card on the Board, use Alt+Up and Alt+Down, or run <code>gw priority &lt;golem&gt; &lt;place&gt;</code>. A golem you place yourself stays where you put it. Golemworks fits the golems it places around yours. A move keeps a golem in its bucket.</p>
+<h2>Waiting moves a job up</h2>
+<p>A test or build that waits 60 minutes for a slot moves up 2 places, and one waiting 120 minutes moves up 4. After 3 hours it goes to the top of its own bucket. It never moves into a higher bucket, so old work cannot pass an urgent fix.</p>
+<p><code>gw slot</code> lists who holds the slots and who waits, with each waiter's bucket and place.</p>
+<h2>The launch queue</h2>
+<p>A golem launched with <code>gw launch --queue</code> waits for room instead of being refused at its workspace's cap. The Overlord's launches wait this way unless it passes <code>--now</code>. When there is room and nothing waits ahead in that workspace, the golem starts at once.</p>
+<p>Golemworks starts queued golems in the list's order: bucket first, then place. It waits while golems are paused, while memory is short, while the CPU has been at 85% or more for 5 minutes, or while too many tests wait for slots. It starts at most one a minute from the queue. A launch that has waited 3 hours goes to the top of its bucket, and one waiting 2 hours is reported to the Overlord. A queued golem has no pane yet, so <code>gw say</code> or <code>gw wait</code> on its name says it is queued. If a start is refused for a reason that passes, such as token saving or the usage hold, it stays queued and tries again 5 minutes later. Any other refusal takes it off the queue and tells the Overlord.</p>
+<pre><code>gw queue list                      what waits, in order, and why
+gw queue start &lt;id&gt;                start it now
+gw queue cancel &lt;id&gt;               take it off the queue
+gw queue move &lt;id&gt; &lt;place&gt; [--bucket urgent]
+</code></pre>
+<p>Only you and the Overlord can start, cancel, or move a queued launch. To turn the queue off, set <code>queue.enabled</code> to false in <code>config.json</code>: launches then start at once, as before.</p>
+<h2>When a workspace is full</h2>
+<p>A parked golem that something wakes (a watch, a gate decision, a rule, or another golem's message) waits in the launch queue if its workspace is at its cap, unless it ranks above a golem working there. Its messages wait for it, and Golemworks starts it again when there is room. <code>gw queue list</code> marks it &quot;(resume)&quot;. Your own <code>gw resume</code> always starts it at once.</p>
+<p>If a workspace stays over its cap for 5 minutes, Golemworks parks its lowest-ranked working golem when its turn ends, never in the middle of one, never one running a test, build, or deploy, and only one that a golem working there outranks. <code>gw resume</code> or the Board's parking button calls that park off until the workspace is back within its cap. The parked golem is told why and comes back from the queue when there is room. When Golemworks restarts or a pause ends, golems come back in list order.</p>
+<p>To stop the parking but keep the waiting, set <code>caps.parkOverCap</code> to false in <code>config.json</code>. <code>caps.parkAfterMinutes</code> changes the 5 minutes.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
+</div>
+</body>
+</html>

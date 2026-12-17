@@ -78,7 +78,7 @@ A message reads Not sent when, for example, text you left in the Overlord's inpu
 
 If Golemworks restarts while a message is sending, for example to apply an update, the note under the box says it is waiting and the message goes once Golemworks is back. A message that already went in shows no error. If Golemworks does not come back within a minute, or restarts a second time, the note says the message was not sent and your words go back in the box. If Golemworks cannot tell whether it went, the note asks you to check Chat before you send it again, so nothing goes twice.
 
-When it asks something, a card shows the options. Pick one or answer in your own words. A long question shows its first two lines: More opens the rest in place, and the card stays on that question while you read it. "Not now" puts the question at the end of the queue. If Chat says a menu is open that it cannot show, open the Terminal view and answer there.
+When it asks something, a card shows the options. Pick one or answer in your own words. The Overlord's own question shows everything it says, since Chat waits until you answer. A golem's question leaves Chat open, so long context shows its first two lines and a Show all button that says how many lines are left: it opens the rest in place, and the card stays on that question while you read it. Mobile does the same. "Not now" puts the question at the end of the queue. If Chat says a menu is open that it cannot show, open the Terminal view and answer there.
 
 Once you answer, the question stays in Chat as a yellow card with the option you picked ticked and your note under it, whether you answered in Chat, on your phone, on the Later list or on Waiting on you. Answered in Chat, on your phone or on the Later list, the Overlord's reply follows the card, in the thread the question was asked in.
 
@@ -168,7 +168,7 @@ To start over, close the Overlord's tab and choose "Start a fresh Overlord": its
 
 ### Short replies
 
-The Overlord keeps its Chat replies short. When it finishes a reply, Golemworks checks it and sends it back for a rewrite when it is over 70 words, names a ticket as plain text (like golemworks#477) instead of a link, or has more than five list lines. Only the rewrite reaches Chat, on the desktop and in Mobile, and your phone gets one notification for it. The same goes for anything else that sends the Overlord's reply back before it finishes. Because of that check, the Overlord's last reply in a turn shows when the turn finishes, a few seconds after it writes it. Its questions to you have the same word limit, checked before they show. After two rewrites in one turn the reply goes through as it is.
+The Overlord keeps its Chat replies short. When it finishes a reply, Golemworks checks it and sends it back for a rewrite when it is over 70 words, names a ticket as plain text (like golemworks#477) instead of a link, or has more than five list lines. Only the rewrite reaches Chat, on the desktop and in Mobile, and your phone gets one notification for it. The same goes for anything else that sends the Overlord's reply back before it finishes, and for a reply it writes again after Golemworks asks it to compact its context. Because of that check, the Overlord's last reply in a turn shows when the turn finishes, a few seconds after it writes it. Its questions to you have the same word limit, checked before they show. After two rewrites in one turn the reply goes through as it is.
 
 Some replies are never sent back:
 

@@ -37,3 +37,4 @@
 - [Zoom and text size](https://golemworks.app/docs/zoom-and-text-size.md): Make every screen bigger or smaller, on the desktop app and on your phone.
 - [Routing rules](https://golemworks.app/docs/rules.md): Rules that act on an event without asking your Overlord: launch a golem or send a message when a routine reports something, close a golem whose flow passed its verify step, send a golem back to review comments nobody answered, and merge reviewed pull requests on repos you choose.
 - [Projects](https://golemworks.app/docs/projects.md): One piece of work with a description, a checkable list of what finishes it, where it stands today and its history.
+- [Golem priority](https://golemworks.app/docs/golem-priority.md): One ordered list of golems decides who gets test and build slots first, in Urgent, Normal and Background buckets.

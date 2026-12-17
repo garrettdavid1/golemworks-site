@@ -6,7 +6,7 @@ Your Overlord's card shows **Merged today**: how many of your pull requests GitH
 
 ## A card
 
-A card shows the golem's name, workspace, place in the list, last activity, flow, steps, latest activity and STATUS line. Click it to open the golem's terminal. Drag cards to reorder them, or use Alt+Up and Alt+Down. "Open brief" and "Artifacts" open its files. "Park" ends its session to free the computer, and "Resume" continues the conversation. To close a golem, open it, press "Close", then press "Close?".
+A card shows the golem's name, workspace, place in the list, last activity, flow, steps, latest activity and STATUS line. Click it to open the golem's terminal. Drag cards to reorder them, or use Alt+Up and Alt+Down. The order is the golem priority list: golems higher on it get test and build slots first. See "Golem priority". "Open brief" and "Artifacts" open its files. "Park" ends its session to free the computer, and "Resume" continues the conversation. To close a golem, open it, press "Close", then press "Close?".
 
 Two small tags show the model the golem runs (such as "Opus 5.5") and its effort level (such as "effort high"). Hover over one to see where it came from: your launch, the golem itself once it has replied, or token saving. "model default" and "effort default" mean you named none and the golem has not said yet. "effort none" means its model takes no effort level.
 
@@ -76,6 +76,8 @@ Lower down are "Pause all golems", "Launch Golem" (the arrow beside it offers a 
 ## The Artifacts page
 
 Artifacts lists the Claude Artifact pages golems published and the Markdown reports they wrote, newest first. A page opens at its link; a Markdown file opens read only beside the list.
+
+With more than one Claude account, each Claude Artifact page shows the account it was published from in a small chip beside its title, such as "Work". A page opens only for that account, so switch claude.ai to it first. The same chip follows the page's link in Chat and Waiting on you, on the desktop and in Mobile. A link Golemworks did not see a golem publish has no chip.
 
 Press "Pin" on one to keep it in a Pinned section at the top of the page, in the order you pinned them. "Unpin" puts it back in the list below. Pins stay after a restart and are the same on Mobile's Artifacts page, where each pinned one also names its computer. Search and the filters apply to pinned ones too, and a pinned match stays in the Pinned section. A deleted artifact leaves the Pinned section. From a terminal: `gw artifacts pin <id>` and `gw artifacts unpin <id>` (`gw artifacts list` shows the ids and marks pinned ones).
 

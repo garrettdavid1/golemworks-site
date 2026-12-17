@@ -58,6 +58,8 @@ Tick "Automatic" on that rule (or add `--auto` to `gw account failover`) to skip
 
 Golemworks' own Claude calls (Chat thread titles, pull request scores, the after-merge follow-up checks and the Stats fix search) run on the account new launches start on, so they follow the override and an automatic rule too. When no account can take work, they stop with that reason in the log instead of guessing. `gw settings --background-calls-follow-launch off` puts them back on the Overlord's account or your default account, with no failover; `on` undoes it.
 
+A Claude Artifact page a golem publishes opens only for the account that golem ran on. Its link carries that account's name in a small chip, in Artifacts, Chat and Waiting on you, on the desktop and in Mobile, so you know which account to switch claude.ai to. A golem moved to another account keeps the chip it had on pages it published before the move.
+
 Check two settings on each account:
 
 | Setting | What it means |

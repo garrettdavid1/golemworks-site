@@ -40,6 +40,12 @@ Set a cap from a terminal:
 
 Use `none` instead of the number to remove it. A golem counts while it is working, holds a heavy job slot or is still starting. Waiting golems do not count. A launch over the cap is refused. The Board shows each capped workspace under "Caps". See "The Board".
 
+Give a workspace a priority to place its golems that have no project on the golem list (1 is the top):
+
+    gw workspace <name> --priority 1
+
+Golems with a project go by the project's priority instead. See "Golem priority".
+
 ## Move a golem
 
 Run `gw move <golem> --workspace <name>`. The golem keeps running.

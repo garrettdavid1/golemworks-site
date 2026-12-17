@@ -8,6 +8,7 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 |---|---|
 | "golemd unreachable, retrying" | Wait a minute. Close the window and open Golemworks again. Then try `gw restart` |
 | Golemworks seems stuck | Settings > golemd > "Restart golemd" |
+| A button says "Still waiting on Golemworks" | It was pressed a minute ago and Golemworks has not answered yet; the buttons came back, but the request may still finish. Look whether it took effect (for example, the revoked computer is gone from the list) before pressing again |
 | golemd does not answer at all, and `gw restart` says "golemd is not running" | Run `gw restart --force`. When golemd still holds its port but has not answered for 30 seconds, it ends that one process (your golems keep running) and starts a fresh golemd. With `gw watchdog install` and `"watchdog": { "endSilent": true }` in config.json, the watchdog does the same by itself after about 2 minutes of silence and tells the Overlord; that is off by default, and off the watchdog only alerts |
 | Still failing | Settings > golemd shows where the log file is |
 | Stray processes slow the computer | Run `gw doctor` |
@@ -52,6 +53,8 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 | Revoked from Mobile | Pair again |
 | This computer isn't approved yet | Approve it in Settings > Account |
 | A pairing code is refused | A code works once, for 10 minutes. Get a new one |
+| Could not reach the hub while pairing | Check this computer's connection, then click Pair with Mobile again with the same code: if the hub took it, pairing finishes |
+| Mobile lists the computer as Not connected yet, but the computer still asks you to pair | Click Pair with Mobile again with the same code. If that is refused, revoke the computer in Mobile (Settings > Mobile), get a new code and pair again |
 
 ## More help
 

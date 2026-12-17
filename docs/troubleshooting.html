@@ -34,6 +34,10 @@
 <td>Settings &gt; golemd &gt; &quot;Restart golemd&quot;</td>
 </tr>
 <tr>
+<td>A button says &quot;Still waiting on Golemworks&quot;</td>
+<td>It was pressed a minute ago and Golemworks has not answered yet; the buttons came back, but the request may still finish. Look whether it took effect (for example, the revoked computer is gone from the list) before pressing again</td>
+</tr>
+<tr>
 <td>golemd does not answer at all, and <code>gw restart</code> says &quot;golemd is not running&quot;</td>
 <td>Run <code>gw restart --force</code>. When golemd still holds its port but has not answered for 30 seconds, it ends that one process (your golems keep running) and starts a fresh golemd. With <code>gw watchdog install</code> and <code>&quot;watchdog&quot;: { &quot;endSilent&quot;: true }</code> in config.json, the watchdog does the same by itself after about 2 minutes of silence and tells the Overlord; that is off by default, and off the watchdog only alerts</td>
 </tr>
@@ -190,6 +194,14 @@
 <tr>
 <td>A pairing code is refused</td>
 <td>A code works once, for 10 minutes. Get a new one</td>
+</tr>
+<tr>
+<td>Could not reach the hub while pairing</td>
+<td>Check this computer's connection, then click Pair with Mobile again with the same code: if the hub took it, pairing finishes</td>
+</tr>
+<tr>
+<td>Mobile lists the computer as Not connected yet, but the computer still asks you to pair</td>
+<td>Click Pair with Mobile again with the same code. If that is refused, revoke the computer in Mobile (Settings &gt; Mobile), get a new code and pair again</td>
 </tr>
 </tbody>
 </table></div>
