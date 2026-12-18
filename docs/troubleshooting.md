@@ -2,6 +2,10 @@
 
 Start with `gw status`. It says whether golemd is running and how many golems need you.
 
+Golemworks also checks its own setup: when it starts, every 5 minutes, and whenever the Overlord fails to start. It checks that Claude Code is installed and signed in, that Git is installed, that it can write to its data folder, and that the drive has at least 2 GB free. What it can fix by itself it does: it reads your PATH again, so a Claude Code or Git you just installed is found without a restart. Anything else shows on Waiting on you (on the phone too) as one card with the one thing to do, such as "Install Claude Code" or "Sign in to Claude Code". The card goes away by itself once it is fixed. Only the cause gets a card: with Claude Code missing you see "Install Claude Code", not also a sign-in card.
+
+`gw doctor` runs the same checks now and prints each one: ok, fixed (and what it did), or needs you (and the step). It exits 1 while something needs you (stopped updates count too), or when golemd could not run the checks. `gw doctor --fix` also runs the fixes, and `gw doctor --history` lists what was found, what was tried and when each problem cleared.
+
 ## The app and golemd
 
 | Problem | Try this |
@@ -12,9 +16,11 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 | golemd does not answer at all, and `gw restart` says "golemd is not running" | Run `gw restart --force`. When golemd still holds its port but has not answered for 30 seconds, it ends that one process (your golems keep running) and starts a fresh golemd. With `gw watchdog install` and `"watchdog": { "endSilent": true }` in config.json, the watchdog does the same by itself after about 2 minutes of silence and tells the Overlord; that is off by default, and off the watchdog only alerts |
 | Still failing | Settings > golemd shows where the log file is |
 | Stray processes slow the computer | Run `gw doctor` |
+| A Waiting on you card says Install Claude Code, Sign in to Claude Code, Install Git, Free up disk space or Golemworks can't save its data | Do the one step on the card, on this computer. Golemworks checks again every 5 minutes and removes the card by itself; `gw doctor --fix` checks at once |
 | You turned on the walk helper, and now golemd's log keeps naming it, or a `gw` command is refused because golemd could not tell which program sent it | Run `gw settings --walk-helper off` in a terminal outside Golemworks: golemd stops its PowerShell helper and finds the program the slower way, as before. It is off until you turn it on with `gw settings --walk-helper on`. Only you can change it; a golem cannot |
 | Since an update, golemd's checks of which program sent a request, or which processes to end, fail or run slowly | Run `gw settings --system-shell off` in a terminal outside Golemworks: golemd's process queries go back to the PowerShell they ran before (a `pwsh` on PATH first), and golemd's log records the change. `gw settings --system-shell on` puts System32's Windows PowerShell back; it is on by default. Only you or the Overlord can change it; a golem cannot |
 | Since an update, a golem's launch or restart is refused for its title, model, effort, env or options, a workspace setting is refused or missing from its golems, or a golem restarted into a new, empty conversation | Run `gw settings --launch-checks off` in a terminal outside Golemworks: those checks then only write a warning to golemd's log and let the start through, a workspace's settings and env reach its golems as saved, and a restart reopens the last conversation, as before. To fix one setting instead, remove it with `gw workspace <name> --setting <key>=null`. `gw settings --launch-checks on` puts the checks back; they are on by default. Only you or the Overlord can change it; a golem cannot |
+| "config.json could not be read", and a setting will not save | The settings file is damaged, often by a hand edit such as a missing comma. Golemworks changes nothing in it, so your settings are still there. The message names the line when it can. Settings > golemd shows the data folder: open `config.json` there, fix that line, then save the setting again. If golemd started while the file was damaged, it runs on its defaults and saves nothing: fix the file, run `gw restart`, then save the setting |
 | An update failed | The app goes back to the previous version. Settings > golemd shows the reason |
 | A command of yours, or a golem's, is refused with "pane token counts only from inside its own terminal" or "no operator proof" when it should work | The token guard is on (it is off by default). Run `gw settings --token-guard off` in a terminal outside Golemworks: a golem's token then counts from anywhere and your proof is refused only inside a golem's terminal, as before. `gw settings --token-guard on` puts the rule back. Only you can change it; a golem cannot |
 
@@ -44,6 +50,7 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 | The Overlord says the computer is low on memory | Memory stayed low for 3 minutes, or nearly ran out for a moment. The message names the golems and programs holding the most memory, including test runs started with `gw slot run`, which are never ended for it |
 | A golem's worktree lost its node_modules | Its branch was merged and the golem sat idle for 30 minutes, so Golemworks freed that disk space. The files you changed are still there. Run `gw worktree add <name>` again to reinstall. `gw worktree free-merged <golem>` frees them right away |
 | A Claude pane opened by hand, by a script or a golem, is refused with "only the operator opens a Claude pane by hand" | Golems start with `gw launch`. It happens only with the pane guard on. If a tool of yours needs it, run `gw settings --pane-guard off` in a terminal outside Golemworks: any caller opens one again, as before, and each one is logged. `gw settings --pane-guard on` puts the rule back. Only you can change it; a golem cannot |
+| A message or `gw task --thread` is refused with "a message goes out only under its sender's own name" or "thread #N is the operator's or the Overlord's to give", or a message reads "From unknown caller" | A golem sends only under its own name and ties work only to its own Chat thread, and a message nobody proved shows as an unknown caller's. If a tool of yours needs the old way, run `gw settings --sender-guard off` in a terminal outside Golemworks: a message takes the name it gives and any caller links a thread, as before, and each one is logged. `gw settings --sender-guard on` puts the rule back. Only you can change it; a golem cannot |
 | A golem says it can't share how Golemworks is built | Golems help you use Golemworks and do your own work, but they don't explain, show or copy how Golemworks itself works inside. For how to use it, run `gw docs` or ask a golem to look it up there |
 
 ## Phone
@@ -53,9 +60,12 @@ Start with `gw status`. It says whether golemd is running and how many golems ne
 | Not paired | Pair in Settings > Mobile |
 | Not connected, retrying | Check this computer's internet connection and that golemd is running |
 | Revoked from Mobile | Pair again |
+| `gw hub status` says "tasks: N change(s) waiting for the hub" | Mobile hasn't taken your latest task changes yet. They stay on this computer and go when it does. Their numbers may change then. If this lasts more than a few minutes, Golemworks reconnects by itself |
+| `gw hub status` says "connection: the connection closed N times" | Mobile keeps dropping this computer's connection, so the phone can lag. It is usually Mobile's side and passes by itself |
 | This computer isn't approved yet | Approve it in Settings > Account |
 | A pairing code is refused | A code works once, for 10 minutes. Get a new one |
 | Could not reach the hub while pairing | Check this computer's connection, then click Pair with Mobile again with the same code: if the hub took it, pairing finishes |
+| "The hub's answer did not say which workshop this computer is" | Nothing was paired. In Mobile, revoke the computer if it is listed (Settings > Mobile), get a new code and pair again |
 | Mobile lists the computer as Not connected yet, but the computer still asks you to pair | Click Pair with Mobile again with the same code. If that is refused, revoke the computer in Mobile (Settings > Mobile), get a new code and pair again |
 
 ## More help

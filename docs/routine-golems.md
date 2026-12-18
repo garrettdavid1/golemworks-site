@@ -92,7 +92,7 @@ A golem you list on the strip yourself shows "not scheduled yet": it starts its 
 
 ## Put a golem on the strip
 
-Tell the golem it is a routine golem, or run `gw watcher <golem> on`. A golem whose status line starts with "watching" is listed too. `gw watcher <golem> off` takes a golem off, unless its status line still starts with "watching".
+Tell the golem it is a routine golem, or run `gw watcher <golem> on`. A golem can mark itself; only you or the Overlord can mark another golem, since that takes it off your list. A routine golem keeps no place on the golem list, and its tests and builds wait behind every other golem's (see [Golems off the list](golem-priority.md#golems-off-the-list)). A golem whose status line starts with "watching" is listed too. `gw watcher <golem> off` takes a golem off, unless its status line still starts with "watching".
 
 A golem reports each check with `gw tick self "<what it found>" --every <minutes>`. If it takes planned breaks, tell it to add `--next <HH:MM>` before each one, so the row does not turn amber overnight.
 

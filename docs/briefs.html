@@ -95,6 +95,14 @@
 </ol>
 <p>From a terminal, use <code>gw launch --brief &lt;file&gt; --workspace &lt;name&gt;</code>. To attach a brief to a golem that was launched without one, use <code>gw brief &lt;golem&gt; &lt;path&gt;</code>. A golem attaches one to itself with <code>gw brief self &lt;path&gt;</code>.</p>
 <p>&quot;Open brief&quot; on a card opens the file beside the golem's terminal.</p>
+<h2>The working rules added to it</h2>
+<p>When you launch a golem with a brief, Golemworks adds a section called &quot;Working rules for golems&quot; to the end of the file, once. It tells the golem to ask before spending money, deleting what it did not make or writing to someone new; to keep its STATUS true; to run heavy jobs in slots; to have its work reviewed before a pull request; and to clean up. Below that are details of this launch, such as other golems on the same repo. Your own words come first and stay as you wrote them.</p>
+<ul>
+<li>To see the result without launching, add <code>--dry-run</code> to <code>gw launch --brief &lt;file&gt;</code>.</li>
+<li>To leave it off one brief, add <code>--no-footer</code>.</li>
+<li>To turn it off for every brief, turn off &quot;Add working rules to briefs&quot; in Settings &gt; Flows, or run <code>gw settings brief-footer off</code>. <code>gw settings brief-footer on</code> brings it back.</li>
+<li>To use your own rules instead, set <code>launch.briefFooter</code> in <code>config.json</code> to your file's full path. The switch turns yours off and on too, and keeps the path.</li>
+</ul>
 <h2>One brief, one golem</h2>
 <p>Write a new file for each task. A launch is refused while another golem on the Board has the same brief. A line such as <code>Task: G-12</code> links the brief to that task, and a second golem for the same task is refused too. See <a href="/docs/tasks.html">Tasks</a>.</p>
     <p><a href="/docs/">All topics</a></p>

@@ -11,7 +11,19 @@ One plugin is built in and stays on. Its skills:
 | fleet | Lets a golem launch, message and close other golems |
 | close-session | Checks the work, then closes the golem when you ask |
 | golemworks-help | Answers questions about Golemworks from this guide |
+| review | Has fresh reviewers check a change, then fixes what they find |
 | walkthrough-pr | Walks you through a pull request's changes |
+
+### Have a change reviewed
+
+Ask a golem to "review my changes", or type `/golemworks-core:review` in its pane. It starts one to four reviewers that did not write the code. Each reads the change for one thing: mistakes, tests, security, or design and your repo's own rules, read from its `CLAUDE.md`, `AGENTS.md` or `CONTRIBUTING.md`.
+
+The golem checks what they found, fixes the clear problems and asks you about the choices. Reviewers have no editing tools and are told to change nothing.
+
+- To get the list with nothing changed, add `report`.
+- To review a pull request, add its number: `/golemworks-core:review 12`. You get the list only when someone else wrote it, or when its branch is not checked out in the golem's folder. Your own files are never switched to it.
+
+It runs only when you, a brief or a flow step asks for it, and each reviewer uses tokens.
 
 ## Add a plugin
 

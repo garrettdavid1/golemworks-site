@@ -9,7 +9,7 @@ The first time Golemworks opens, it walks you through setup.
 5. **You and your workspace.** What golems should call you (optional), the folder where your repositories live, and your first workspace with its folder.
 6. **gw on PATH.** gw is Golemworks' command line: golems use it to start and message each other, report to the Overlord and read this guide, and you can type `gw` in a terminal. "Put gw on my PATH" is ticked from the start; leave it ticked so golems find gw at once (without it each one has to look for it first). Untick it only if you manage your PATH yourself. On the same screen you can let your own Claude Code sessions, outside Golemworks, use this guide: it adds one small skill to your Claude Code skills folder.
 7. **Mobile.** Pair your phone now, or press "Skip for now" and pair later in Settings > Mobile. After pairing, the same screen asks Mobile to approve this computer: tap Start in Mobile, check the 12-character code is the same on both screens, and choose "They match" on both. Next opens once the computer is approved. "Skip for now" leaves approving for later, in Settings > Account. See the "Phone" page.
-8. **Starter flows.** Three starter flows are added. Press "Finish".
+8. **Starter flows.** Three starter flows are added, beside the ones every install has. Press "Finish".
 
 After setup, the app asks you to sign in to your Golemworks account before it opens; if you skipped pairing in step 7, it asks you to pair this computer first. The "Buying and signing up" page says how, under Signing in on the computer.
 

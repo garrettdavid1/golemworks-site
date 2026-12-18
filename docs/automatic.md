@@ -8,7 +8,7 @@ Each thing below has one switch. Use whichever is closer:
 - **Terminal:** `gw settings <switch> off` turns it off and `gw settings <switch> on` turns it back on. `gw settings automatic` lists every switch with its state.
 
 A change applies at once, except where the table says it takes effect when golemd next starts (`gw restart`).
-You or the Overlord flip these switches. Only you flip `golem-marker` and `merge-head-check`, which guard golems, and `pr-quality-judge` and `pr-quality-background`, which decide how golems' PRs are graded, and `hub-machine-hours`, which sends this computer's figures off it. While Golemworks is paired with your phone, `auto-update` is switched in Settings > Account (with Windows Hello or Touch ID) or in Mobile.
+You or the Overlord flip these switches. Only you flip the switches that guard golems (`golem-marker`, `merge-head-check`, `post-merge-watch` and the six guards, `ask-guard` to `heredoc-guard`), the two that decide how golems' PRs are graded (`pr-quality-judge`, `pr-quality-background`), and `hub-machine-hours`, which sends this computer's figures off it. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, `auto-update` is switched in Settings > Account (with Windows Hello or Touch ID) or in Mobile.
 
 ## Switches in Settings
 
@@ -33,7 +33,16 @@ You or the Overlord flip these switches. Only you flip `golem-marker` and `merge
 | `token-breaker` | Reads flow golems' token spend and pauses one whose step passes its token ceiling with no progress; checked every 60 seconds. Off, it reads nothing, so `gw breaker` lists no spend. | Flows | Off |
 | `pr-quality-background` | Keeps mapped repos' repo maps current, reads merged PRs again 1, 7 and 30 days after they merge, and once a month checks its grades again on repos you tested them on. Uses Claude. | Flows | On |
 | `pr-quality-judge` | Has Claude grade a golem's PR when it is reported ready and when it merges. | Flows | On |
+| `brief-footer` | Adds a short list of working rules and the launch's own details to the end of a golem's brief, once per brief. Each new launch with a brief. See "Writing a brief". | Flows | On |
+| `review-round` | Has one to four fresh reviewers read a golem's change before its pull request. Off, a flow step that asks for the review is skipped. Each reviewer uses tokens. When a golem reaches a flow step that runs the review skill, such as in Verified change. | Flows | On |
 | `merge-head-check` | Stops a gh pr merge when the PR changed since a golem reported it ready. | Flows | On |
+| `post-merge-watch` | When a golem's PR merges with a risky grade, adds a step to its flow that holds it until the next nightly test run and a day have passed, watching for that risk. Each merge of a flow golem's PR; a merge not graded yet is asked again once its grade lands. | Flows | On |
+| `ask-guard` | Sends a golem's question back when it has no context, an option with no description, or no one option marked (Recommended). Each question a golem asks you. Off, the Overlord's word cap (`reply-cap`) still applies. | Claude accounts | On |
+| `worktree-guard` | Stops removing a worktree in a way that also deletes what its links point at, such as a shared node_modules. Each shell command a golem or the Overlord runs. | Claude accounts | On |
+| `slot-guard` | Stops a golem running a heavy job, such as an install or a test suite, outside gw slot run, and gives it the wrapped command. Each shell command a golem runs. | Claude accounts | On |
+| `pipe-guard` | Stops a test run piped through tail or head, which hides failures and the run's exit code. Each shell command a golem or the Overlord runs. | Claude accounts | On |
+| `git-guard` | Stops a commit that adds conflict markers; in Golemworks' own repos, also a commit with a session trailer, and a push with lint errors. Each git commit or push a golem or the Overlord runs. | Claude accounts | On |
+| `heredoc-guard` | Stops an unquoted heredoc that writes files and holds a backslash, which the shell would change. Each shell command a golem or the Overlord runs. | Claude accounts | On |
 | `empty-tab-cleanup` | Drops a tab from Board > Other Tabs once none of its panes exist any more. | General | On |
 | `park-over-cap` | Parks a working golem at the end of its turn once its workspace has been over its cap for 5 minutes, checked every 15 seconds. Launches queued for room keep waiting either way. | Workspaces | On |
 | `stale-status-note` | Tells the Overlord, and the golem itself, when a golem's status says working but it has been idle 10 minutes with no background job, or it has a brief and no status. The Board flags it either way. Checked every minute. | Overlord | On |
@@ -48,6 +57,8 @@ You or the Overlord flip these switches. Only you flip `golem-marker` and `merge
 | `old-builds` | Deletes older Golemworks builds once golemd runs on a new one; a build still open in an app window stays. 10 minutes after golemd starts on a new build. | golemd | On |
 | `tab-cleanup` | The Chrome extension closes walkthrough tabs and tabs closed golems left open. | Browser | On |
 | `machine-samples` | Samples CPU and memory every 60 seconds for Stats and the heavy-job limit. Takes effect when golemd next starts. | golemd | On |
+| `setup-check` | Checks that Claude Code is installed and signed in, Git is there, and the data folder can be written and has 2 GB free, 20 seconds after start and every 5 minutes; each problem it can't fix is a Waiting on you card. Takes effect when golemd next starts. | golemd | On |
+| `setup-fix` | When the setup check finds Claude Code or Git missing on a Mac or Linux, looks again in your terminal's PATH and where Claude Code installs, at most 3 times an hour. | golemd | On |
 | `stop-runaways` | Stops a process a golem started that keeps a CPU core busy for minutes with no output. Takes effect when golemd next starts. | golemd | On |
 | `content-packs` | Downloads newer flows, skills and the Overlord's charter from the hub, 30 seconds after start and every 6 hours. Takes effect when golemd next starts. | golemd | On in an installed app |
 | `auto-update` | Installs a new build and restarts golemd when no golem is busy; checks every 10 minutes. | golemd | On on Windows |
@@ -69,13 +80,6 @@ Two things have no switch:
 
 - One guard: golems cannot read or copy Golemworks' own installed code. It protects the app you licensed, and blocks only commands aimed at the app's own folders, never your files or repos.
 - The Overlord is started again when it exits. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its `/compact` retry and its own compaction each have a switch above.
-
-## No switch yet
-
-These run by themselves today and get their own switch next:
-
-- After a risky PR merges, its golem's flow gets a watch step that holds it until the next nightly test run and a day have passed.
-- Guards stop some things golems do: a question to you with no context, option descriptions or recommended option; removing a worktree in a way that deletes what its links point at; a heavy job outside a slot; a test run piped through `tail` or `head`; a commit with conflict markers; and an inline script whose backslashes the shell would change.
 
 ## Everything else
 

@@ -83,6 +83,16 @@ Click Rename beside the title to give the project a new name: Enter saves it, Es
 
 **Move to project** is on each task, Artifact and pull request on this page, on each row of the Artifacts page, and on a task you open in Tasks. Pick another project or No project, then click Move.
 
+## Delete a project's Artifacts
+
+Open the project's Artifacts tab. "Delete" on a row deletes that one, and "Delete all Artifacts" deletes every one in the project, also after it is finished or canceled. Finish project and Cancel project ask too, and keep them unless you tick the box.
+
+Each time you see the titles first. Deleting starts about 2 minutes after you agree, and "Unmark" on a row takes it back until then. Markdown files go to the Recycle Bin. Claude Artifacts cannot be brought back: their links stop working for everyone, and Claude asks you to confirm each page in the terminal of the golem that deletes them, so 10 pages are 10 answers. A page you do not own stays and shows "Delete failed" with the reason.
+
+"Pin" on a row keeps that Artifact at the top, here and on the Artifacts page. A pinned one has no "Delete" until you unpin it. When you delete several, the pinned ones are left out, and then you are asked about them separately: they stay unless you say yes.
+
+Only you can do this. A golem or your Overlord cannot delete them for you.
+
 ## Change a project from a terminal
 
 | Command | What it does |
@@ -147,7 +157,7 @@ From a terminal, `gw project cancel P-1 --dry-run` shows the same list, and `gw 
 | Routines | Paused | The ones the cancel paused start again |
 | Pull requests | Open ones your golems opened close. Their branches stay. Any other pull request is left alone | Listed, so you can reopen them on GitHub |
 | Launches held by a pause | Dropped | Not brought back |
-| Artifacts and plans | Stay, marked "Canceled project". No golem starts from a plan in it | The mark goes |
+| Artifacts and plans | Stay, marked "Canceled project", unless you tick "Delete its Artifacts too". No golem starts from a plan in it | The mark goes. Deleted ones do not come back, and ones still waiting to be deleted stay marked: the page says how many, and "Unmark" keeps them |
 | Golems | Each is told to save its work and stop. Golemworks closes it once its turn is over, the worktrees it made hold nothing unsaved and nothing it started still runs | Listed, so you can start them again |
 
 No golem is cut off: a merge, deploy or migration that is running finishes first. One still open after 15 minutes shows under "Waiting on you" with the reason. Close it yourself or let it finish. Its pull requests close after it does. Files a golem changed in a folder of yours stay there as they are.
@@ -158,7 +168,7 @@ Add `--keep G-12` to leave a task open, outside the project, or `--keep <address
 
 `gw project reopen P-1` opens the project again. A task or routine you changed after the cancel stays as you left it.
 
-**Finish project** shows on the page once every criterion is met. `gw project finish P-1` does the same. Nothing in the project changes, and the command lists any task still open.
+**Finish project** shows on the page once every criterion is met. `gw project finish P-1` does the same. Nothing in the project changes, and the command lists any task still open. On the page, a project with Artifacts first asks whether to delete them too: leave it unticked to keep them.
 
 ## What joins by itself
 

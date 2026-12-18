@@ -11,8 +11,18 @@ A flow is a list of steps a golem follows. A gate is a step that holds the golem
 | Research and write up | A question answered from sources and written up |
 | Quick task | A small, clear job done and checked |
 | Map a repo | Built in: builds a repo's architecture map when a golem asks for one |
+| Verified change | Built in: a code change planned, built, tested, reviewed by fresh reviewers, checked where people use it, merged and checked again live |
+| Plan, approve, build in slices | Built in: a plan you approve, then a larger change as several pull requests, each merged before the next |
+| Research and answer | Built in: a question, an audit or a check, reading only |
+| Measure a change | Built in: a change whose result is a number, measured the same way before and after |
 
-Change in a repo, Research and write up and Quick task are added by first-time setup. None of these five has a gate until you add one.
+Change in a repo, Research and write up and Quick task are added by first-time setup. The built-in ones are in every install. Each is added once: edit one and your version stays, delete one and it stays deleted, and a flow of yours with the same id is never touched.
+
+Two of them wait at a gate. Verified change waits for its pull request to merge, and Plan, approve, build in slices waits for you to approve the plan. The others have no gate until you add one.
+
+### The review round
+
+Verified change and Plan, approve, build in slices have fresh reviewers read each change before its pull request. Each reviewer uses tokens. To turn that off, use "Review round in flows" in Settings > Flows, or run `gw settings review-round off`. `gw settings review-round on` brings it back. Golems already on a flow follow the change from their next step.
 
 ## Use a flow
 
@@ -50,6 +60,18 @@ A golem reports a loop like this:
 | `gw step self 4` | The next pass. The golem's first report of a loop it was launched onto, or moved into by a gate approval or the operator, joins pass 1 instead; after the operator starts a pass, the golem's next report joins that pass |
 
 Add `--pr <number>` to name the pass's pull request; on its own it stays on the current pass. A label or total is always recorded, even past the pass limit; only a new pass is refused there. `gw flows runs <golem>` shows where it is, for example `4/6 slice 3 of 11 · Test`.
+
+Where you see it:
+
+| Where | What it shows |
+|---|---|
+| The Board card | One line under the step bar: "↻ Slice 3 of 11 · Test" and a mark per pass, the done ones filled |
+| The golem's tab | The same line with the pass's name, the steps inside the pass (done, current, still to come) and each earlier pass with its PR and the step it reached |
+| Mobile | The same line on the golem's card: "↻ Slice 3 of 11 · Test" |
+| Flows | A loop that lists its steps is drawn as a dashed loop around them in the flow's chain: "↻ Build › Test › PR › Merged · at most 10" |
+| Completed | The loop's pass count in its own word, for example "11 slices" |
+
+In the step editor, a Loop step has "Steps inside each pass", one per line, and "A pass is called". Leave both empty for a plain loop.
 
 ## Add a gate
 

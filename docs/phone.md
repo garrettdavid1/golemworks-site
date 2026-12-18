@@ -1,6 +1,6 @@
 # Phone
 
-Mobile shows your golems away from your desk and lets you answer them. It is optional. Each golem in its list shows the model it runs and its effort level, as its card does on the computer.
+Mobile shows your golems away from your desk and lets you answer them. It is optional. Each golem in its list shows the model it runs and its effort level, as its card does on the computer. A golem working through a loop also shows where it is, under its step line: "↻ Slice 3 of 11 · Test".
 
 ## The tabs
 

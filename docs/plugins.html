@@ -39,11 +39,23 @@
 <td>Answers questions about Golemworks from this guide</td>
 </tr>
 <tr>
+<td>review</td>
+<td>Has fresh reviewers check a change, then fixes what they find</td>
+</tr>
+<tr>
 <td>walkthrough-pr</td>
 <td>Walks you through a pull request's changes</td>
 </tr>
 </tbody>
 </table></div>
+<h3>Have a change reviewed</h3>
+<p>Ask a golem to &quot;review my changes&quot;, or type <code>/golemworks-core:review</code> in its pane. It starts one to four reviewers that did not write the code. Each reads the change for one thing: mistakes, tests, security, or design and your repo's own rules, read from its <code>CLAUDE.md</code>, <code>AGENTS.md</code> or <code>CONTRIBUTING.md</code>.</p>
+<p>The golem checks what they found, fixes the clear problems and asks you about the choices. Reviewers have no editing tools and are told to change nothing.</p>
+<ul>
+<li>To get the list with nothing changed, add <code>report</code>.</li>
+<li>To review a pull request, add its number: <code>/golemworks-core:review 12</code>. You get the list only when someone else wrote it, or when its branch is not checked out in the golem's folder. Your own files are never switched to it.</li>
+</ul>
+<p>It runs only when you, a brief or a flow step asks for it, and each reviewer uses tokens.</p>
 <h2>Add a plugin</h2>
 <p>Only add plugins from people you trust. Their instructions guide your golems.</p>
 <ol>

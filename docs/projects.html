@@ -114,6 +114,11 @@
 <p>Click Rename beside the title to give the project a new name: Enter saves it, Escape keeps the old one. The key, such as P-1, stays the same, and History shows both names. Click Edit beside the description to change it there.</p>
 <p><strong>Ask about this project</strong>, at the bottom, sends your question to your Overlord. Each project has its own thread in Chat: the first question starts it, and the answers come there. &quot;Open its Chat thread&quot; takes you to it.</p>
 <p><strong>Move to project</strong> is on each task, Artifact and pull request on this page, on each row of the Artifacts page, and on a task you open in Tasks. Pick another project or No project, then click Move.</p>
+<h2>Delete a project's Artifacts</h2>
+<p>Open the project's Artifacts tab. &quot;Delete&quot; on a row deletes that one, and &quot;Delete all Artifacts&quot; deletes every one in the project, also after it is finished or canceled. Finish project and Cancel project ask too, and keep them unless you tick the box.</p>
+<p>Each time you see the titles first. Deleting starts about 2 minutes after you agree, and &quot;Unmark&quot; on a row takes it back until then. Markdown files go to the Recycle Bin. Claude Artifacts cannot be brought back: their links stop working for everyone, and Claude asks you to confirm each page in the terminal of the golem that deletes them, so 10 pages are 10 answers. A page you do not own stays and shows &quot;Delete failed&quot; with the reason.</p>
+<p>&quot;Pin&quot; on a row keeps that Artifact at the top, here and on the Artifacts page. A pinned one has no &quot;Delete&quot; until you unpin it. When you delete several, the pinned ones are left out, and then you are asked about them separately: they stay unless you say yes.</p>
+<p>Only you can do this. A golem or your Overlord cannot delete them for you.</p>
 <h2>Change a project from a terminal</h2>
 <div class="table"><table>
 <thead>
@@ -282,8 +287,8 @@
 </tr>
 <tr>
 <td>Artifacts and plans</td>
-<td>Stay, marked &quot;Canceled project&quot;. No golem starts from a plan in it</td>
-<td>The mark goes</td>
+<td>Stay, marked &quot;Canceled project&quot;, unless you tick &quot;Delete its Artifacts too&quot;. No golem starts from a plan in it</td>
+<td>The mark goes. Deleted ones do not come back, and ones still waiting to be deleted stay marked: the page says how many, and &quot;Unmark&quot; keeps them</td>
 </tr>
 <tr>
 <td>Golems</td>
@@ -296,7 +301,7 @@
 <p>While golems are still stopping you can take the cancel back with Reopen or <code>gw project reopen P-1</code>. The ones still open are told to carry on.</p>
 <p>Add <code>--keep G-12</code> to leave a task open, outside the project, or <code>--keep &lt;address&gt;</code> to leave a pull request open. A pull request that would not close is named in <code>gw project show P-1</code> with the reason.</p>
 <p><code>gw project reopen P-1</code> opens the project again. A task or routine you changed after the cancel stays as you left it.</p>
-<p><strong>Finish project</strong> shows on the page once every criterion is met. <code>gw project finish P-1</code> does the same. Nothing in the project changes, and the command lists any task still open.</p>
+<p><strong>Finish project</strong> shows on the page once every criterion is met. <code>gw project finish P-1</code> does the same. Nothing in the project changes, and the command lists any task still open. On the page, a project with Artifacts first asks whether to delete them too: leave it unticked to keep them.</p>
 <h2>What joins by itself</h2>
 <p>What a golem makes while it is in a project joins that project: the tasks it files, its Artifacts and plans, its pull requests, its items under &quot;Waiting on you&quot; and its routines. Only work in the project's workspace joins. A pull request joins when it is from a branch the golem created with <code>gw worktree add</code>, so one it only reviews stays out.</p>
 <p>An Artifact or plan joins at the moment the golem makes it. One that another golem edits later stays where it is. A few are missed, such as a plan written while Golemworks was restarting. Put those in with <code>gw project move</code>. A claude.ai Artifact link that the Artifacts page never listed works too: it is added to the page and moved in one step.</p>

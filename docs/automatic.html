@@ -22,7 +22,7 @@
 <li><strong>Terminal:</strong> <code>gw settings &lt;switch&gt; off</code> turns it off and <code>gw settings &lt;switch&gt; on</code> turns it back on. <code>gw settings automatic</code> lists every switch with its state.</li>
 </ul>
 <p>A change applies at once, except where the table says it takes effect when golemd next starts (<code>gw restart</code>).
-You or the Overlord flip these switches. Only you flip <code>golem-marker</code> and <code>merge-head-check</code>, which guard golems, and <code>pr-quality-judge</code> and <code>pr-quality-background</code>, which decide how golems' PRs are graded, and <code>hub-machine-hours</code>, which sends this computer's figures off it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
+You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code> and the six guards, <code>ask-guard</code> to <code>heredoc-guard</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), and <code>hub-machine-hours</code>, which sends this computer's figures off it. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
 <h2>Switches in Settings</h2>
 <div class="table"><table>
 <thead>
@@ -149,9 +149,63 @@ You or the Overlord flip these switches. Only you flip <code>golem-marker</code>
 <td>On</td>
 </tr>
 <tr>
+<td><code>brief-footer</code></td>
+<td>Adds a short list of working rules and the launch's own details to the end of a golem's brief, once per brief. Each new launch with a brief. See <a href="/docs/briefs.html">Writing a brief</a>.</td>
+<td>Flows</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>review-round</code></td>
+<td>Has one to four fresh reviewers read a golem's change before its pull request. Off, a flow step that asks for the review is skipped. Each reviewer uses tokens. When a golem reaches a flow step that runs the review skill, such as in Verified change.</td>
+<td>Flows</td>
+<td>On</td>
+</tr>
+<tr>
 <td><code>merge-head-check</code></td>
 <td>Stops a gh pr merge when the PR changed since a golem reported it ready.</td>
 <td>Flows</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>post-merge-watch</code></td>
+<td>When a golem's PR merges with a risky grade, adds a step to its flow that holds it until the next nightly test run and a day have passed, watching for that risk. Each merge of a flow golem's PR; a merge not graded yet is asked again once its grade lands.</td>
+<td>Flows</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>ask-guard</code></td>
+<td>Sends a golem's question back when it has no context, an option with no description, or no one option marked (Recommended). Each question a golem asks you. Off, the Overlord's word cap (<code>reply-cap</code>) still applies.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>worktree-guard</code></td>
+<td>Stops removing a worktree in a way that also deletes what its links point at, such as a shared node_modules. Each shell command a golem or the Overlord runs.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>slot-guard</code></td>
+<td>Stops a golem running a heavy job, such as an install or a test suite, outside gw slot run, and gives it the wrapped command. Each shell command a golem runs.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>pipe-guard</code></td>
+<td>Stops a test run piped through tail or head, which hides failures and the run's exit code. Each shell command a golem or the Overlord runs.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>git-guard</code></td>
+<td>Stops a commit that adds conflict markers; in Golemworks' own repos, also a commit with a session trailer, and a push with lint errors. Each git commit or push a golem or the Overlord runs.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>heredoc-guard</code></td>
+<td>Stops an unquoted heredoc that writes files and holds a backslash, which the shell would change. Each shell command a golem or the Overlord runs.</td>
+<td>Claude accounts</td>
 <td>On</td>
 </tr>
 <tr>
@@ -239,6 +293,18 @@ You or the Overlord flip these switches. Only you flip <code>golem-marker</code>
 <td>On</td>
 </tr>
 <tr>
+<td><code>setup-check</code></td>
+<td>Checks that Claude Code is installed and signed in, Git is there, and the data folder can be written and has 2 GB free, 20 seconds after start and every 5 minutes; each problem it can't fix is a Waiting on you card. Takes effect when golemd next starts.</td>
+<td>golemd</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>setup-fix</code></td>
+<td>When the setup check finds Claude Code or Git missing on a Mac or Linux, looks again in your terminal's PATH and where Claude Code installs, at most 3 times an hour.</td>
+<td>golemd</td>
+<td>On</td>
+</tr>
+<tr>
 <td><code>stop-runaways</code></td>
 <td>Stops a process a golem started that keeps a CPU core busy for minutes with no output. Takes effect when golemd next starts.</td>
 <td>golemd</td>
@@ -306,12 +372,6 @@ You or the Overlord flip these switches. Only you flip <code>golem-marker</code>
 <ul>
 <li>One guard: golems cannot read or copy Golemworks' own installed code. It protects the app you licensed, and blocks only commands aimed at the app's own folders, never your files or repos.</li>
 <li>The Overlord is started again when it exits. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its <code>/compact</code> retry and its own compaction each have a switch above.</li>
-</ul>
-<h2>No switch yet</h2>
-<p>These run by themselves today and get their own switch next:</p>
-<ul>
-<li>After a risky PR merges, its golem's flow gets a watch step that holds it until the next nightly test run and a day have passed.</li>
-<li>Guards stop some things golems do: a question to you with no context, option descriptions or recommended option; removing a worktree in a way that deletes what its links point at; a heavy job outside a slot; a test run piped through <code>tail</code> or <code>head</code>; a commit with conflict markers; and an inline script whose backslashes the shell would change.</li>
 </ul>
 <h2>Everything else</h2>
 <p>The rest of what golemd does on a timer keeps its own state current, such as reading each golem's status for the Board or delivering messages already sent. It acts only on what you or a golem asked for.</p>

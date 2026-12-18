@@ -42,6 +42,15 @@ From a terminal, use `gw launch --brief <file> --workspace <name>`. To attach a 
 
 "Open brief" on a card opens the file beside the golem's terminal.
 
+## The working rules added to it
+
+When you launch a golem with a brief, Golemworks adds a section called "Working rules for golems" to the end of the file, once. It tells the golem to ask before spending money, deleting what it did not make or writing to someone new; to keep its STATUS true; to run heavy jobs in slots; to have its work reviewed before a pull request; and to clean up. Below that are details of this launch, such as other golems on the same repo. Your own words come first and stay as you wrote them.
+
+- To see the result without launching, add `--dry-run` to `gw launch --brief <file>`.
+- To leave it off one brief, add `--no-footer`.
+- To turn it off for every brief, turn off "Add working rules to briefs" in Settings > Flows, or run `gw settings brief-footer off`. `gw settings brief-footer on` brings it back.
+- To use your own rules instead, set `launch.briefFooter` in `config.json` to your file's full path. The switch turns yours off and on too, and keeps the path.
+
 ## One brief, one golem
 
 Write a new file for each task. A launch is refused while another golem on the Board has the same brief. A line such as `Task: G-12` links the brief to that task, and a second golem for the same task is refused too. See "Tasks".

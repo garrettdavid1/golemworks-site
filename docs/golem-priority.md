@@ -10,9 +10,11 @@ The list has three buckets, always in this order:
 | --- | --- |
 | Urgent | Golems you put there, and golems working an urgent task |
 | Normal | Everything else |
-| Background | Routine golems (watchers), and golems you put there |
+| Background | Golems you put there |
 
 A job in a lower bucket never starts ahead of one in a higher bucket.
+
+Standing golems and routine golems are not on the list. See [Golems off the list](#golems-off-the-list).
 
 Put a golem in a bucket from a terminal:
 
@@ -27,28 +29,59 @@ A job outside every golem waits first in Normal. The nightly run's jobs wait fir
 Inside its bucket, Golemworks places a new golem for you:
 
 1. Golems with a project go in the order of their projects (the Projects page's priority).
-2. Golems with no project go below them, in the workspace order (Settings > Workspaces, or `gw workspace <name> --priority <n>`, 1 is the top).
+2. Golems with no project go below them, in the workspace order (Golem Priority, or `gw workspace --order a,b,c`; 1 is the top).
 3. Then by when they were launched.
 
 When you move a project or a workspace, these places update by themselves.
 
+## The Golem Priority page
+
+Open **Golem Priority** in the sidebar. Across the top, **Resulting run order** shows every golem in the order its tests and builds get slots: standing golems first, then the list, launches waiting for room after their bucket's golems, routine golems last.
+
+Under it is every input that decides the order:
+
+- **Workspace order** and **Project order**: drag a row, or use its arrows.
+- **Golems**, in Urgent, Normal and Background bands, each with its place and why it is there. Pick a bucket, move a golem with its arrows or Alt+Up and Alt+Down, drag it within its band or into another band, or click **Unpin** on one you placed.
+- **Waiting to launch**: launches the launch queue holds, with **Start now** and **Cancel**.
+- **Waiting lift**: how far a waiting test or build moves up, and after how long. Change the numbers, add a step, or remove one. **Look ahead** shows how far each waiting job will have moved up by then; it changes nothing.
+- **Bucket rules**: the rules in `config.json` (`slots.priorities`) that pick a bucket, with the golems each one places now. Edit them in the file.
+
+Each change shows its result in the run order at once, marks the golems it moves and saves nothing. Click **Apply** to save them all together, or **Reset** to drop them. If the list changed while you looked, Apply says so and shows the preview again on the new list.
+
 ## Your own order
 
-Drag a card on the Board, use Alt+Up and Alt+Down, or run `gw priority <golem> <place>`. A golem you place yourself stays where you put it. Golemworks fits the golems it places around yours. A move keeps a golem in its bucket.
+The Board shows the list in three groups: Urgent, Normal and Background. Drag a card inside its group to change its place. Drag it into another group to change its bucket too: the group is outlined, a line says where the golem would run and how many golems move, and each card shows its new place. Let go to save, or press Esc to put the card back.
+
+From the keyboard, Alt+Up and Alt+Down move the card you are on one step. At the edge of its group, the next step takes it into the group beside it.
+
+If the list changed while you moved a card to another group, nothing is saved and the Board says so. Move it again.
+
+A golem you place yourself stays where you put it. Golemworks fits the golems it places around yours. `gw priority <golem> <place>` and a drag on the golem tabs change the place only, never the bucket.
+
+## Golems off the list
+
+Two kinds of golem keep no place on the list, so a golem you put on top is #1:
+
+- **Standing golems** run all the time for the whole fleet, such as the merge steward. They have their own Standing golems section on the Board, above the golem list, with a Standing tag instead of a place. Their tests and builds go before every other golem's, Urgent included.
+- **Routine golems** (watchers) are listed under Routine Golems. Their tests and builds wait behind every other golem's.
+
+Make a golem standing with `gw standing <golem> on`, or launch one with `gw launch --standing`. Only you or the Overlord can do this. To put it back on the list, click **Return to your order** on its card, or run `gw standing <golem> off`. It goes back where Golemworks' rules place it.
+
+A standing or routine golem cannot be dragged, given a place or put in a bucket. Golemworks says how to put it back on the list instead.
 
 ## Why a golem is where it is
 
     gw priority
 
-lists every golem, bucket by bucket, with its place and why it is there: placed by you, its project's place in the project order, or its workspace's priority. It also says why the golem is in its bucket (set by you, a routine golem, an urgent task, or a rule in `config.json`) and which tests or builds it holds or waits for, with the waiting lift. `gw priority --json` gives the same list for scripts.
+lists the standing golems, then every golem on the list, bucket by bucket, with its place and why it is there, then the routine golems: placed by you, its project's place in the project order, or its workspace's priority. It also says why the golem is in its bucket (set by you, a routine golem, an urgent task, or a rule in `config.json`) and which tests or builds it holds or waits for, with the waiting lift. `gw priority --json` gives the same list for scripts.
 
 ## Waiting on you follows the list
 
-Under Waiting on you, golems' questions, approvals and gates are listed in the golems' order: an Urgent golem's card comes before a Normal golem's, and inside a bucket the golem higher on the list comes first. Each card shows its golem's place, such as "#3 · Urgent". What holds up every golem comes first: golems paused, Golemworks stopped updating, or the Overlord's own question. An Overlord's request that is for no golem, such as a PR to OK, goes at the end of the bucket its own priority matches: urgent or high with Urgent, normal with Normal, low with Background. Your own tasks stay below the golems' cards. On your phone, Waiting on you keeps its own order for now.
+Under Waiting on you, golems' questions, approvals and gates are listed in the golems' order: an Urgent golem's card comes before a Normal golem's, and inside a bucket the golem higher on the list comes first. Each card shows its golem's place, such as "#3 · Urgent". What holds up every golem comes first: golems paused, Golemworks stopped updating, or the Overlord's own question. A standing golem's cards come next, tagged Standing, and a routine golem's come last. An Overlord's request that is for no golem, such as a PR to OK, goes at the end of the bucket its own priority matches: urgent or high with Urgent, normal with Normal, low with Background. Your own tasks stay below the golems' cards. On your phone, Waiting on you keeps its own order for now.
 
 ## Waiting moves a job up
 
-A test or build that waits 60 minutes for a slot moves up 2 places, and one waiting 120 minutes moves up 4. After 3 hours it goes to the top of its own bucket. It never moves into a higher bucket, so old work cannot pass an urgent fix.
+A test or build that waits 60 minutes for a slot moves up 2 places, and one waiting 120 minutes moves up 4. After 3 hours it goes to the top of its own bucket. You can change these numbers on the Golem Priority page. It never moves into a higher bucket, so old work cannot pass an urgent fix.
 
 `gw slot` lists who holds the slots and who waits, with each waiter's bucket and place.
 

@@ -45,9 +45,28 @@
 <td>Map a repo</td>
 <td>Built in: builds a repo's architecture map when a golem asks for one</td>
 </tr>
+<tr>
+<td>Verified change</td>
+<td>Built in: a code change planned, built, tested, reviewed by fresh reviewers, checked where people use it, merged and checked again live</td>
+</tr>
+<tr>
+<td>Plan, approve, build in slices</td>
+<td>Built in: a plan you approve, then a larger change as several pull requests, each merged before the next</td>
+</tr>
+<tr>
+<td>Research and answer</td>
+<td>Built in: a question, an audit or a check, reading only</td>
+</tr>
+<tr>
+<td>Measure a change</td>
+<td>Built in: a change whose result is a number, measured the same way before and after</td>
+</tr>
 </tbody>
 </table></div>
-<p>Change in a repo, Research and write up and Quick task are added by first-time setup. None of these five has a gate until you add one.</p>
+<p>Change in a repo, Research and write up and Quick task are added by first-time setup. The built-in ones are in every install. Each is added once: edit one and your version stays, delete one and it stays deleted, and a flow of yours with the same id is never touched.</p>
+<p>Two of them wait at a gate. Verified change waits for its pull request to merge, and Plan, approve, build in slices waits for you to approve the plan. The others have no gate until you add one.</p>
+<h3>The review round</h3>
+<p>Verified change and Plan, approve, build in slices have fresh reviewers read each change before its pull request. Each reviewer uses tokens. To turn that off, use &quot;Review round in flows&quot; in Settings &gt; Flows, or run <code>gw settings review-round off</code>. <code>gw settings review-round on</code> brings it back. Golems already on a flow follow the change from their next step.</p>
 <h2>Use a flow</h2>
 <p>Pick it in &quot;Flow&quot; when you press &quot;Launch Golem&quot;, or choose &quot;None&quot;. On a running golem's card, use &quot;Start flow&quot; or &quot;Change flow&quot;, and choose a starting step or &quot;Let the golem decide&quot;. &quot;Pause flow&quot;, &quot;Resume flow&quot; and &quot;Open flow&quot; are on the card too. To take a flow off, press &quot;Change flow&quot;, then &quot;Remove flow&quot;. The card shows the step the golem is on.</p>
 <h2>Make or change one</h2>
@@ -122,6 +141,38 @@
 </tbody>
 </table></div>
 <p>Add <code>--pr &lt;number&gt;</code> to name the pass's pull request; on its own it stays on the current pass. A label or total is always recorded, even past the pass limit; only a new pass is refused there. <code>gw flows runs &lt;golem&gt;</code> shows where it is, for example <code>4/6 slice 3 of 11 · Test</code>.</p>
+<p>Where you see it:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Board card</td>
+<td>One line under the step bar: &quot;↻ Slice 3 of 11 · Test&quot; and a mark per pass, the done ones filled</td>
+</tr>
+<tr>
+<td>The golem's tab</td>
+<td>The same line with the pass's name, the steps inside the pass (done, current, still to come) and each earlier pass with its PR and the step it reached</td>
+</tr>
+<tr>
+<td>Mobile</td>
+<td>The same line on the golem's card: &quot;↻ Slice 3 of 11 · Test&quot;</td>
+</tr>
+<tr>
+<td>Flows</td>
+<td>A loop that lists its steps is drawn as a dashed loop around them in the flow's chain: &quot;↻ Build › Test › PR › Merged · at most 10&quot;</td>
+</tr>
+<tr>
+<td>Completed</td>
+<td>The loop's pass count in its own word, for example &quot;11 slices&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the step editor, a Loop step has &quot;Steps inside each pass&quot;, one per line, and &quot;A pass is called&quot;. Leave both empty for a plain loop.</p>
 <h2>Add a gate</h2>
 <ol>
 <li>Create a step and set &quot;What the step does&quot; to &quot;Gate (the operator approves)&quot;. The operator is you.</li>

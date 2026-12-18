@@ -42,7 +42,7 @@ Use `none` instead of the number to remove it. A golem counts while it is workin
 
 ## Set the workspace order
 
-Settings > Workspaces starts with "Workspace order". Drag a workspace up or down, or use its arrows. Every list of workspaces follows this order: the sidebar, Tasks, Projects sorted by workspace, Flows, the Artifacts filter, workspace pickers and Mobile. Workspaces you have not placed come after the ones you have.
+Open Golem Priority and use **Workspace order**: drag a workspace up or down, or use its arrows, then click **Apply**. Settings > Workspaces shows the order with a link there. Every list of workspaces follows this order: the sidebar, Tasks, Projects sorted by workspace, Flows, the Artifacts filter, workspace pickers and Mobile. Workspaces you have not placed come after the ones you have.
 
 On Mobile, open Settings and use the arrows under a workshop's "Workspace order". Each move asks for Face ID.
 
