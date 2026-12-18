@@ -294,13 +294,19 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>setup-check</code></td>
-<td>Checks that Claude Code is installed and signed in, Git is there, and the data folder can be written and has 2 GB free, 20 seconds after start and every 5 minutes; each problem it can't fix is a Waiting on you card. Takes effect when golemd next starts.</td>
+<td>Checks that Claude Code is installed and signed in, Git is there, the Overlord runs, setup was finished, and the data folder can be written and has 2 GB free, 20 seconds after start and every 5 minutes; each problem it can't fix is a Waiting on you card. Takes effect when golemd next starts.</td>
 <td>golemd</td>
 <td>On</td>
 </tr>
 <tr>
 <td><code>setup-fix</code></td>
 <td>When the setup check finds Claude Code or Git missing on a Mac or Linux, looks again in your terminal's PATH and where Claude Code installs, at most 3 times an hour.</td>
+<td>golemd</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>exit-loops</code></td>
+<td>Resumes the Overlord when its Claude exits, up to 3 times in 15 minutes, and starts a fresh one once if it never takes its first message. A golem that exits 3 times in 30 minutes after automatic starts is left down with a Needs you.</td>
 <td>golemd</td>
 <td>On</td>
 </tr>
@@ -371,7 +377,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <p>Two things have no switch:</p>
 <ul>
 <li>One guard: golems cannot read or copy Golemworks' own installed code. It protects the app you licensed, and blocks only commands aimed at the app's own folders, never your files or repos.</li>
-<li>The Overlord is started again when it exits. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its <code>/compact</code> retry and its own compaction each have a switch above.</li>
+<li>The Overlord is started again when it is closed or can't start. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its <code>/compact</code> retry and its own compaction each have a switch above.</li>
 </ul>
 <h2>Everything else</h2>
 <p>The rest of what golemd does on a timer keeps its own state current, such as reading each golem's status for the Board or delivering messages already sent. It acts only on what you or a golem asked for.</p>

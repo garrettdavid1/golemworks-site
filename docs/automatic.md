@@ -57,8 +57,9 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `old-builds` | Deletes older Golemworks builds once golemd runs on a new one; a build still open in an app window stays. 10 minutes after golemd starts on a new build. | golemd | On |
 | `tab-cleanup` | The Chrome extension closes walkthrough tabs and tabs closed golems left open. | Browser | On |
 | `machine-samples` | Samples CPU and memory every 60 seconds for Stats and the heavy-job limit. Takes effect when golemd next starts. | golemd | On |
-| `setup-check` | Checks that Claude Code is installed and signed in, Git is there, and the data folder can be written and has 2 GB free, 20 seconds after start and every 5 minutes; each problem it can't fix is a Waiting on you card. Takes effect when golemd next starts. | golemd | On |
+| `setup-check` | Checks that Claude Code is installed and signed in, Git is there, the Overlord runs, setup was finished, and the data folder can be written and has 2 GB free, 20 seconds after start and every 5 minutes; each problem it can't fix is a Waiting on you card. Takes effect when golemd next starts. | golemd | On |
 | `setup-fix` | When the setup check finds Claude Code or Git missing on a Mac or Linux, looks again in your terminal's PATH and where Claude Code installs, at most 3 times an hour. | golemd | On |
+| `exit-loops` | Resumes the Overlord when its Claude exits, up to 3 times in 15 minutes, and starts a fresh one once if it never takes its first message. A golem that exits 3 times in 30 minutes after automatic starts is left down with a Needs you. | golemd | On |
 | `stop-runaways` | Stops a process a golem started that keeps a CPU core busy for minutes with no output. Takes effect when golemd next starts. | golemd | On |
 | `content-packs` | Downloads newer flows, skills and the Overlord's charter from the hub, 30 seconds after start and every 6 hours. Takes effect when golemd next starts. | golemd | On in an installed app |
 | `auto-update` | Installs a new build and restarts golemd when no golem is busy; checks every 10 minutes. | golemd | On on Windows |
@@ -79,7 +80,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 Two things have no switch:
 
 - One guard: golems cannot read or copy Golemworks' own installed code. It protects the app you licensed, and blocks only commands aimed at the app's own folders, never your files or repos.
-- The Overlord is started again when it exits. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its `/compact` retry and its own compaction each have a switch above.
+- The Overlord is started again when it is closed or can't start. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its `/compact` retry and its own compaction each have a switch above.
 
 ## Everything else
 

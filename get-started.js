@@ -94,7 +94,7 @@
     if (!ctx.install.loaded) return [h("p", { class: "note" }, "The list of builds didn't load."), h("div", { class: "row" }, [h("button", { type: "button", class: "small", onclick: ctx.install.retry }, "Try again")])];
     if (!installable?.[platform]) return [h("p", { class: "note" }, `There is no ${PLATFORMS[platform]} build to install yet. Try again later, or pick the other computer above.`)];
     return [
-      ...(ctx.computer ? [] : [h("p", {}, ["Get this line to the computer yourself, for example with AirDrop, or type it there. Don't send it in a message or email: anyone with it can install your copy."])]),
+      ...(ctx.computer ? [] : [h("p", {}, [`Get this line to the computer yourself${platform === "mac" ? ", for example with AirDrop," : ""} or type it there. Don't send it in a message or email: anyone with it can install your copy.`])]),
       platform === "windows" ? smartAppControl(h) : null,
       commandPanel(ctx),
       h("ol", { class: "start-steps" }, [

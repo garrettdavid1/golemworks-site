@@ -16,7 +16,7 @@
     <h1>When something is wrong</h1>
     <p class="lede">Common problems and what to try.</p>
 <p>Start with <code>gw status</code>. It says whether golemd is running and how many golems need you.</p>
-<p>Golemworks also checks its own setup: when it starts, every 5 minutes, and whenever the Overlord fails to start. It checks that Claude Code is installed and signed in, that Git is installed, that it can write to its data folder, and that the drive has at least 2 GB free. What it can fix by itself it does: it reads your PATH again, so a Claude Code or Git you just installed is found without a restart. Anything else shows on Waiting on you (on the phone too) as one card with the one thing to do, such as &quot;Install Claude Code&quot; or &quot;Sign in to Claude Code&quot;. The card goes away by itself once it is fixed. Only the cause gets a card: with Claude Code missing you see &quot;Install Claude Code&quot;, not also a sign-in card.</p>
+<p>Golemworks also checks its own setup: when it starts, every 5 minutes, and whenever the Overlord fails to start. It checks that Claude Code is installed and signed in, that Git is installed, that it can write to its data folder, that the drive has at least 2 GB free, that the Overlord runs, and that setup was finished. An Overlord that stops is started again by itself, up to 3 times in 15 minutes; if it keeps stopping, its card has a Resume button and the last thing it said. What else it can fix by itself it does: it reads your PATH again, so a Claude Code or Git you just installed is found without a restart. Anything else shows on Waiting on you (on the phone too) as one card with the one thing to do, such as &quot;Install Claude Code&quot; or &quot;Sign in to Claude Code&quot;. The card goes away by itself once it is fixed. Only the cause gets a card: with Claude Code missing you see &quot;Install Claude Code&quot;, not also a sign-in card. When the Overlord can't run, the card also buzzes your phone, because nobody else could tell you.</p>
 <p><code>gw doctor</code> runs the same checks now and prints each one: ok, fixed (and what it did), or needs you (and the step). It exits 1 while something needs you (stopped updates count too), or when golemd could not run the checks. <code>gw doctor --fix</code> also runs the fixes, and <code>gw doctor --history</code> lists what was found, what was tried and when each problem cleared.</p>
 <h2>The app and golemd</h2>
 <div class="table"><table>
@@ -52,7 +52,7 @@
 <td>Run <code>gw doctor</code></td>
 </tr>
 <tr>
-<td>A Waiting on you card says Install Claude Code, Sign in to Claude Code, Install Git, Free up disk space or Golemworks can't save its data</td>
+<td>A Waiting on you card says Install Claude Code, Claude Code gives an error, Sign in to Claude Code, Install Git, Git gives an error, Free up disk space or Golemworks can't save its data</td>
 <td>Do the one step on the card, on this computer. Golemworks checks again every 5 minutes and removes the card by itself; <code>gw doctor --fix</code> checks at once</td>
 </tr>
 <tr>
@@ -133,6 +133,22 @@
 <tr>
 <td>A golem exited or is Parked</td>
 <td>Press Resume, or run <code>gw resume &lt;golem&gt;</code></td>
+</tr>
+<tr>
+<td>The Overlord stopped</td>
+<td>Wait a moment: it comes back by itself. If its card says it keeps stopping, read the last line on the card, then press Resume</td>
+</tr>
+<tr>
+<td>A card says the Overlord didn't start</td>
+<td>Its Claude opened but never took its first message, and one fresh start did not help. Open the Overlord, press Close and choose &quot;Start a fresh Overlord&quot;</td>
+</tr>
+<tr>
+<td>A golem says it stopped several times, so Golemworks no longer starts it</td>
+<td>Read the last line on its card, then press Resume. <code>gw settings exit-loops off</code> turns this off, along with the Overlord's own restarts</td>
+</tr>
+<tr>
+<td>A card says Finish setting up Golemworks</td>
+<td>Open the Golemworks app on this computer and carry on with setup</td>
 </tr>
 <tr>
 <td>Several exited without you closing them</td>
