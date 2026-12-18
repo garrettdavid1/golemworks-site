@@ -17,9 +17,9 @@
 <meta property="og:image:alt" content="Golemworks: hand off the work. Step in only when it needs you. Beside it, the Board with sample projects.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-jxr12MYVYSKOM7VVf9zLCb9jhJ6Bjs9b+95TrUX/MFe8JWshNfdu8Nfo76IUO2F4">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
-<script src="/waitlist/assets/gate.js" integrity="sha384-VycmyL2tNR1m2xCpXb5IvNmagVoGqP8+u2cLfVIVSj45CtOgostyXZ5S/ipz7jlk"></script>
+<script src="/waitlist/assets/gate.js" integrity="sha384-FumeYV1YxzNzOPXTH+JefnhJAtEII3XM6I9DYpnzvNiQETeN/sUwjATQgbT7chcH"></script>
 </head>
 <body>
 <div class="wrap">
@@ -33,7 +33,8 @@
     <p class="lede">Golemworks is a desktop app for Windows and Mac that runs a crew of Claude Code agents on your own computer. Give them anything from shipping software end to end to keeping up with the household. Each one works through your steps, asks on your phone when it needs a decision, and comes back with the result.</p>
     <div class="buy" data-hub="https://hub.golemworks.app">
       <a class="btn" href="https://hub.golemworks.app/api/checkout/start" rel="nofollow">Buy now</a>
-      <p class="fine"><span class="early-note"><s><span class="sr">Was </span>$399</s> <span class="sr">now </span>$199 one-time for the first 50 people.</span> Sales tax is added where it applies. Full refund within 14 days.</p>
+      <p class="fine sac"><b>On Windows 11, check this before you buy:</b> open Windows Security, then App &amp; browser control, then Smart App Control settings. If it says On, Golemworks cannot install on that PC yet. <a href="#smart-app-control">What you can do</a></p>
+      <p class="fine"><span class="early-note">$199 for the first 50, then $399. One-time.</span> Sales tax is added where it applies. Full refund within 14 days.</p>
       <p class="fine">Read the <a href="/docs/terms.html">Terms of Service</a> before you buy. <a href="#pricing">What you get</a></p>
     </div>
     <div class="signup no-checkout" hidden>
@@ -150,13 +151,14 @@
 
   <section class="pricing" id="pricing" aria-labelledby="price-title">
     <h2 id="price-title">Pricing</h2>
-    <p class="price first-round"><s><span class="sr">Was </span>$399</s> <span class="sr">now </span>$199 <span class="muted">one-time, for the first 50 people</span></p>
+    <p class="price first-round">$199 <span class="muted">for the first 50, then $399. One-time.</span></p>
     <p class="price full-price" hidden>$399 <span class="muted">one-time</span></p>
     <p class="early full-price" hidden>The first 50 places at $199 are taken.</p>
     <p class="tax muted">plus sales tax where it applies</p>
     <p>One license covers up to 5 of your own computers and includes 12 months of updates and the phone app. Renewing after that is optional.</p>
     <div class="buy" data-hub="https://hub.golemworks.app">
       <a class="btn" href="https://hub.golemworks.app/api/checkout/start" rel="nofollow">Buy now</a>
+      <p class="fine sac"><b>On Windows 11, check this before you buy:</b> open Windows Security, then App &amp; browser control, then Smart App Control settings. If it says On, Golemworks cannot install on that PC yet. <a href="#smart-app-control">What you can do</a></p>
       <p class="fine">You pay through Polar, our reseller, which handles sales tax. After paying, you create your account with a passkey. Your Claude plan is separate.</p>
       <p class="fine">Read the <a href="/docs/terms.html">Terms of Service</a> before you buy. <a href="/privacy.html">Privacy policy</a></p>
     </div>
@@ -177,8 +179,8 @@
     <p class="muted">After you buy, you create your account with a passkey, ideally on your phone. The app then walks you through setting up your computer: it shows an install command to paste into PowerShell on Windows or Terminal on a Mac. It runs on 64-bit Windows 10 or 11, and on Macs with Apple silicon or Intel. See <a href="/docs/install-windows.html">Install on Windows</a> and <a href="/docs/install-mac.html">Install on a Mac</a>.</p>
     <h3>Do I need Claude Code?</h3>
     <p class="muted">Yes. Golemworks runs Claude Code sessions as you, so the computer needs Claude Code installed and signed in with your own Claude plan or an API key, and git. Golemworks does not include or resell Claude usage. See <a href="/docs/before-you-install.html">Before you install</a>.</p>
-    <h3>Windows says Smart App Control blocked it</h3>
-    <p class="muted">Golemworks builds are not code-signed yet. With Smart App Control on, Windows blocks unsigned apps and cannot allow just one, so the install command stops before installing anything. You can turn Smart App Control off under Windows Security &gt; App &amp; browser control, which lowers protection for the whole PC, or wait for a signed build. A "Windows protected your PC" warning is different: click "More info", then "Run anyway".</p>
+    <h3 id="smart-app-control">Windows says Smart App Control blocked it</h3>
+    <p class="muted">Golemworks builds are not code-signed yet. With Smart App Control on, Windows blocks unsigned apps and cannot allow just one, so the install command stops before installing anything. To check yours, open Windows Security &gt; App &amp; browser control &gt; Smart App Control settings. Off is fine. Evaluation installs today, but Windows may block Golemworks later if it turns itself on. No Smart App Control there, as on Windows 10, is fine too. You can turn Smart App Control off under Windows Security &gt; App &amp; browser control, which lowers protection for the whole PC, or wait for a signed build. A "Windows protected your PC" warning is different: click "More info", then "Run anyway".</p>
     <h3>Can I get a refund?</h3>
     <p class="muted">Yes. Ask within 14 days of buying or renewing, for any reason, and you get a full refund. Write to <a href="mailto:support@golemworks.app">support@golemworks.app</a> from the email you paid with. A refunded purchase ends the license: Golemworks gets no more updates and no new computer can pair. A refunded renewal ends only the updates it added. See the <a href="/docs/terms.html#section-6">Terms of Service</a>.</p>
     <h3>Lost your sign-up link?</h3>
@@ -193,6 +195,6 @@
   </footer>
 </div>
 <script src="/waitlist/assets/form.js" integrity="sha384-l1j18A7raXP00yGnj13ZCKao4iPsSKrArlBcJ2S8iW7Cugo+S68l5iskZwyfaW1h"></script>
-<script src="/waitlist/assets/buy.js" integrity="sha384-J4jh2h0kjLoZOAXLHUoTVkt394Fi4gnqd45zoB7Px//25GvhYCgR7XzcSks+f5lx"></script>
+<script src="/waitlist/assets/buy.js" integrity="sha384-e2FsBh8cRC7UQU8eWbjIb50sBqyStg8pIVB2H8f5s65O2F8ww94CA9E0OCUgsKtu"></script>
 </body>
 </html>

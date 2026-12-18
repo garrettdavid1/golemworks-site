@@ -1,5 +1,5 @@
 "use strict";
-// A 404 means the hub does not sell, so the waitlist takes Buy's place; once the first 50 sell, the $399 lines replace the struck $199 ones (README "Buying").
+// A 404 means the hub does not sell, so the waitlist takes Buy's place; once the first 50 sell, the $399 lines replace the $199 ones (README "Buying").
 const buys = [...document.querySelectorAll(".buy[data-hub]")];
 if (buys.length) {
   fetch(`${buys[0].dataset.hub}/api/checkout/availability`, { credentials: "include" })
