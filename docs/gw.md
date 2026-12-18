@@ -19,6 +19,7 @@
 | Command | What it does |
 |---|---|
 | `gw launch --brief <file> --workspace <name>` | Starts a golem on a brief |
+| `gw title <golem> "App: What"` | Sets the title a running golem shows on the Board, in Chat and on Mobile. `gw title --check` lists golems that share a title or are titled by a flow's name |
 | `gw launch ... --queue` | Waits in the launch queue for room instead of being refused at the cap; `--now` starts at once. See "Golem priority" |
 | `gw queue [list\|start\|cancel\|move]` | The launch queue: what waits and why; start, cancel or move one |
 | `gw launch ... --project <key>` | Starts the golem in a project and its workspace. See "Projects" |
@@ -104,7 +105,7 @@ For anything else, run `gw analytics target #714 "slot wait" --guardrail "succes
 
 ## See whether golems are getting better
 
-`gw stats` shows how well golems work tasks and pull requests: how long work takes from the golem starting to the merge, how many golems on a flow finished, how many pull requests golems merged (a sum per day and week, compared with the average of the 3 weeks before), how many review rounds a golem needed before its pull request, the AI judge's grade, how big pull requests are, and the tokens each pull request and each changed line took. Each line compares the last 7 days with the 3 weeks before and says whether that is better or worse. `gw stats tokensPerPr` shows one measure week by week and day by day. Add `--json` for every number, 26 weeks back. It reads what Golemworks already recorded, so a pull request appears once its golem's record or its quality card does.
+`gw stats` shows how well golems work tasks and pull requests: how long work takes from the golem starting to the merge, how many golems on a flow finished, how many pull requests golems merged (a sum per day and week, compared with the average of the 3 weeks before), how many review rounds a golem needed before its pull request, the AI judge's grade, how big pull requests are, and the tokens each pull request and each changed line took. Each line compares the last 7 days with the 3 weeks before and says whether that is better or worse. `gw stats tokensPerPr` shows one measure week by week and day by day. Add `--json` for every number, 26 weeks back. It reads what Golemworks already recorded, so a pull request appears once its golem's record or its quality card does. Pull requests merged is the exception: Golemworks reads GitHub's merged pull requests by your GitHub sign-in, in the repos golems have worked in, once an hour (and the Board's Merged today, which counts the same way, reads the last day and a half every minute), so it matches GitHub within the hour; `gw stats merges` reads them now. Its chart line is the 7-day total, not an average.
 
 It also shows how many pull requests needed a fix within 24 hours, 7, 14 and 30 days of merging (reverted, or named as fixed or followed up by a later merged pull request), and how many the merge steward found ready on its first look. Golemworks searches for fixes once a day; `gw stats fixes` searches now. A window counts a pull request on the day it ends, so the 30-day number this week is for pull requests merged about a month ago. The merge steward's verdict counts when its line starts `ready: gw:<number> ... at <commit>` or `fix: gw:<number> ... at <commit>`.
 

@@ -40,7 +40,19 @@ Set a cap from a terminal:
 
 Use `none` instead of the number to remove it. A golem counts while it is working, holds a heavy job slot or is still starting. Waiting golems do not count. A launch over the cap is refused. The Board shows each capped workspace under "Caps". See "The Board".
 
-Give a workspace a priority to place its golems that have no project on the golem list (1 is the top):
+## Set the workspace order
+
+Settings > Workspaces starts with "Workspace order". Drag a workspace up or down, or use its arrows. Every list of workspaces follows this order: the sidebar, Tasks, Projects sorted by workspace, Flows, the Artifacts filter, workspace pickers and Mobile. Workspaces you have not placed come after the ones you have.
+
+On Mobile, open Settings and use the arrows under a workshop's "Workspace order". Each move asks for Face ID.
+
+From a terminal, give the whole order at once, first first:
+
+    gw workspace --order Clients,General,Home
+
+A workspace you leave out keeps its place after the ones you name.
+
+The order also places golems that have no project on the golem list. To set one workspace's place by number (1 is the top):
 
     gw workspace <name> --priority 1
 

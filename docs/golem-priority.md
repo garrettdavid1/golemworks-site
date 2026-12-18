@@ -27,7 +27,7 @@ A job outside every golem waits first in Normal. The nightly run's jobs wait fir
 Inside its bucket, Golemworks places a new golem for you:
 
 1. Golems with a project go in the order of their projects (the Projects page's priority).
-2. Golems with no project go below them, in the order of their workspaces' priority (`gw workspace <name> --priority <n>`, 1 is the top).
+2. Golems with no project go below them, in the workspace order (Settings > Workspaces, or `gw workspace <name> --priority <n>`, 1 is the top).
 3. Then by when they were launched.
 
 When you move a project or a workspace, these places update by themselves.
@@ -35,6 +35,16 @@ When you move a project or a workspace, these places update by themselves.
 ## Your own order
 
 Drag a card on the Board, use Alt+Up and Alt+Down, or run `gw priority <golem> <place>`. A golem you place yourself stays where you put it. Golemworks fits the golems it places around yours. A move keeps a golem in its bucket.
+
+## Why a golem is where it is
+
+    gw priority
+
+lists every golem, bucket by bucket, with its place and why it is there: placed by you, its project's place in the project order, or its workspace's priority. It also says why the golem is in its bucket (set by you, a routine golem, an urgent task, or a rule in `config.json`) and which tests or builds it holds or waits for, with the waiting lift. `gw priority --json` gives the same list for scripts.
+
+## Waiting on you follows the list
+
+Under Waiting on you, golems' questions, approvals and gates are listed in the golems' order: an Urgent golem's card comes before a Normal golem's, and inside a bucket the golem higher on the list comes first. Each card shows its golem's place, such as "#3 · Urgent". What holds up every golem comes first: golems paused, Golemworks stopped updating, or the Overlord's own question. An Overlord's request that is for no golem, such as a PR to OK, goes at the end of the bucket its own priority matches: urgent or high with Urgent, normal with Normal, low with Background. Your own tasks stay below the golems' cards. On your phone, Waiting on you keeps its own order for now.
 
 ## Waiting moves a job up
 

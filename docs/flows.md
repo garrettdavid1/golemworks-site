@@ -34,6 +34,23 @@ With the `flows.rerunCutChecks` setting on (it ships off), if golemd restarts wh
 
 A check's time limit counts only the time it runs. While a test it starts waits in the line for a heavy slot, `gw step` shows "waiting for a heavy slot (3rd of 9 in line)" and that time is not counted. The wait has its own limit, 8 hours by default (the `flows.checkQueueCapMinutes` setting, 0 for none); past it the check fails and says it waited too long for a slot.
 
+## Loops
+
+A Loop step repeats: "until" its done check holds, or once for "each" item of a list, up to its pass limit. It can also list the steps one pass runs (for example Build, Test, PR, Merged) and say what a pass is called (for example "Slice"). Both are optional; a loop without them works as before.
+
+A golem reports a loop like this:
+
+| Command | What it records |
+|---|---|
+| `gw step self 4 --pass 3` | Pass 3 starts. A golem reaching the loop is already on pass 1 |
+| `gw step self 4 --of 11` | The loop has 11 passes. The pass limit becomes 13 (11 plus 2) when that is more than the step's own |
+| `gw step self 4 --label "Off switch"` | The current pass's name |
+| `gw step self 4.2` | The pass is on its second step inside the loop |
+| `gw step self 4.4 --pass 2` | Pass 2 reached its fourth step, for example its PR merged while pass 3 is being built. The golem stays where it is, on pass 3 or on a step after the loop |
+| `gw step self 4` | The next pass. The golem's first report of a loop it was launched onto, or moved into by a gate approval or the operator, joins pass 1 instead; after the operator starts a pass, the golem's next report joins that pass |
+
+Add `--pr <number>` to name the pass's pull request; on its own it stays on the current pass. A label or total is always recorded, even past the pass limit; only a new pass is refused there. `gw flows runs <golem>` shows where it is, for example `4/6 slice 3 of 11 · Test`.
+
 ## Add a gate
 
 1. Create a step and set "What the step does" to "Gate (the operator approves)". The operator is you.

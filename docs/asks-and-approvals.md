@@ -1,6 +1,6 @@
 # Asks and approvals
 
-"Waiting on you" in the sidebar lists what needs you. Each item has a label.
+"Waiting on you" in the sidebar lists what needs you. Golems' items come in the golems' order on the golem list, and each shows its golem's place, such as "#3 · Urgent" (see Golem priority). Each item has a label.
 
 | Label | What it is | What you do on the computer |
 |---|---|---|

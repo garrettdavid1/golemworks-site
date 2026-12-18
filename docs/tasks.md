@@ -29,6 +29,10 @@ The button is missing if the task is closed, already has a golem, or belongs to 
 
 A golem does not close your task. It says the work is done and shows why. Press "Confirm done" if you agree. "Done" closes a task yourself, and "Reopen" brings it back. Your Overlord can close one when you tell it to.
 
+## Waiting on a reply
+
+When a task's title starts with "Waiting on" (for example "Waiting on Sam's quote") and the task was made from an email, Golemworks watches that email thread for you. Every 10 minutes a small, low-cost model (Claude Haiku, on your Overlord's Claude sign-in) reads the thread through the Gmail connector you already use in Claude. If your mail is reached through another connector, name its thread-reading tool in config.json as `"waitingWatch": { "tool": "mcp__<server>__<tool>" }`; the task's email account is passed to it. When someone other than you replies, your Overlord gets one urgent message right away that names the task, who wrote and a one-line gist. Your own replies never trigger it. The watch stops when you close the task. Each computer watches only the tasks its own Overlord or golems made, so a paired computer never sends a second message for the same reply. A "Waiting on" task with no email, or with only a Slack link, is not watched. If the Gmail connector isn't available, your Overlord instead gets one reminder every 15 minutes that lists the threads to check. To turn it off, set `"waitingWatch": { "enabled": false }` in config.json.
+
 ## Where else tasks show
 
 Due and high priority tasks also appear on Waiting on you. When your computer is paired, tasks are shared with Mobile and your other computers. Changes made offline wait until the connection returns. An urgent task of yours notifies your phone once, when it is made or raised to urgent; high ones come together in one notification at the summary times (8 AM and 5 PM unless you change them). A task made over a day ago never notifies on its own, and when more than 3 arrive within a minute they come as one notification that says how many.

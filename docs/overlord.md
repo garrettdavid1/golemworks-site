@@ -116,6 +116,8 @@ While a thread or the Threads list is still loading, the panel shows the Golemwo
 
 When you send a message in the main chat, the Overlord's answer goes in that message's thread, with its notes and any question it asks you: your message shows how many replies it has, so each conversation stays together. Reports from golems stay in the main chat. When the Overlord later answers something you asked, or asks you a question about it, the answer or question goes in that thread, even while it's working on a golem's report; what it says after you answer lands there too.
 
+Each thread gets only its own news. When the Overlord has news for several of your threads at once, each piece goes in its own thread as a separate note, never bundled into one reply. Golemworks checks every reply, note and question before it reaches you: one that mentions another thread, or a golem working for another thread, is sent back to the Overlord to split up. It may still mention a thread you asked about in that conversation. To turn the check off, set `"orchestrator": { "replyCap": { "threads": false } }` in config.json.
+
 ### Golem progress in your thread
 
 When the Overlord starts a golem for something you asked in a thread, that golem's progress shows in the same thread, so you don't have to ask how it's going. You get one short line when it starts, when it opens a pull request (with its link), when the pull request is merged, when it is waiting on you or the Overlord or is blocked (with the reason; a wait on CI or another golem stays out), and when it is done (with what it did). Each line shows once; test runs and smaller steps stay out of it. A golem started for no thread posts nothing there.
@@ -177,6 +179,10 @@ Some replies are never sent back:
 - A link on a line of its own counts as no words.
 
 To change the limit, run `gw settings --reply-cap 100` (any number from 10 to 1000). `gw settings --reply-cap off` turns the check off and `on` turns it back on. The change applies from the Overlord's next reply.
+
+### Promises need a watch
+
+When the Overlord ends a reply with a promise to follow up, such as "I'll tell you when it lands" or "I'll check again at 3", Golemworks checks that it set something up in the same turn to keep it: a watch, a task or note, a waiting post, a reminder or schedule, or a message to a golem that hands it the follow-up. If it set up nothing, the reply goes back and the Overlord sets one up or drops the promise. A reply that only says what a golem will do ("the golem reports when done") is not checked. To turn this off, set `orchestrator.promiseWatch.enabled` to false in `config.json`; it applies from the next reply.
 
 ## Pause all golems
 

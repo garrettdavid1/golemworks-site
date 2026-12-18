@@ -84,6 +84,44 @@
 </table></div>
 <p>With the <code>flows.rerunCutChecks</code> setting on (it ships off), if golemd restarts while a check runs, for example for an update, it runs the check again by itself once it is back, and the golem's step moves when it passes. A test the check waits to run keeps its place in the line for a heavy slot. After a fourth restart in the same check, the check fails and the golem reports the step again.</p>
 <p>A check's time limit counts only the time it runs. While a test it starts waits in the line for a heavy slot, <code>gw step</code> shows &quot;waiting for a heavy slot (3rd of 9 in line)&quot; and that time is not counted. The wait has its own limit, 8 hours by default (the <code>flows.checkQueueCapMinutes</code> setting, 0 for none); past it the check fails and says it waited too long for a slot.</p>
+<h2>Loops</h2>
+<p>A Loop step repeats: &quot;until&quot; its done check holds, or once for &quot;each&quot; item of a list, up to its pass limit. It can also list the steps one pass runs (for example Build, Test, PR, Merged) and say what a pass is called (for example &quot;Slice&quot;). Both are optional; a loop without them works as before.</p>
+<p>A golem reports a loop like this:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it records</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gw step self 4 --pass 3</code></td>
+<td>Pass 3 starts. A golem reaching the loop is already on pass 1</td>
+</tr>
+<tr>
+<td><code>gw step self 4 --of 11</code></td>
+<td>The loop has 11 passes. The pass limit becomes 13 (11 plus 2) when that is more than the step's own</td>
+</tr>
+<tr>
+<td><code>gw step self 4 --label &quot;Off switch&quot;</code></td>
+<td>The current pass's name</td>
+</tr>
+<tr>
+<td><code>gw step self 4.2</code></td>
+<td>The pass is on its second step inside the loop</td>
+</tr>
+<tr>
+<td><code>gw step self 4.4 --pass 2</code></td>
+<td>Pass 2 reached its fourth step, for example its PR merged while pass 3 is being built. The golem stays where it is, on pass 3 or on a step after the loop</td>
+</tr>
+<tr>
+<td><code>gw step self 4</code></td>
+<td>The next pass. The golem's first report of a loop it was launched onto, or moved into by a gate approval or the operator, joins pass 1 instead; after the operator starts a pass, the golem's next report joins that pass</td>
+</tr>
+</tbody>
+</table></div>
+<p>Add <code>--pr &lt;number&gt;</code> to name the pass's pull request; on its own it stays on the current pass. A label or total is always recorded, even past the pass limit; only a new pass is refused there. <code>gw flows runs &lt;golem&gt;</code> shows where it is, for example <code>4/6 slice 3 of 11 · Test</code>.</p>
 <h2>Add a gate</h2>
 <ol>
 <li>Create a step and set &quot;What the step does&quot; to &quot;Gate (the operator approves)&quot;. The operator is you.</li>

@@ -93,7 +93,14 @@
 <pre><code>gw workspace &lt;name&gt; --max 3
 </code></pre>
 <p>Use <code>none</code> instead of the number to remove it. A golem counts while it is working, holds a heavy job slot or is still starting. Waiting golems do not count. A launch over the cap is refused. The Board shows each capped workspace under &quot;Caps&quot;. See <a href="/docs/board.html">The Board</a>.</p>
-<p>Give a workspace a priority to place its golems that have no project on the golem list (1 is the top):</p>
+<h2>Set the workspace order</h2>
+<p>Settings &gt; Workspaces starts with &quot;Workspace order&quot;. Drag a workspace up or down, or use its arrows. Every list of workspaces follows this order: the sidebar, Tasks, Projects sorted by workspace, Flows, the Artifacts filter, workspace pickers and Mobile. Workspaces you have not placed come after the ones you have.</p>
+<p>On Mobile, open Settings and use the arrows under a workshop's &quot;Workspace order&quot;. Each move asks for Face ID.</p>
+<p>From a terminal, give the whole order at once, first first:</p>
+<pre><code>gw workspace --order Clients,General,Home
+</code></pre>
+<p>A workspace you leave out keeps its place after the ones you name.</p>
+<p>The order also places golems that have no project on the golem list. To set one workspace's place by number (1 is the top):</p>
 <pre><code>gw workspace &lt;name&gt; --priority 1
 </code></pre>
 <p>Golems with a project go by the project's priority instead. See <a href="/docs/golem-priority.html">Golem priority</a>.</p>

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What runs by itself, and its off switches · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-jxr12MYVYSKOM7VVf9zLCb9jhJ6Bjs9b+95TrUX/MFe8JWshNfdu8Nfo76IUO2F4">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>What runs by itself, and its off switches</h1>
+    <p class="lede">What Golemworks does on its own, when it runs, and how to turn each one off and back on.</p>
+<h2>Turning one off or back on</h2>
+<p>Each thing below has one switch. Use whichever is closer:</p>
+<ul>
+<li><strong>Settings:</strong> open the section named in the table and clear its box to turn it off, or tick it to turn it back on. The line under each switch says what it does and when it runs.</li>
+<li><strong>Terminal:</strong> <code>gw settings &lt;switch&gt; off</code> turns it off and <code>gw settings &lt;switch&gt; on</code> turns it back on. <code>gw settings automatic</code> lists every switch with its state.</li>
+</ul>
+<p>A change applies at once, except where the table says it takes effect when golemd next starts (<code>gw restart</code>).
+You or the Overlord flip these switches. Only you flip <code>golem-marker</code> and <code>merge-head-check</code>, which guard golems, and <code>pr-quality-judge</code> and <code>pr-quality-background</code>, which decide how golems' PRs are graded, and <code>hub-machine-hours</code>, which sends this computer's figures off it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
+<h2>Switches in Settings</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>What it does, and when</th>
+<th>Where</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto-close</code></td>
+<td>Closes a golem whose status says done once it has been quiet for 10 minutes. The box takes minutes: 0 is off.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>watcher-done-check</code></td>
+<td>Marks a watcher golem done when its PR is merged or closed; its PR is read every 5 minutes. Works only while <code>auto-close</code> is on.</td>
+<td>General</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><code>free-merged-modules</code></td>
+<td>Deletes node_modules in worktrees whose branch is merged, after a golem is idle 30 minutes. Your code stays.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>token-saving</code></td>
+<td>Launches golems on a cheaper model and effort, and nudges idle golems hourly.</td>
+<td>General</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><code>walkthroughs</code></td>
+<td>Golems publish a walkthrough page for each PR they open; PR states are read every 5 minutes.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>context-reset</code></td>
+<td>Compacts a golem's conversation once it passes 20% of its context window, when its turn ends. Applies to golems launched after you change it; <code>gw context-reset off --running</code> stops it in running golems too.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>remote-control</code></td>
+<td>Types /remote-control again when a golem's link drops, every 15 seconds. Only when your launch commands include it.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>golem-marker</code></td>
+<td>Adds the golem's name to the PRs and comments it posts with gh, for the GitHub owners you list.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>untasked-report</code></td>
+<td>Tells the Overlord about a golem that has run 30 minutes without a task.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>needs-you-push</code></td>
+<td>Tells the Overlord when a golem starts or stops needing you.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>project-asks</code></td>
+<td>Asks you again, through the Overlord, about decisions your top projects wait on, every 3 hours outside quiet hours.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>ready-pr-reminder</code></td>
+<td>Reads golems' green PRs from GitHub and tells the Overlord about one that waited an hour to be merged; checked every 3 minutes. Off, the launch queue's near-merge order and the digest's ready-PR line have no PRs to go on.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>chat-thread-titles</code></td>
+<td>A small, cheap model names each new Chat thread.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>reply-cap</code></td>
+<td>Sends an Overlord Chat reply over the word limit back to be rewritten shorter.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>promise-watch</code></td>
+<td>Sends an Overlord reply that promises to report back or watch, in a turn that set up no watch, task or reminder, back to set one up or drop the promise.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>unnamed-wait-nudge</code></td>
+<td>Asks a flow golem that rested 30 minutes without saying what it waits on to name it.</td>
+<td>Flows</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>token-breaker</code></td>
+<td>Reads flow golems' token spend and pauses one whose step passes its token ceiling with no progress; checked every 60 seconds. Off, it reads nothing, so <code>gw breaker</code> lists no spend.</td>
+<td>Flows</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><code>pr-quality-background</code></td>
+<td>Keeps mapped repos' repo maps current, reads merged PRs again 1, 7 and 30 days after they merge, and once a month checks its grades again on repos you tested them on. Uses Claude.</td>
+<td>Flows</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>pr-quality-judge</code></td>
+<td>Has Claude grade a golem's PR when it is reported ready and when it merges.</td>
+<td>Flows</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>merge-head-check</code></td>
+<td>Stops a gh pr merge when the PR changed since a golem reported it ready.</td>
+<td>Flows</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>empty-tab-cleanup</code></td>
+<td>Drops a tab from Board &gt; Other Tabs once none of its panes exist any more.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>park-over-cap</code></td>
+<td>Parks a working golem at the end of its turn once its workspace has been over its cap for 5 minutes, checked every 15 seconds. Launches queued for room keep waiting either way.</td>
+<td>Workspaces</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>stale-status-note</code></td>
+<td>Tells the Overlord, and the golem itself, when a golem's status says working but it has been idle 10 minutes with no background job, or it has a brief and no status. The Board flags it either way. Checked every minute.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>compact-retry</code></td>
+<td>Types /compact into the Overlord's empty input line when its own /compact could not be queued. After the Overlord has been idle 30 seconds, while one waits.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>overlord-self-compact</code></td>
+<td>Has the Overlord queue /compact once its conversation passes 20% of its context window. At the end of each Overlord turn.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>morning-note</code></td>
+<td>Gives the Overlord a note on your active projects to look at today. Once a day, from 8 in the morning.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>stall-nudge</code></td>
+<td>Tells the Overlord about a top project that has had nothing running and nothing waiting on you for 30 minutes. Checked every 15 minutes.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>artifact-deleters</code></td>
+<td>Launches a golem to delete the Claude artifacts you marked for deletion on the Artifacts page, 2 minutes after the mark. Off, they stay marked. Checked every 30 seconds.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>waiting-pr-check</code></td>
+<td>Reads each PR on Waiting on you from GitHub and closes the ones that merged or closed. Every 10 minutes.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>merged-today</code></td>
+<td>Searches GitHub for your PRs merged in the last 36 hours, for the Board's Merged today. At most once a minute, while the Board is shown.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>hub-machine-hours</code></td>
+<td>While paired, sends this computer's hourly CPU and memory figures to your hub, as numbers only. Every minute while connected, each closed hour once.</td>
+<td>Mobile</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>old-builds</code></td>
+<td>Deletes older Golemworks builds once golemd runs on a new one; a build still open in an app window stays. 10 minutes after golemd starts on a new build.</td>
+<td>golemd</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>tab-cleanup</code></td>
+<td>The Chrome extension closes walkthrough tabs and tabs closed golems left open.</td>
+<td>Browser</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>machine-samples</code></td>
+<td>Samples CPU and memory every 60 seconds for Stats and the heavy-job limit. Takes effect when golemd next starts.</td>
+<td>golemd</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>stop-runaways</code></td>
+<td>Stops a process a golem started that keeps a CPU core busy for minutes with no output. Takes effect when golemd next starts.</td>
+<td>golemd</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>content-packs</code></td>
+<td>Downloads newer flows, skills and the Overlord's charter from the hub, 30 seconds after start and every 6 hours. Takes effect when golemd next starts.</td>
+<td>golemd</td>
+<td>On in an installed app</td>
+</tr>
+<tr>
+<td><code>auto-update</code></td>
+<td>Installs a new build and restarts golemd when no golem is busy; checks every 10 minutes.</td>
+<td>golemd</td>
+<td>On on Windows</td>
+</tr>
+<tr>
+<td><code>resume-on-start</code></td>
+<td>Resumes the golems, shells and watches that were open when golemd stopped. Takes effect when golemd next starts.</td>
+<td>golemd</td>
+<td>On</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Switches on their own page</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>What it does, and when</th>
+<th>Where to turn it off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rules</code></td>
+<td>Built-in rules: close a golem whose task is verified done, send a golem back to review comments, merge reviewed PRs where you allowed it.</td>
+<td>The Rules page, or <code>gw rules off &lt;id&gt;</code></td>
+</tr>
+<tr>
+<td><code>routines</code></td>
+<td>Starts each routine golem you made on its timetable. None ship turned on.</td>
+<td>The Routines page, or <code>gw routine pause &lt;name&gt;</code></td>
+</tr>
+<tr>
+<td><code>account-failover</code></td>
+<td>At a Claude account's weekly limit, turns token saving on, asks you, or moves golems, as you set it.</td>
+<td>Settings &gt; Claude accounts, or <code>gw account failover &lt;name&gt; off</code></td>
+</tr>
+<tr>
+<td><code>watch-rearm</code></td>
+<td>Starts a <code>gw watch</code> command again when it fails or is killed, up to 3 times in 30 minutes.</td>
+<td>The Board, or <code>gw close &lt;watch&gt;</code></td>
+</tr>
+<tr>
+<td><code>hub-link</code></td>
+<td>While paired, sends the Board, Chat and asks to Golemworks Mobile through the hub.</td>
+<td>Settings &gt; Mobile, Unpair</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Always on</h2>
+<p>Two things have no switch:</p>
+<ul>
+<li>One guard: golems cannot read or copy Golemworks' own installed code. It protects the app you licensed, and blocks only commands aimed at the app's own folders, never your files or repos.</li>
+<li>The Overlord is started again when it exits. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its <code>/compact</code> retry and its own compaction each have a switch above.</li>
+</ul>
+<h2>No switch yet</h2>
+<p>These run by themselves today and get their own switch next:</p>
+<ul>
+<li>After a risky PR merges, its golem's flow gets a watch step that holds it until the next nightly test run and a day have passed.</li>
+<li>Guards stop some things golems do: a question to you with no context, option descriptions or recommended option; removing a worktree in a way that deletes what its links point at; a heavy job outside a slot; a test run piped through <code>tail</code> or <code>head</code>; a commit with conflict markers; and an inline script whose backslashes the shell would change.</li>
+</ul>
+<h2>Everything else</h2>
+<p>The rest of what golemd does on a timer keeps its own state current, such as reading each golem's status for the Board or delivering messages already sent. It acts only on what you or a golem asked for.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
+</div>
+</body>
+</html>
