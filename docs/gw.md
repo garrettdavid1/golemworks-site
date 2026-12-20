@@ -101,7 +101,7 @@ The hub's copy has numbers and kinds of job only: no golem names, commands, file
     Target: slot wait
     Guardrail: success %
 
-For anything else, run `gw analytics target #714 "slot wait" --guardrail "success %"` (a pull request number, a commit, or a flow or step from `gw analytics changes --json`) before any golem runs on the change: a target named later is shown but not used, since it could be picked from the results. The measures are wall-clock, slot wait, full-suite reruns, step backs, needs-you minutes, tokens and success rate. You can also name an Admin > Stats measure by its card label (cycle time, review rounds per PR, PR quality grade, PRs needing a fix, first-pass ready, PR size, tokens per PR, tokens per changed line): it puts the change on that measure's chart. `gw analytics changes` does not test those measures, so a change naming one is judged on any measure. Such a change is called helped only when its target got better, the guardrail did not get worse, and no other measure got clearly worse. A target with no guardrail counts as naming nothing. A change that names nothing is judged on any measure, as before. Only you can turn this off: `gw settings --target-verdict off` judges every change that way.
+For anything else, run `gw analytics target #714 "slot wait" --guardrail "success %"` (a pull request number, a commit, or a flow or step from `gw analytics changes --json`) before any golem runs on the change: a target named later is shown but not used, since it could be picked from the results. The measures are wall-clock, slot wait, full-suite reruns, step backs, needs-you minutes, tokens and success rate. You can also name a Stats measure by its card label (cycle time, review rounds per PR, PR quality grade, PRs needing a fix, first-pass ready, PR size, tokens per PR, tokens per changed line): it puts the change on that measure's chart. `gw analytics changes` does not test those measures, so a change naming one is judged on any measure. Such a change is called helped only when its target got better, the guardrail did not get worse, and no other measure got clearly worse. A target with no guardrail counts as naming nothing. A change that names nothing is judged on any measure, as before. Only you can turn this off: `gw settings --target-verdict off` judges every change that way.
 
 ## See whether golems are getting better
 
@@ -121,7 +121,7 @@ It reads GitHub with `gh` the first time it sees each merged pull request. Revie
 
 ## See the factory's defects
 
-Golems log what slows them down with `gw feedback`. Each morning the factory review groups those lines by cause into defects, and files one task for each new defect in the review's workspace. A later line with a known cause joins that defect instead of filing another task.
+Golems log what slows them down with `gw feedback`. When the daily factory review is on (Settings > Flows), it groups those lines by cause into defects, and files one task for each new defect in the review's workspace. A later line with a known cause joins that defect instead of filing another task.
 
 `gw defect list` shows each defect with its lines, the minutes they cost and its task. `gw defect show FD-3` lists one defect's lines. `gw defect weekly` shows the minutes lost each week, from the minutes golems gave with `--cost`.
 

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory and lessons · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Memory and lessons</h1>
+    <p class="lede">Where golems keep what they know, how they save lessons for the next golem, and how you approve what is kept.</p>
+<p>Golems start fresh. Two things carry knowledge from one to the next: files Claude Code reads at every start, and the lessons golems save along the way.</p>
+<h2>What golems read at every start</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A repo's <code>CLAUDE.md</code></td>
+<td>Facts about that repo: how to build it, what not to touch</td>
+</tr>
+<tr>
+<td>Claude Code's memory</td>
+<td>Facts that are wider than one repo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Claude Code keeps a separate memory for each repository. To have every golem share one, set <strong>Memory folder</strong> in Settings &gt; General to a folder of your choice. New golems then read and write memory there, wherever they start. Leave it empty to keep Claude Code's own.</p>
+<h2>Lessons</h2>
+<p>When a golem finishes its work it can save up to three lessons: facts the next golem would otherwise have to find out again. They go to an inbox on this computer and change nothing by themselves.</p>
+<ul>
+<li>See them: <code>gw lesson list</code>.</li>
+<li>Save one yourself: <code>gw lesson add &quot;The test database must be running before npm test.&quot; --domain web-app</code>.</li>
+<li>Drop one: <code>gw lesson mark 3 dropped</code>.</li>
+</ul>
+<p>Golemworks refuses a lesson that holds something it recognizes as a password, key, token or email address. It cannot recognize every secret, so the skill golems use also tells them to leave those out.</p>
+<h2>The weekly digest</h2>
+<p>The digest turns lessons into edits you approve. It is off until you turn it on, because it uses Claude. Turn on <strong>Weekly lesson digest</strong> in Settings &gt; General, or run <code>gw settings lesson-digest on</code>.</p>
+<ol>
+<li>Mondays at 9:00 a routine golem reads the new lessons, drops what is already written down, and writes a proposal in your documents folder: each edit with its file, the exact text and why.</li>
+<li>The run shows as needing attention on the Board, with the proposal's path.</li>
+<li>Read it, then tell your Overlord or any golem which edits you approve: &quot;run /golemworks-core:weekly-digest apply&quot; and the file's path. Nothing is changed before that.</li>
+</ol>
+<p>To run it at another time, edit <strong>Weekly lesson digest</strong> under Routine Golems on the Board. To run it once without the timetable, ask a golem to run <code>/golemworks-core:weekly-digest</code>.</p>
+<h2>Turning these off and back on</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>To stop</th>
+<th>Settings &gt; General</th>
+<th>Terminal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Golems saving lessons</td>
+<td>Save golems' lessons</td>
+<td><code>gw settings lesson-capture off</code>, and <code>on</code> to start again</td>
+</tr>
+<tr>
+<td>The weekly digest</td>
+<td>Weekly lesson digest</td>
+<td><code>gw settings lesson-digest off</code>, and <code>on</code> to start again</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lessons already saved stay in the inbox either way.</p>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
+</div>
+</body>
+</html>

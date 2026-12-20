@@ -15,14 +15,19 @@ A flow is a list of steps a golem follows. A gate is a step that holds the golem
 | Plan, approve, build in slices | Built in: a plan you approve, then a larger change as several pull requests, each merged before the next |
 | Research and answer | Built in: a question, an audit or a check, reading only |
 | Measure a change | Built in: a change whose result is a number, measured the same way before and after |
+| Merge steward | Built in: one golem gets a repo's open pull requests ready to merge, one by one, and never merges them |
 
 Change in a repo, Research and write up and Quick task are added by first-time setup. The built-in ones are in every install. Each is added once: edit one and your version stays, delete one and it stays deleted, and a flow of yours with the same id is never touched.
 
 Two of them wait at a gate. Verified change waits for its pull request to merge, and Plan, approve, build in slices waits for you to approve the plan. The others have no gate until you add one.
 
+### The merge steward
+
+When several golems open pull requests in one repo, each merge can break the next. Launch one golem on Merge steward with the repo in its brief. It takes the pull requests golems wrote, oldest first: it brings each up to date, fixes clear conflicts, runs the repo's tests, has the change reviewed and posts a comment that says it is ready, at which commit and what ran. You merge, or the Overlord does where you let it. A person's pull request only gets a comment from it, never a push. It runs only when you launch it, and stops when its list is merged or handed back.
+
 ### The review round
 
-Verified change and Plan, approve, build in slices have fresh reviewers read each change before its pull request. Each reviewer uses tokens. To turn that off, use "Review round in flows" in Settings > Flows, or run `gw settings review-round off`. `gw settings review-round on` brings it back. Golems already on a flow follow the change from their next step.
+Verified change, Plan, approve, build in slices and Merge steward have fresh reviewers read each change before it is called ready. Each reviewer uses tokens. To turn that off, use "Review round in flows" in Settings > Flows, or run `gw settings review-round off`. `gw settings review-round on` brings it back. Golems already on a flow follow the change from their next step.
 
 ## Use a flow
 
@@ -141,9 +146,11 @@ A golem can skip only a step it added to its own run. To skip one of the flow's 
 
 `gw flows export <file>` saves your flows and `gw flows import <file>` adds them.
 
-## How the nightly review changes flows
+## How the daily review changes flows
 
-Each night the factory review reads what slowed golems down and proposes fixes. Each run has a token limit of 3,000,000 tokens, about twice the largest run of its first month. A review that reaches it is asked to stop and write up what it has, and is closed five minutes later. Its report then says the limit was hit.
+The factory review reads what slowed golems down and proposes fixes. It is off until you turn it on, because it uses Claude: tick **Review my golems' work every day** at the end of setup, turn on **Daily factory review** in Settings > Flows, or run `gw settings factory-review on`. `gw settings factory-review off` stops it. It runs at 5:15 each day, or when the computer next wakes, and you can change the time under Routine Golems on the Board. To run it once, use `gw factory-review run`.
+
+Each run has a token limit of 3,000,000 tokens, about twice the largest run of its first month. A review that reaches it is asked to stop and write up what it has, and is closed five minutes later. Its report then says the limit was hit.
 
 Each fix that would change a flow, a step or a rule is then checked blind. A second golem gets only the proposed change and real past runs and feedback it would touch, never the review's reasoning, and tries to find a case where the change would go wrong. The report ends with each change's result. One that passes ships the usual way: a pull request your Overlord merges. One that fails does not ship, and the report names the case it failed on.
 

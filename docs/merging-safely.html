@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merging safely · Golemworks guide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
+<script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
+</head>
+<body>
+<div class="wrap narrow">
+  <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
+  <main class="text">
+    <h1>Merging safely</h1>
+    <p class="lede">Run your repos' tests every night, so you know the main branch still works.</p>
+<p>Golemworks can run a repo's whole test suite every night and tell your Overlord the result. Nothing runs until you choose a repo.</p>
+<h2>Turn it on for a repo</h2>
+<p>Open <strong>Repos</strong>, click the repo, open its <strong>Profile</strong> tab and tick <strong>Run this repo's tests every night</strong>. Or, from your own terminal:</p>
+<pre><code>gw nightly repo acme/shop on
+gw nightly repo acme/shop on --branch develop -- npm run test:all
+</code></pre>
+<p>With no command given, it runs the test command the repo's own files name, the one the Profile tab lists. With no <code>--branch</code>, it follows the repo's default branch. Only you can choose a repo or its command: a golem or the Overlord that tries is refused, because the command runs by itself.</p>
+<h2>What happens at night</h2>
+<p>Between 2:00 and 6:00, Golemworks takes the repos you chose one at a time. For each it:</p>
+<ol>
+<li>Brings a clone of its own up to the branch's newest commit. Your own checkout is never touched. It uses this computer's git sign-in, so a private repo works if <code>git clone</code> does.</li>
+<li>Installs the repo's packages when it has a <code>package.json</code>. For anything else, put the setup in the command, such as <code>pip install -r requirements.txt &amp;&amp; pytest</code>.</li>
+<li>Runs the tests in a heavy-job slot, so they wait their turn with other heavy work.</li>
+<li>Tells the Overlord. A pass goes in its digest. A failure, or a run that could not start, reaches it at once and names the repo.</li>
+</ol>
+<p>A run passes when its command exits with 0 and its output says how many tests ran. Golemworks reads the summary of node's test runner, jest, vitest, mocha, pytest, go test, dotnet test and cargo test. If the output says 0 tests ran, the run counts as a failure. If it exits with 0 but prints no summary Golemworks can read, the Overlord is told it could not tell how many tests ran, and the run does not count as a pass.</p>
+<p><code>gw nightly</code> shows each repo with its newest run. <code>gw nightly run --repo acme/shop</code> runs one now. <code>gw nightly on --hour 23</code> and <code>gw nightly off</code> are for Golemworks' own tests, but the hour is shared: your repos start in the 4 hours after it too.</p>
+<h2>Turn it off</h2>
+<ul>
+<li>One repo: clear the box on its Profile tab, or <code>gw nightly repo acme/shop off</code>. Its command and branch are kept for the next time you turn it on. <code>remove</code> forgets them.</li>
+<li>Every repo at once: <strong>Settings &gt; General &gt; Run your repos' tests at night</strong>, or <code>gw settings repo-nightly off</code>. Turn it back on the same way, with <code>on</code>.</li>
+</ul>
+    <p><a href="/docs/">All topics</a></p>
+  </main>
+  <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>
+</div>
+</body>
+</html>

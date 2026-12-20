@@ -39,3 +39,6 @@
 - [Projects](https://golemworks.app/docs/projects.md): One piece of work with a description, a checkable list of what finishes it, where it stands today and its history.
 - [Golem priority](https://golemworks.app/docs/golem-priority.md): One ordered list of golems decides who gets test and build slots first, in Urgent, Normal and Background buckets.
 - [What runs by itself, and its off switches](https://golemworks.app/docs/automatic.md): What Golemworks does on its own, when it runs, and how to turn each one off and back on.
+- [Stats](https://golemworks.app/docs/stats.md): How your golems' work went over time, from this computer's own records, and how to stop collecting it.
+- [Memory and lessons](https://golemworks.app/docs/memory.md): Where golems keep what they know, how they save lessons for the next golem, and how you approve what is kept.
+- [Merging safely](https://golemworks.app/docs/merging-safely.md): Run your repos' tests every night, so you know the main branch still works.

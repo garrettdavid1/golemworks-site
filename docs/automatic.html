@@ -22,7 +22,7 @@
 <li><strong>Terminal:</strong> <code>gw settings &lt;switch&gt; off</code> turns it off and <code>gw settings &lt;switch&gt; on</code> turns it back on. <code>gw settings automatic</code> lists every switch with its state.</li>
 </ul>
 <p>A change applies at once, except where the table says it takes effect when golemd next starts (<code>gw restart</code>).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code> and the six guards, <code>ask-guard</code> to <code>heredoc-guard</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), and <code>hub-machine-hours</code>, which sends this computer's figures off it. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
+You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code> and the seven guards, <code>ask-guard</code> to <code>env-guard</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, and <code>repo-nightly</code>, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
 <h2>Switches in Settings</h2>
 <div class="table"><table>
 <thead>
@@ -74,6 +74,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <td><code>remote-control</code></td>
 <td>Types /remote-control again when a golem's link drops, every 15 seconds. Only when your launch commands include it.</td>
 <td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>repo-nightly</code></td>
+<td>Runs the tests of each repo you chose with <code>gw nightly repo</code>, on this computer, and tells the Overlord the result. Once a night, one repo at a time, starting between 2:00 and 6:00 unless you set another hour. Nothing runs until you choose a repo.</td>
+<td>General</td>
 <td>On</td>
 </tr>
 <tr>
@@ -161,6 +167,30 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <td>On</td>
 </tr>
 <tr>
+<td><code>lesson-capture</code></td>
+<td>Keeps the lessons golems save in an inbox on this computer, up to three when a golem finishes its work. It changes no memory or CLAUDE.md file. See <a href="/docs/memory.html">Memory and lessons</a>.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>lesson-digest</code></td>
+<td>Starts a routine golem, Mondays at 9:00, that reads new lessons and proposes memory and CLAUDE.md edits for you to approve. It uses Claude. Pausing it on the Board turns this off too.</td>
+<td>General</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><code>factory-review</code></td>
+<td>Starts a golem every day at 5:15, or when this computer wakes, that reads what slowed your golems down and writes a report with proposed fixes. It uses Claude, up to 3,000,000 tokens for a report, and skips a day with little to read. Pausing it on the Board turns this off too.</td>
+<td>Flows</td>
+<td>Off</td>
+</tr>
+<tr>
+<td><code>stats</code></td>
+<td>Reads your golems' merged PRs from GitHub once an hour, searches them for reverts and fixes once a day, and has Claude write a short summary of each Stats card once a day, all for the Stats page, and only while golems name PRs and <code>pr-quality-background</code> is on. Where this computer runs your hub, it also sends Stats to Mobile. Off, the Stats page keeps what it has.</td>
+<td>Stats</td>
+<td>On</td>
+</tr>
+<tr>
 <td><code>merge-head-check</code></td>
 <td>Stops a gh pr merge when the PR changed since a golem reported it ready.</td>
 <td>Flows</td>
@@ -205,6 +235,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>heredoc-guard</code></td>
 <td>Stops an unquoted heredoc that writes files and holds a backslash, which the shell would change. Each shell command a golem or the Overlord runs.</td>
+<td>Claude accounts</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>env-guard</code></td>
+<td>Stops a command that would print every environment variable, or a file known to hold keys, and says how to list names only. Each shell command a golem or the Overlord runs.</td>
 <td>Claude accounts</td>
 <td>On</td>
 </tr>

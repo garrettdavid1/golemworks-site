@@ -61,12 +61,18 @@
 <td>Measure a change</td>
 <td>Built in: a change whose result is a number, measured the same way before and after</td>
 </tr>
+<tr>
+<td>Merge steward</td>
+<td>Built in: one golem gets a repo's open pull requests ready to merge, one by one, and never merges them</td>
+</tr>
 </tbody>
 </table></div>
 <p>Change in a repo, Research and write up and Quick task are added by first-time setup. The built-in ones are in every install. Each is added once: edit one and your version stays, delete one and it stays deleted, and a flow of yours with the same id is never touched.</p>
 <p>Two of them wait at a gate. Verified change waits for its pull request to merge, and Plan, approve, build in slices waits for you to approve the plan. The others have no gate until you add one.</p>
+<h3>The merge steward</h3>
+<p>When several golems open pull requests in one repo, each merge can break the next. Launch one golem on Merge steward with the repo in its brief. It takes the pull requests golems wrote, oldest first: it brings each up to date, fixes clear conflicts, runs the repo's tests, has the change reviewed and posts a comment that says it is ready, at which commit and what ran. You merge, or the Overlord does where you let it. A person's pull request only gets a comment from it, never a push. It runs only when you launch it, and stops when its list is merged or handed back.</p>
 <h3>The review round</h3>
-<p>Verified change and Plan, approve, build in slices have fresh reviewers read each change before its pull request. Each reviewer uses tokens. To turn that off, use &quot;Review round in flows&quot; in Settings &gt; Flows, or run <code>gw settings review-round off</code>. <code>gw settings review-round on</code> brings it back. Golems already on a flow follow the change from their next step.</p>
+<p>Verified change, Plan, approve, build in slices and Merge steward have fresh reviewers read each change before it is called ready. Each reviewer uses tokens. To turn that off, use &quot;Review round in flows&quot; in Settings &gt; Flows, or run <code>gw settings review-round off</code>. <code>gw settings review-round on</code> brings it back. Golems already on a flow follow the change from their next step.</p>
 <h2>Use a flow</h2>
 <p>Pick it in &quot;Flow&quot; when you press &quot;Launch Golem&quot;, or choose &quot;None&quot;. On a running golem's card, use &quot;Start flow&quot; or &quot;Change flow&quot;, and choose a starting step or &quot;Let the golem decide&quot;. &quot;Pause flow&quot;, &quot;Resume flow&quot; and &quot;Open flow&quot; are on the card too. To take a flow off, press &quot;Change flow&quot;, then &quot;Remove flow&quot;. The card shows the step the golem is on.</p>
 <h2>Make or change one</h2>
@@ -236,8 +242,9 @@
 <p>A golem can skip only a step it added to its own run. To skip one of the flow's own steps, such as the live check when you close a golem out before its merge, run <code>gw steps &lt;golem&gt; --skip &lt;n&gt; --reason &quot;&lt;why&gt;&quot;</code> yourself. The step shows as skipped, not done. Skipping a step behind or ahead of the golem leaves it where it is; skipping the step it is on moves it to the next one. A gate is never skipped: approve or reject it instead.</p>
 <h2>Share flows</h2>
 <p><code>gw flows export &lt;file&gt;</code> saves your flows and <code>gw flows import &lt;file&gt;</code> adds them.</p>
-<h2>How the nightly review changes flows</h2>
-<p>Each night the factory review reads what slowed golems down and proposes fixes. Each run has a token limit of 3,000,000 tokens, about twice the largest run of its first month. A review that reaches it is asked to stop and write up what it has, and is closed five minutes later. Its report then says the limit was hit.</p>
+<h2>How the daily review changes flows</h2>
+<p>The factory review reads what slowed golems down and proposes fixes. It is off until you turn it on, because it uses Claude: tick <strong>Review my golems' work every day</strong> at the end of setup, turn on <strong>Daily factory review</strong> in Settings &gt; Flows, or run <code>gw settings factory-review on</code>. <code>gw settings factory-review off</code> stops it. It runs at 5:15 each day, or when the computer next wakes, and you can change the time under Routine Golems on the Board. To run it once, use <code>gw factory-review run</code>.</p>
+<p>Each run has a token limit of 3,000,000 tokens, about twice the largest run of its first month. A review that reaches it is asked to stop and write up what it has, and is closed five minutes later. Its report then says the limit was hit.</p>
 <p>Each fix that would change a flow, a step or a rule is then checked blind. A second golem gets only the proposed change and real past runs and feedback it would touch, never the review's reasoning, and tries to find a case where the change would go wrong. The report ends with each change's result. One that passes ships the usual way: a pull request your Overlord merges. One that fails does not ship, and the report names the case it failed on.</p>
 <p><code>gw settings --factory-blind-check off</code> turns the blind check off, so proposed changes go to your Overlord unchecked as before; <code>on</code> turns it back on. Only you can change it, and it applies to the next review.</p>
     <p><a href="/docs/">All topics</a></p>

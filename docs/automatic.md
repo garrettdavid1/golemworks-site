@@ -8,7 +8,7 @@ Each thing below has one switch. Use whichever is closer:
 - **Terminal:** `gw settings <switch> off` turns it off and `gw settings <switch> on` turns it back on. `gw settings automatic` lists every switch with its state.
 
 A change applies at once, except where the table says it takes effect when golemd next starts (`gw restart`).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (`golem-marker`, `merge-head-check`, `post-merge-watch` and the six guards, `ask-guard` to `heredoc-guard`), the two that decide how golems' PRs are graded (`pr-quality-judge`, `pr-quality-background`), and `hub-machine-hours`, which sends this computer's figures off it. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, `auto-update` is switched in Settings > Account (with Windows Hello or Touch ID) or in Mobile.
+You or the Overlord flip these switches. Only you flip the switches that guard golems (`golem-marker`, `merge-head-check`, `post-merge-watch` and the seven guards, `ask-guard` to `env-guard`), the two that decide how golems' PRs are graded (`pr-quality-judge`, `pr-quality-background`), `stats`, which measures golems' work, `hub-machine-hours`, which sends this computer's figures off it, and `repo-nightly`, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, `auto-update` is switched in Settings > Account (with Windows Hello or Touch ID) or in Mobile.
 
 ## Switches in Settings
 
@@ -21,6 +21,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `walkthroughs` | Golems publish a walkthrough page for each PR they open; PR states are read every 5 minutes. | General | On |
 | `context-reset` | Compacts a golem's conversation once it passes 20% of its context window, when its turn ends. Applies to golems launched after you change it; `gw context-reset off --running` stops it in running golems too. | Claude accounts | On |
 | `remote-control` | Types /remote-control again when a golem's link drops, every 15 seconds. Only when your launch commands include it. | Claude accounts | On |
+| `repo-nightly` | Runs the tests of each repo you chose with `gw nightly repo`, on this computer, and tells the Overlord the result. Once a night, one repo at a time, starting between 2:00 and 6:00 unless you set another hour. Nothing runs until you choose a repo. | General | On |
 | `golem-marker` | Adds the golem's name to the PRs and comments it posts with gh, for the GitHub owners you list. | Claude accounts | On |
 | `untasked-report` | Tells the Overlord about a golem that has run 30 minutes without a task. | Overlord | On |
 | `needs-you-push` | Tells the Overlord when a golem starts or stops needing you. | Overlord | On |
@@ -35,6 +36,10 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `pr-quality-judge` | Has Claude grade a golem's PR when it is reported ready and when it merges. | Flows | On |
 | `brief-footer` | Adds a short list of working rules and the launch's own details to the end of a golem's brief, once per brief. Each new launch with a brief. See "Writing a brief". | Flows | On |
 | `review-round` | Has one to four fresh reviewers read a golem's change before its pull request. Off, a flow step that asks for the review is skipped. Each reviewer uses tokens. When a golem reaches a flow step that runs the review skill, such as in Verified change. | Flows | On |
+| `lesson-capture` | Keeps the lessons golems save in an inbox on this computer, up to three when a golem finishes its work. It changes no memory or CLAUDE.md file. See "Memory and lessons". | General | On |
+| `lesson-digest` | Starts a routine golem, Mondays at 9:00, that reads new lessons and proposes memory and CLAUDE.md edits for you to approve. It uses Claude. Pausing it on the Board turns this off too. | General | Off |
+| `factory-review` | Starts a golem every day at 5:15, or when this computer wakes, that reads what slowed your golems down and writes a report with proposed fixes. It uses Claude, up to 3,000,000 tokens for a report, and skips a day with little to read. Pausing it on the Board turns this off too. | Flows | Off |
+| `stats` | Reads your golems' merged PRs from GitHub once an hour, searches them for reverts and fixes once a day, and has Claude write a short summary of each Stats card once a day, all for the Stats page, and only while golems name PRs and `pr-quality-background` is on. Where this computer runs your hub, it also sends Stats to Mobile. Off, the Stats page keeps what it has. | Stats | On |
 | `merge-head-check` | Stops a gh pr merge when the PR changed since a golem reported it ready. | Flows | On |
 | `post-merge-watch` | When a golem's PR merges with a risky grade, adds a step to its flow that holds it until the next nightly test run and a day have passed, watching for that risk. Each merge of a flow golem's PR; a merge not graded yet is asked again once its grade lands. | Flows | On |
 | `ask-guard` | Sends a golem's question back when it has no context, an option with no description, or no one option marked (Recommended). Each question a golem asks you. Off, the Overlord's word cap (`reply-cap`) still applies. | Claude accounts | On |
@@ -43,6 +48,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `pipe-guard` | Stops a test run piped through tail or head, which hides failures and the run's exit code. Each shell command a golem or the Overlord runs. | Claude accounts | On |
 | `git-guard` | Stops a commit that adds conflict markers; in Golemworks' own repos, also a commit with a session trailer, and a push with lint errors. Each git commit or push a golem or the Overlord runs. | Claude accounts | On |
 | `heredoc-guard` | Stops an unquoted heredoc that writes files and holds a backslash, which the shell would change. Each shell command a golem or the Overlord runs. | Claude accounts | On |
+| `env-guard` | Stops a command that would print every environment variable, or a file known to hold keys, and says how to list names only. Each shell command a golem or the Overlord runs. | Claude accounts | On |
 | `empty-tab-cleanup` | Drops a tab from Board > Other Tabs once none of its panes exist any more. | General | On |
 | `park-over-cap` | Parks a working golem at the end of its turn once its workspace has been over its cap for 5 minutes, checked every 15 seconds. Launches queued for room keep waiting either way. | Workspaces | On |
 | `stale-status-note` | Tells the Overlord, and the golem itself, when a golem's status says working but it has been idle 10 minutes with no background job, or it has a brief and no status. The Board flags it either way. Checked every minute. | Overlord | On |

@@ -4,7 +4,7 @@ The Overlord is one golem that stays on and manages the others. It starts when s
 
 ## What it does
 
-It tells you which golems need you and what each one asks. It keeps the others moving. It answers a golem itself only when the answer is already settled. It does no task work of its own: research, releases, checks and tests go to golems, so it stays free to answer you. Golem reports that are not urgent reach it in batches, every 10 minutes by default.
+It tells you which golems need you and what each one asks. It keeps the others moving. It answers a golem itself only when the answer is already settled. It does no task work of its own: research, releases, checks and tests go to golems, so it stays free to answer you. Golem reports that are not urgent reach it in batches, every 10 minutes by default. A report that waits on you goes to it at once: a question, a page for you to check, work ready for your OK, or any report from a golem whose status says it waits on you.
 
 ## Pull requests waiting to be merged
 
