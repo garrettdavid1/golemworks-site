@@ -63,11 +63,11 @@ While you sign in, the box says each step: "Contacting Golemworks…", "Waiting 
 
 While the sign-in box loads it says "Loading the sign-in page". If it hasn't loaded after 15 seconds, it says so: check the computer's connection and press "Try again". If a passkey sign-in doesn't go through (the computer has no passkey yet, or you cancelled), a red box under the buttons says why and offers "Sign in with your browser".
 
-If the computer is not paired with your account yet, the app shows "Pair this computer with your account" instead. In Mobile, Settings > Mobile > Pair a workshop shows the hub address and a one-time code to type in. No account yet? Open the sign-up link you were sent; see "Create your account" above.
+If the computer is not paired with your account yet, the app shows "Pair this computer with your account" instead. Its hub address is filled in; Mobile shows the one-time code to type in, on its "Set up your computer" steps or under Settings > Mobile > Pair a workshop. No account yet? Open the sign-up link you were sent; see "Create your account" above.
 
 That one sign-in is used by every account page in the app: Settings > Account and Send feedback. The app stays signed in when you close and reopen it, for 30 days from the sign-in, then asks once again. It also asks again if you are signed out from somewhere else, for example when the computer's passkey is removed. To sign out, press "Sign out" under Settings > Account: the app goes back to "Sign in to Golemworks".
 
-Your golems keep running while the app is signed out, and `gw` keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open. While golemd, Golemworks' background service, is starting or restarting, the app shows "Waiting for golemd" and opens by itself once it answers.
+Your golems keep running while the app is signed out, and `gw` keeps working in a terminal. The sign-in is for the app's window. If your hub can't be reached, an app that was signed in stays open. While golemd, Golemworks' background service, is starting or restarting, the app shows "Starting Golemworks" and opens by itself once it answers, usually within a few seconds.
 
 On a Mac, or whenever Windows Hello isn't offered, sign in through your browser:
 

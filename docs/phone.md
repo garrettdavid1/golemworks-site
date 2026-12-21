@@ -24,8 +24,8 @@ Settings > Mobile > Install on a computer also gives a command to run there, and
 
 1. First time: open the sign-up link you were given and choose "Create my account". This saves a passkey, a sign-in kept on your device and unlocked the way your device asks: Face ID, a fingerprint, a password manager such as 1Password, Touch ID or Windows Hello. There is no password or email.
 2. After that, open golemworks.app/app.html and sign in with your passkey.
-3. In Mobile, open Settings > Mobile and tap "Pair a workshop". It shows a hub address and a code that works once, for 10 minutes.
-4. On the computer, open Settings > Mobile, enter both and click "Pair with Mobile".
+3. Mobile shows a code that works once, for 10 minutes: on its "Set up your computer" steps, or later under Settings > Mobile > "Pair a workshop".
+4. On the computer, setup's Mobile step or Settings > Mobile starts with the hub address filled in (https://hub.golemworks.app, or the hub the computer already knows). Enter the code and click "Pair with Mobile".
 
 On a slow or interrupted connection the hub can take the code while its answer never reaches the computer. The computer asks again by itself a few times; if it still says it could not reach the hub, click "Pair with Mobile" again with the same code, and pairing finishes. The computer's screen notices a finished pairing on its own within a few seconds. If Mobile lists the computer as "Not connected yet" and the computer still asks you to pair after that, revoke it in Mobile (Settings > Mobile), tap "Pair a workshop" for a new code and enter it on the computer.
 

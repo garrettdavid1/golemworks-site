@@ -2,7 +2,9 @@
 
 ## Updates
 
-Open Settings > golemd to see your version.
+Your version is shown at the bottom of the Help menu, in the sidebar, as "Version 0.1.0-62ff772". "Update available" shows under it when Golemworks has found a newer one it can install. With "Update automatically" off, it only looks when you press "Check now". Click it to open Settings > golemd, which shows the same version with its date and the controls below. `gw update` in a terminal shows it too.
+
+To tell whether two computers run the same build, compare the whole version: the letters and digits after the dash change with every build.
 
 | Control | What it does |
 |---|---|

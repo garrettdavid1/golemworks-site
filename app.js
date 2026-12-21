@@ -1018,7 +1018,11 @@
   }
 
   /** What a reply box asks for, by the kind of need. */
-  const replyPlaceholder = (ask) => (ask.kind === "gate" ? "A note (Hold needs one)" : ask.kind === "permission" ? "Why not (a reply alone says No)" : ask.kind === "question" ? (AskContext.menu(ask) ? "Words to send with your picks, or your own answer" : ask.options?.length ? "Words to send with your pick, or your own answer" : "Your answer, in your words") : ask.kind === "stopped" ? "A message for when it is back (optional)" : ask.options?.length ? "Write a reply, or a note with your pick" : "Write a reply");
+  const replyPlaceholder = (ask) => (ask.kind === "gate" ? "A note (Hold needs one)" : ask.kind === "permission" ? "Why not (a reply alone says No)" : ask.kind === "question" ? (AskContext.menu(ask) || ask.options?.length ? "A note, or your own answer" : "Your answer, in your words") : ask.kind === "stopped" ? "A message for when it is back (optional)" : ask.options?.length ? "Write a reply, or a note with your pick" : "Write a reply");
+  /** The thread's reply box: one line on a phone, under the question's own options. */
+  const boxPlaceholder = (ask) => (ask.options?.length && ["ask", "flag", "status", "unknown"].includes(ask.kind) ? "Or your own answer" : replyPlaceholder(ask));
+  /** A later card's answer box, under its options when it has them. */
+  const laterPlaceholder = (options) => (options ? "Or your own answer" : "Your answer");
   /** A need the phone can answer now: not answered, its workshop online and updating, and options or a reply to give. */
   const canAnswer = (ask) => Boolean(!ask.answeredAt && !gone(ask) && !ask.stale && (ask.options?.length || ask.reply));
   /** Offline past the moment a restart takes: a workshop that only just dropped (away) is still written to, and the hub holds the send. */
@@ -1162,7 +1166,7 @@
         return h("button", { type: "button", class: shown.class, disabled: busy, "aria-pressed": String(draft().option === i), onclick: () => set({ option: draft().option === i ? null : i }) }, shown.children);
       }))
       : null;
-    const box = h("textarea", { rows: "1", class: "later-box", placeholder: options ? "Or write your own answer" : "Your answer", "aria-label": `Answer to ${item.question}`, disabled: busy });
+    const box = h("textarea", { rows: "1", class: "later-box", placeholder: laterPlaceholder(options), "aria-label": `Answer to ${item.question}`, disabled: busy });
     box.value = draft().text || "";
     box.addEventListener("input", () => drafts.set(key, { ...draft(), text: box.value }));
     const send = h("button", { type: "button", class: "primary small", disabled: busy, busy: { label: "Sending…", key: `later:${item.id}` }, onclick: () => {
@@ -2237,8 +2241,7 @@
       box.value = drafts.get(key)?.text || "";
       box.addEventListener("input", () => drafts.set(key, { option: null, text: box.value }));
       if (answering) {
-        // One line on a phone: the question's own options are right above.
-        box.placeholder = answering.options?.length && ["ask", "flag", "status", "unknown"].includes(answering.kind) ? "Or write your own answer" : replyPlaceholder(answering);
+        box.placeholder = boxPlaceholder(answering);
         box.setAttribute("aria-label", `Reply to ${answering.question}`);
       } else if (pickOnly) box.placeholder = "Pick an option above, or Not now";
       else if (parent) (box.placeholder = "Reply in thread"), box.setAttribute("aria-label", "Reply in thread");
