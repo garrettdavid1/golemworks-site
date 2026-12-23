@@ -4108,8 +4108,11 @@
     try {
       const settled = await Promise.allSettled(
         encrypted.map(async (w) => {
-          const record = await api("GET", `/api/operator/stats/${encodeURIComponent(w.id)}`);
-          const opened = sealed ? await sealed.stats(feed.accountId, w.id, record) : { problem: "Mobile here cannot open encrypted lists" };
+          if (!sealed) return { problem: "Mobile here cannot open encrypted lists" };
+          const openedFrom = async (query) => sealed.stats(feed.accountId, w.id, await api("GET", `/api/operator/stats/${encodeURIComponent(w.id)}${query}`));
+          let opened = await openedFrom(sealed.readsPackedStats ? "?form=packed" : "");
+          // A packed record that does not open here: the current one may.
+          if (opened?.problem && sealed.readsPackedStats) opened = await openedFrom("");
           if (!opened?.body) return opened;
           const report = StatsView.expand(opened.body);
           return report ? { report } : { problem: "Stats came in a shape this app does not read; update the workshop and this app" };
