@@ -34,6 +34,8 @@ See "Phone".
 
 Once this computer is approved, it encrypts what your phone reads, so the hub stores it without being able to read it. The hub can still tell that your computer is connected and when it sends. Tasks are encrypted when your account requires encryption.
 
+On an approved computer, "Start golem" from your phone is encrypted too, with the task's words, so the hub cannot start a golem by itself. One gap is left until encryption is required on your account: tasks still reach the hub unencrypted, so it could add words to a task, before or after you start it, and the golem would follow them. Read a task's notes to the end before you start it from your phone, and require encryption so the hub can add no more. Words it added before that stay, so check older tasks too.
+
 If your account requires encryption, the hub takes nothing from a computer that is not approved. If encryption is off, the information above goes unencrypted. Check Settings > Account.
 
 ## "Names and steps only"

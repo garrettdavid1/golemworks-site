@@ -14,7 +14,7 @@ A card shows the golem's name, workspace, place in the list, last activity, flow
 
 A card's title says what the golem is for, in the form "App: What", such as "Acme: Fix the claims retry". A golem launched with `--title` gets that. Without one, Golemworks takes the title from the first `# ` heading of its brief, else from its task's title, and puts the workspace in front. A golem with neither shows its name, and Golemworks warns when it launches. To change a title while the golem runs, use `gw title <golem> "App: What"` (you or your Overlord; a golem cannot). `gw title --check` lists golems that share a title or still carry a flow's name.
 
-Two small tags show the model the golem runs (such as "Opus 5.5") and its effort level (such as "effort high"). Hover over one to see where it came from: your launch, the golem itself once it has replied, or token saving. "model default" and "effort default" mean you named none and the golem has not said yet. "effort none" means its model takes no effort level.
+Two small tags show the model the golem runs (such as "Opus 5.6") and its effort level (such as "effort high"). Hover over one to see where it came from: your launch, the golem itself once it has replied, or token saving. "model default" and "effort default" mean you named none and the golem has not said yet. "effort none" means its model takes no effort level.
 
 | State | Meaning |
 |---|---|

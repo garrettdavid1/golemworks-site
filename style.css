@@ -979,3 +979,37 @@ a.task-email { display: inline-flex; align-items: center; min-height: 36px; padd
 .stats-key::before { content: ""; display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; background: var(--accent); }
 .stats-key-1::before { background: var(--working); }
 .stats-key-2::before { background: var(--ask); }
+
+/* Golem Priority (public/priority-list.js): the run order as a lane that swipes sideways, then the golems by bucket, as on the desktop. */
+.group-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.group-row .group { min-width: 0; }
+.bucket-dot { flex: none; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--working); }
+.bucket-dot.urgent { background: var(--blocked); }
+.bucket-dot.background { background: var(--idle); }
+.priority-band { display: flex; align-items: center; }
+.priority-lane { display: flex; gap: 8px; margin: 0; padding: 2px 0 8px; overflow-x: auto; list-style: none; overscroll-behavior-x: contain; }
+.priority-chip { flex: 0 0 130px; display: flex; flex-direction: column; gap: 4px; min-height: 104px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--working); border-radius: 12px; }
+.priority-chip.urgent { border-left-color: var(--blocked); }
+.priority-chip.background { border-left-color: var(--idle); }
+.priority-chip.moved, .priority-row.moved { border-color: var(--accent); }
+.priority-name { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.priority-bucket { display: flex; align-items: center; margin-top: auto; font-size: 0.8125rem; color: var(--muted); }
+.priority-place { flex: none; min-width: 1.6em; font-weight: 800; font-variant-numeric: tabular-nums; }
+.priority-shift { margin-left: 4px; font-size: 0.8125rem; color: var(--stale); white-space: nowrap; }
+.priority-shift.up { color: var(--accent); }
+.priority-apply { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 8px 0; background: var(--bg); }
+.priority-row { padding-left: 12px; }
+.priority-row:has(.handle) { padding-left: 4px; }
+.priority-row .grow { flex: 1; min-width: 0; }
+.priority-row .rank-name, .priority-why { white-space: normal; overflow-wrap: anywhere; }
+.priority-row .move { flex: none; min-width: 40px; min-height: 44px; }
+.priority-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.priority-controls select { width: auto; min-height: 36px; }
+.segments.priority-tabs button { min-height: 40px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+.segments.priority-tabs button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, var(--panel-raised)); color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.priority-apart, .priority-lift, .priority-rules { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.priority-apart li, .priority-rules li { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow-wrap: anywhere; }
+.priority-lift li { display: flex; align-items: center; gap: 6px; }
+.priority-lift input, .priority-max input { width: 4.5em; min-height: 44px; }
+.priority-max input { margin: 0 6px; }
+.priority-lift button { min-width: 44px; min-height: 44px; margin-left: auto; }

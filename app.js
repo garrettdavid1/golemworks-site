@@ -99,7 +99,7 @@
   let invite = null; // { url, expiresAt, copied }: copied true once the clipboard took it; the last invite link made here, shown until it expires
   let toastTimer = null;
   let golemsStarted = false;
-  let dragging = false; // an overlord being dragged to a new rank
+  let heldRow = null; // the row being dragged to a new rank; a redraw that takes it off the page ends the hold
   let subscribed = null; // this phone's push subscription: null not checked yet, then true or false
   let doneOpen = false; // the Golems list's Done group, opened by the operator
   const ROUTINES_OPEN_KEY = "gwh-routines-open"; // the Routine Golems group, "1" once opened on this phone
@@ -734,13 +734,14 @@
     if (screen === "tasks") loadTasks();
     if (screen === "waiting") loadWaiting();
     if (screen === "projects") loadProjects();
+    if (screen === "priority") loadPriority();
     if (onAdminStats() && !stats) loadStats();
   }
 
   /** A render nobody asked for (a poll, a motion ending): skipped mid-drag or while a picker is open, so neither is torn away. */
   function quietRender() {
     // The Artifacts search box too: a rebuilt page would drop the keyboard mid-word.
-    if (dragging || (main.contains(document.activeElement) && (["SELECT", "TEXTAREA"].includes(document.activeElement.tagName) || document.activeElement === artifactSearch))) return;
+    if (heldRow?.isConnected || (main.contains(document.activeElement) && (["SELECT", "TEXTAREA"].includes(document.activeElement.tagName) || document.activeElement === artifactSearch || document.activeElement.matches(".priority input")))) return;
     // A link selected to copy (sign-up, invite, install command): a rebuild would drop it before Copy; held for at most a minute.
     if (linkSelected()) {
       linkHeldAt ||= Date.now();
@@ -804,15 +805,17 @@
     for (const a of tabs.querySelectorAll("a")) {
       // A group's tab is lit as "true": its switch names the page, so a screen reader hears "current page" once.
       if (a.dataset.screen === screen || a.dataset.screen === group) a.setAttribute("aria-current", a.dataset.screen === group ? "true" : "page");
+      // Golem Priority opens from Fleet, so Fleet's tab stays lit.
+      else if (screen === "priority" && a.dataset.screen === "fleet") a.setAttribute("aria-current", "true");
       else a.removeAttribute("aria-current");
     }
     const page = screen === "overlords" ? SETTINGS_PAGES.find((p) => p.id === settingsPage) : null;
     const adminTab = tabs.querySelector('[data-screen="admin"]');
     if (adminTab) adminTab.hidden = !me?.operator;
-    title.textContent = DESKTOP ? (DESKTOP_ADMIN ? "Admin" : DESKTOP_REPORT ? "Send feedback" : "Account") : page?.name || (group && TabGroups.GROUPS[group].name) || { admin: "Admin", fleet: "Fleet", overlords: "More", artifacts: "Artifacts", tasks: "Tasks", waiting: "Waiting on you", projects: "Projects", start: "Set up your computer" }[screen];
-    document.getElementById("back").hidden = !page;
+    title.textContent = DESKTOP ? (DESKTOP_ADMIN ? "Admin" : DESKTOP_REPORT ? "Send feedback" : "Account") : page?.name || (group && TabGroups.GROUPS[group].name) || { admin: "Admin", fleet: "Fleet", overlords: "More", artifacts: "Artifacts", tasks: "Tasks", waiting: "Waiting on you", priority: "Golem Priority", projects: "Projects", start: "Set up your computer" }[screen];
+    document.getElementById("back").hidden = !page && screen !== "priority";
     document.querySelector(".brand-mark").hidden = Boolean(page);
-    const view = { admin: adminView, report: reportView, fleet: fleetView, overlords: overlordsView, artifacts: artifactsView, tasks: tasksView, waiting: waitingView, projects: projectsView, start: startView }[screen]();
+    const view = { admin: adminView, report: reportView, fleet: fleetView, overlords: overlordsView, artifacts: artifactsView, tasks: tasksView, waiting: waitingView, projects: projectsView, priority: priorityView, start: startView }[screen]();
     main.replaceChildren(...[].concat(group ? groupSwitch(group) : [], view));
     // Cards scrolled out of view stand still, as on the desktop.
     const board = document.getElementById("board");
@@ -1696,7 +1699,7 @@
     const standby = golems.filter((g) => g.standby);
     const added = shopsShown().flatMap((w) => (w.standby || []).filter((e) => !filters.workspace || e.workspace === filters.workspace).map((e) => ({ ...e, workshop: w.name })));
     const completed = shopsShown().flatMap((w) => (w.completed || []).filter((c) => !filters.workspace || c.workspace === filters.workspace).map((c) => ({ ...c, workshop: w.name }))).sort((a, b) => String(b.endedAt).localeCompare(String(a.endedAt)));
-    board.append(h("h2", { class: "group" }, "Golems"), viewSwitch({ active: golems.length - standby.length, standby: standby.length + added.length, completed: completed.length }), bar);
+    board.append(h("div", { class: "group-row" }, [h("h2", { class: "group" }, "Golems"), h("a", { class: "button small", href: "#priority" }, "Golem Priority")]), viewSwitch({ active: golems.length - standby.length, standby: standby.length + added.length, completed: completed.length }), bar);
     if (boardView === "standby") board.append(...standbyView(standby, added));
     else if (boardView === "completed") board.append(...completedView(completed));
     else {
@@ -1737,16 +1740,32 @@
     // A watching golem that does a saved routine golem's runs is that row, not one of its own.
     const doing = new Set(routines.filter(({ routine }) => routine.golem).map(({ routine, workshop }) => `${workshop.id}/${routine.golem}`));
     const listed = (pane) => doing.has(`${pane.workshopId}/${pane.name}`);
-    const watchers = shown.filter(({ pane }) => pane.watch && !listed(pane));
-    const golems = shown.filter(({ pane }) => !pane.watch).sort((a, b) => byRank(a.pane, b.pane));
+    const watchers = shown.filter(({ pane }) => PriorityList.isWatcher(pane) && !listed(pane));
+    const golems = shown.filter(({ pane }) => !PriorityList.isWatcher(pane)).sort((a, b) => byRank(a.pane, b.pane));
     // A done golem waits in a closed group at the bottom, never above one still at work.
     const done = golems.filter(({ pane }) => pane.state === "done");
     const busy = golems.filter(({ pane }) => pane.state !== "done");
-    if (busy.length) out.push(...busy.map(({ pane, ghost }) => card(pane, ghost)));
+    if (busy.length) out.push(...boardGroups(busy));
     else if (!done.length) out.push(h("div", { class: "empty" }, [h("strong", {}, "No golems"), "Nothing matches these filters."]));
     if (done.length) out.push(doneGroup(done));
     if (routines.length || watchers.length) out.push(routineGroup([...routines.map(({ routine, workshop }) => routineRow(routine, workshop, shown)), ...watchers.map(({ pane }) => watcherRow(pane))]));
     return out;
+  }
+
+  /** The desktop Board's groups: standing golems, then Urgent, Normal and Background, each with its count; no headings from a golemd that names no bucket. */
+  function boardGroups(shown) {
+    const cards = (list) => list.map(({ pane, ghost }) => card(pane, ghost));
+    if (!shown.some(({ pane }) => pane.bucket || pane.standing)) return cards(shown);
+    const groups = [
+      ["Standing golems", null, shown.filter(({ pane }) => pane.standing)],
+      ...PriorityList.BUCKETS.map((bucket) => [PriorityList.bucketName(bucket), bucket, shown.filter(({ pane }) => !pane.standing && (pane.bucket || "normal") === bucket)]),
+    ];
+    const heading = (name, bucket, count) => {
+      const dot = bucket ? h("i", { class: `bucket-dot ${bucket}`, "aria-hidden": "true" }) : null;
+      return h("h3", { class: "subgroup priority-band" }, [dot, `${name} · ${count}`]);
+    };
+    const filled = groups.filter(([, , list]) => list.length);
+    return filled.flatMap(([name, bucket, list]) => [heading(name, bucket, list.length), ...cards(list)]);
   }
 
   /** Which Routine Golems rows show: all when open, and closed only the red ones (needs you, or a failed last run), so nothing to act on hides. */
@@ -3836,28 +3855,34 @@
     handle.addEventListener("pointerdown", (down) => {
       down.preventDefault();
       handle.setPointerCapture(down.pointerId);
-      dragging = true;
+      heldRow = item;
       item.classList.add("dragging");
-      const startY = down.clientY;
+      const grab = down.clientY - item.getBoundingClientRect().top;
       let offset = 0;
-      const onMove = (e) => {
-        offset = e.clientY - startY;
+      // From where the row lies now, not where it began: each row it passes, or a scroll, shifts it.
+      const follow = (e) => {
+        offset += e.clientY - grab - item.getBoundingClientRect().top;
         item.style.transform = `translateY(${offset}px)`;
+      };
+      const onMove = (e) => {
+        follow(e);
         const siblings = [...list.children].filter((n) => n !== item);
         const mid = item.getBoundingClientRect().top + item.offsetHeight / 2;
         const before = siblings.find((n) => mid < n.getBoundingClientRect().top + n.offsetHeight / 2);
         const at = before || null;
         if (at !== item.nextSibling) {
-          const top = item.getBoundingClientRect().top;
-          list.insertBefore(item, at);
-          offset -= item.getBoundingClientRect().top - top;
-          item.style.transform = `translateY(${offset}px)`;
+          // The rows around it move, never the held one: taken out of the page, even to go back in, it loses the pointer.
+          if (at && item.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_PRECEDING) {
+            const stop = at.previousSibling;
+            while (item.previousSibling !== stop) list.insertBefore(item.previousSibling, item.nextSibling);
+          } else while (item.nextSibling !== at) list.insertBefore(item.nextSibling, item);
+          follow(e);
         }
       };
       const onUp = () => {
         handle.removeEventListener("pointermove", onMove);
         item.classList.remove("dragging");
-        dragging = false;
+        heldRow = null;
         item.style.transform = "";
         drop([...list.children].map((n) => n.dataset.id || n.dataset.key));
       };
@@ -5393,7 +5418,8 @@
   }
 
   function waitingCard(item) {
-    const meta = [item.workshop, item.workspace, item.golem && item.golem !== item.title ? item.golem : null].filter(Boolean).join(" · ");
+    const place = item.standing ? "Standing" : item.runPlace ? `#${item.runPlace} · ${PriorityList.bucketName(item.bucket)}` : null;
+    const meta = [place, item.workshop, item.workspace, item.golem && item.golem !== item.title ? item.golem : null].filter(Boolean).join(" · ");
     const actions = [];
     if (item.paneId && item.workshopId) actions.push(h("a", { class: "button small", href: `#fleet&golem=${encodeURIComponent(`${item.workshopId}/${item.paneId}`)}&sheet=1` }, item.kind === "gate" ? "Approve or hold" : "Answer"));
     if (item.kind === "task" || item.kind === "proposed") actions.push(h("button", { type: "button", class: "small", busy: { label: "Saving…", key: `waiting:${item.workshopId || ""}:${item.id}:done` }, onclick: () => waitingTask(item, { status: "done" }, "Done") }, item.kind === "proposed" ? "Confirm done" : "Done"));
@@ -5794,8 +5820,134 @@
     render();
   }
 
+  // ---------- Golem Priority (public/priority-list.js) ----------
+
+  let priorityOrders = null; // { [workshopId]: the opened run order, null before one came, or { problem } }
+  let priorityAsk = 0;
+  let priorityTab = "run";
+  const priorityDrafts = new Map(); // workshop id -> { proposal, seen, preview, asking, problem }: changes not applied yet, kept while this page is open
+
+  async function loadPriority() {
+    if (!feed) return;
+    const ask = ++priorityAsk;
+    const got = {};
+    const keyed = feed.workshops.filter((w) => sealedWorkshop(w.id));
+    try {
+      await Promise.all(keyed.map(async (w) => {
+        const record = await api("GET", `/api/priority/${encodeURIComponent(w.id)}`);
+        got[w.id] = sealed ? await sealed.priority(feed.accountId, w.id, record) : { problem: "Mobile here cannot open encrypted lists" };
+      }));
+    } catch (error) {
+      if (error.status === 401) return start();
+      for (const w of keyed) got[w.id] ||= { problem: error.message };
+    }
+    if (ask !== priorityAsk) return;
+    priorityOrders = got;
+    // The list moved under a change not applied yet: golemd sorts it again from the list as it is now.
+    for (const [id, draft] of priorityDrafts) if (got[id]?.golems && got[id].version !== draft.seen) changePriority(feed.workshops.find((w) => w.id === id), draft.proposal);
+    if (screen === "priority") quietRender();
+  }
+
+  /** Redraws Golem Priority where it was: the lane's scroll and the field in use stay. Not while a row is held: an answer would tear it away, and the drop draws again. */
+  function drawPriority() {
+    if (screen !== "priority" || heldRow?.isConnected) return;
+    const lanes = [...main.querySelectorAll(".priority-lane")].map((lane) => lane.scrollLeft);
+    const field = main.contains(document.activeElement) ? document.activeElement.getAttribute("aria-label") : null;
+    render();
+    [...main.querySelectorAll(".priority-lane")].forEach((lane, i) => (lane.scrollLeft = lanes[i] || 0));
+    if (field) [...main.querySelectorAll("[aria-label]")].find((node) => node.getAttribute("aria-label") === field)?.focus({ preventScroll: true });
+  }
+
+  /** A change on this phone: golemd answers with the order it makes, sealed, and saves nothing. Only the newest change's answer shows. */
+  async function changePriority(w, proposal) {
+    const body = w && priorityOrders?.[w.id];
+    if (!proposal || !body?.golems) return drawPriority();
+    const draft = { proposal, seen: body.version, preview: priorityDrafts.get(w.id)?.preview || null, asking: true, problem: null };
+    priorityDrafts.set(w.id, draft);
+    drawPriority();
+    try {
+      const acts = await sealerFor(w.id);
+      if (!acts) throw new Error("This device can't encrypt for that workshop yet. Nothing was sent");
+      const ask = Acts.priorityAsk(acts, w.id, { proposal, seen: draft.seen });
+      draft.preview = await sealed.priorityPreview(feed.accountId, w.id, ask.id, await api("POST", `/api/priority/${encodeURIComponent(w.id)}/preview`, ask));
+    } catch (error) {
+      draft.problem = error.message;
+    }
+    draft.asking = false;
+    if (priorityDrafts.get(w.id) === draft) drawPriority();
+  }
+
+  /** Apply (Face ID): the whole change saved as one. Refused when the list moved, and the change then stays here, sorted again when the new list comes. */
+  async function applyPriority(w) {
+    const draft = priorityDrafts.get(w.id);
+    if (!draft?.preview || draft.asking) return;
+    const key = `priority:${w.id}`;
+    clearError(key);
+    try {
+      const acts = await sealerFor(w.id);
+      if (!acts) throw new Error("This device can't encrypt for that workshop yet. Nothing was sent");
+      // Built once: a passkey check covers this exact body, so the resend must match it.
+      const body = Acts.priorityApply(acts, w.id, { proposal: draft.proposal, seen: draft.seen });
+      const out = await withFaceId(() => api("POST", `/api/workshops/${encodeURIComponent(w.id)}/golem-priority`, body));
+      if (priorityDrafts.get(w.id) === draft) priorityDrafts.delete(w.id);
+      if (out.unconfirmed) toast("Sent; the workshop has not confirmed it yet");
+      else {
+        // What golemd previewed is what it saved; its own record follows.
+        const { preview: _preview, moved: _moved, ...saved } = draft.preview;
+        priorityOrders[w.id] = { ...saved, golems: saved.golems.map(({ was: _was, ...g }) => g) };
+        toast("New run order saved");
+      }
+    } catch (error) {
+      sayError(key, error.message);
+    }
+    drawPriority();
+  }
+
+  /** Start now, Cancel or a move on a queued launch (Face ID), at once. */
+  async function actOnQueue(w, q, action, place) {
+    const key = `priority:${w.id}`;
+    clearError(key);
+    try {
+      const acts = await sealerFor(w.id);
+      if (!acts) throw new Error("This device can't encrypt for that workshop yet. Nothing was sent");
+      const body = Acts.queueAct(acts, w.id, { queueId: q.id, action, from: { bucket: q.bucket, place: q.place }, place });
+      const out = await withFaceId(() => api("POST", `/api/workshops/${encodeURIComponent(w.id)}/queue-act`, body));
+      toast(out.unconfirmed ? "Sent; the workshop has not confirmed it yet" : { start: `${q.name} is starting`, cancel: `${q.name} will not start`, move: `${q.name} moved` }[action]);
+    } catch (error) {
+      sayError(key, error.message);
+    }
+    await loadPriority();
+  }
+
+  function priorityView() {
+    if (!feed || !priorityOrders) return loading();
+    const out = [];
+    const keyed = feed.workshops.filter((w) => sealedWorkshop(w.id));
+    for (const w of keyed) {
+      const body = priorityOrders[w.id];
+      if (keyed.length > 1) out.push(h("h2", { class: "group" }, w.name));
+      if (!body) out.push(h("p", { class: "note" }, `${w.name} has not sent its run order yet${w.online === false ? "; it is offline" : ". It does once Golemworks there is up to date"}.`));
+      else if (body.problem) out.push(h("p", { class: "note" }, `The run order from ${w.name} did not open: ${body.problem}.`));
+      else {
+        const draft = priorityDrafts.get(w.id) || { proposal: {} };
+        if (w.online === false) out.push(h("p", { class: "note" }, `${w.name} is offline: this is the order it sent last, and it can change once it is back.`));
+        out.push(errorSlot(`priority:${w.id}`), PriorityList.view(h, { tab: priorityTab, body, movable: w.online !== false, ...draft }, {
+          tab: (tab) => ((priorityTab = tab), drawPriority()),
+          change: (proposal) => changePriority(w, proposal),
+          apply: () => applyPriority(w),
+          reset: () => (priorityDrafts.delete(w.id), clearError(`priority:${w.id}`), drawPriority()),
+          queue: (q, action, place) => actOnQueue(w, q, action, place),
+          drag: dragOn,
+          liftProblem: (text) => (toast(text, true), drawPriority()),
+        }));
+      }
+    }
+    if (!keyed.length) out.push(feed.workshops.length ? h("p", { class: "note" }, ["The run order comes to Mobile only encrypted, so the hub never reads it. ", h("a", { href: "#settings/account" }, "Set up encryption")]) : h("div", { class: "empty" }, [h("strong", {}, "No workshop paired"), "Pair a computer in Settings > Mobile; its run order shows here once it is encrypted."]));
+    return out;
+  }
+
   // #inbox (an older push or bookmark) lands on Fleet; #overlords (older links, pushes, docs) opens Settings; the desktop shows only Settings.
-  const screenOf = (name) => (DESKTOP ? (DESKTOP_ADMIN ? "admin" : DESKTOP_REPORT ? "report" : "overlords") : name === "settings" ? "overlords" : name === "admin" ? (me?.operator ? "admin" : "fleet") : ["overlords", "artifacts", "tasks", "waiting", "projects", "start"].includes(name) ? name : "fleet");
+  const screenOf = (name) => (DESKTOP ? (DESKTOP_ADMIN ? "admin" : DESKTOP_REPORT ? "report" : "overlords") : name === "settings" ? "overlords" : name === "admin" ? (me?.operator ? "admin" : "fleet") : ["overlords", "artifacts", "tasks", "waiting", "projects", "priority", "start"].includes(name) ? name : "fleet");
 
   /** This browser's localStorage, or null where reading it throws (storage blocked). */
   function storage() {
@@ -5837,6 +5989,7 @@
     if (screen === "tasks") loadTasks();
     if (screen === "waiting") loadWaiting();
     if (screen === "projects") loadProjects();
+    if (screen === "priority") loadPriority();
     if (onAdminStats()) loadStats();
     render();
     if (settingsPage !== was || screen === "start") main.scrollTop = 0;
@@ -5945,6 +6098,7 @@
     events.addEventListener("quiet", () => quietArrived().catch(() => {}));
     // A workshop sent a new Projects list (after a move, the new order): an open Projects screen fetches it.
     events.addEventListener("projects", () => screen === "projects" && loadProjects());
+    events.addEventListener("priority", () => screen === "priority" && loadPriority());
     // A workshop sent new Stats (at most every 15 minutes): an open Admin > Stats fetches them.
     events.addEventListener("stats", () => onAdminStats() && loadStats());
   }
@@ -5963,7 +6117,7 @@
     if (handoff) return;
     me?.signedIn ? route() : linkGrant() && signInView();
   });
-  document.getElementById("back").addEventListener("click", backToSettings);
+  document.getElementById("back").addEventListener("click", () => (screen === "priority" ? (location.hash = "#fleet") : backToSettings()));
   navigator.serviceWorker?.addEventListener("message", (event) => {
     if (event.data?.type !== "open" || typeof event.data.url !== "string") return;
     const hash = new URL(event.data.url, location.href).hash;

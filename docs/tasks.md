@@ -25,6 +25,8 @@ Press "Start golem". The golem gets the title and notes as its brief and starts 
 
 The button is missing if the task is closed, already has a golem, or belongs to a workspace this computer does not have.
 
+On your phone, "Start golem" starts the task with the words the phone shows you. If the task has changed since, nothing starts and Mobile asks you to look again. If Mobile says to reload it, close it and open it again. A workspace set to "Names and steps only" does not send its notes to your phone, so start a task that has notes there from the computer.
+
 ## Finish
 
 A golem does not close your task. It says the work is done and shows why. Press "Confirm done" if you agree. "Done" closes a task yourself, and "Reopen" brings it back. Your Overlord can close one when you tell it to.

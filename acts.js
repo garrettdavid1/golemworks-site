@@ -129,6 +129,37 @@
     return { workshopId, id, sealed: acts.seal(workshopId, "start-task", id, { taskId: task.id, shown }) };
   }
 
+  const PROPOSAL = ["workspaces", "projects", "buckets", "order", "unpin", "aging", "maxWaitMinutes"];
+  function orderChange({ proposal, seen } = {}) {
+    const fields = Object.keys(proposal || {});
+    if (!fields.length || fields.some((f) => !PROPOSAL.includes(f)) || typeof seen !== "string" || !seen) throw new Error("a run order change names what changes and the order it was made from");
+    return { proposal, seen };
+  }
+
+  /** Golem Priority's Apply ({ proposal, seen }), sealed as kind golem-priority under an id of its own; seen is the version of the order Mobile showed. There is no plain one. */
+  function priorityApply(acts, workshopId, change) {
+    const id = acts.uuid();
+    return { id, sealed: acts.seal(workshopId, "golem-priority", id, orderChange(change)) };
+  }
+
+  /** The same change asked as a preview: kind priority-ask, which golemd never takes as an Apply. */
+  function priorityAsk(acts, workshopId, change) {
+    const id = acts.uuid();
+    return { id, sealed: acts.seal(workshopId, "priority-ask", id, orderChange(change)) };
+  }
+
+  /** Start now, Cancel or a move on a queued launch, sealed as kind queue-act; a move says where Mobile showed it (from). */
+  function queueAct(acts, workshopId, { queueId, action, from, place, bucket }) {
+    const startsOrCancels = action === "start" || action === "cancel";
+    const toAPlace = Number.isSafeInteger(place) && place >= 1;
+    const moves = action === "move" && Boolean(from) && toAPlace;
+    if (typeof queueId !== "string" || !(startsOrCancels || moves)) throw new Error("a queued launch is started, canceled or moved to a place");
+    const act = { queueId, action };
+    if (moves) Object.assign(act, { from, place }, bucket ? { bucket } : {});
+    const id = acts.uuid();
+    return { id, sealed: acts.seal(workshopId, "queue-act", id, act) };
+  }
+
   function memoryMemo() {
     const map = new Map();
     return { get: (k) => map.get(k) ?? null, set: (k, v) => map.set(k, v) };
@@ -153,5 +184,5 @@
     };
   }
 
-  return { create, openThread, localMemo, plainFor, projectMove, workspaceMove, taskStart };
+  return { create, openThread, localMemo, plainFor, projectMove, workspaceMove, taskStart, priorityApply, priorityAsk, queueAct };
 });

@@ -36,15 +36,19 @@ When you move a project or a workspace, these places update by themselves.
 
 ## The Golem Priority page
 
-Open **Golem Priority** in the sidebar. Across the top, **Resulting run order** shows every golem in the order its tests and builds get slots: standing golems first, then the list, launches waiting for room after their bucket's golems, routine golems last.
+Open **Golem Priority** in the sidebar. Across the top, **Resulting run order** shows every golem in the order its tests and builds get slots: standing golems first, then the list, launches waiting for room after their bucket's golems, routine golems last. Golems show by their title, as on the Board; point at one to see its name.
 
-Under it is every input that decides the order:
+Drag a golem by its handle (⠿), in the run order or in the Golems list, to change its place. A line shows where it would land.
+
+Under the run order is every input that decides the order:
 
 - **Workspace order** and **Project order**: drag a row, or use its arrows.
-- **Golems**, in Urgent, Normal and Background bands, each with its place and why it is there. Pick a bucket, move a golem with its arrows or Alt+Up and Alt+Down, drag it within its band or into another band, or click **Unpin** on one you placed.
+- **Golems**, in Urgent, Normal and Background bands, each with its place and why it is there. Pick a bucket, move a golem with its arrows or Alt+Up and Alt+Down, drag it within its band or into another band, or click **Unpin** on one you placed. A drop on a band's heading puts it at the top of that band; a heading repeated on a later page takes no drop.
 - **Waiting to launch**: launches the launch queue holds, with **Start now** and **Cancel**.
 - **Waiting lift**: how far a waiting test or build moves up, and after how long. Change the numbers, add a step, or remove one. **Look ahead** shows how far each waiting job will have moved up by then; it changes nothing.
 - **Bucket rules**: the rules in `config.json` (`slots.priorities`) that pick a bucket, with the golems each one places now. Edit them in the file.
+
+A list of more than 25 shows a page at a time. To drag a row to another page, hold it over **Next** or **Previous** until the page turns.
 
 Each change shows its result in the run order at once, marks the golems it moves and saves nothing. Click **Apply** to save them all together, or **Reset** to drop them. If the list changed while you looked, Apply says so and shows the preview again on the new list.
 
@@ -77,7 +81,7 @@ lists the standing golems, then every golem on the list, bucket by bucket, with 
 
 ## Waiting on you follows the list
 
-Under Waiting on you, golems' questions, approvals and gates are listed in the golems' order: an Urgent golem's card comes before a Normal golem's, and inside a bucket the golem higher on the list comes first. Each card shows its golem's place, such as "#3 · Urgent". What holds up every golem comes first: golems paused, Golemworks stopped updating, or the Overlord's own question. A standing golem's cards come next, tagged Standing, and a routine golem's come last. An Overlord's request that is for no golem, such as a PR to OK, goes at the end of the bucket its own priority matches: urgent or high with Urgent, normal with Normal, low with Background. Your own tasks stay below the golems' cards. On your phone, Waiting on you keeps its own order for now.
+Under Waiting on you, golems' questions, approvals and gates are listed in the golems' order: an Urgent golem's card comes before a Normal golem's, and inside a bucket the golem higher on the list comes first. Each card shows its golem's place, such as "#3 · Urgent". What holds up every golem comes first: golems paused, Golemworks stopped updating, or the Overlord's own question. A standing golem's cards come next, tagged Standing, and a routine golem's come last. An Overlord's request that is for no golem, such as a PR to OK, goes at the end of the bucket its own priority matches: urgent or high with Urgent, normal with Normal, low with Background. Your own tasks stay below the golems' cards. Your phone lists them in the same order.
 
 ## Waiting moves a job up
 
@@ -107,3 +111,9 @@ A parked golem that something wakes (a watch, a gate decision, a rule, or anothe
 If a workspace stays over its cap for 5 minutes, Golemworks parks its lowest-ranked working golem when its turn ends, never in the middle of one, never one running a test, build, or deploy, and only one that a golem working there outranks. `gw resume` or the Board's parking button calls that park off until the workspace is back within its cap. The parked golem is told why and comes back from the queue when there is room. When Golemworks restarts or a pause ends, golems come back in list order.
 
 To stop the parking but keep the waiting, set `caps.parkOverCap` to false in `config.json`. `caps.parkAfterMinutes` changes the 5 minutes.
+
+## On your phone
+
+Open Golem Priority from Fleet. It shows the same run order with the same reasons. **Run order** moves golems and changes their buckets, **Order** moves projects and workspaces, and **Rules** changes the waiting lift. Each change shows the new order first; Apply saves it after Face ID, and Reset drops it. Launches waiting to start can be started, canceled or moved there too.
+
+Fleet groups golems into Urgent, Normal and Background, as the Board does. The run order reaches your phone only encrypted, so your phone needs encryption set up.
