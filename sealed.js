@@ -238,6 +238,7 @@
         if (!body || !Array.isArray(body.entries)) return null;
         const entry = (e) => e && typeof e === "object" && typeof e.kind === "string";
         const object = (o) => o && typeof o === "object" && !Array.isArray(o);
+        const listed = (rows) => (Array.isArray(rows) ? rows : []).filter((t) => object(t) && Number.isInteger(t.seq) && Number.isInteger(t.count) && entry(t.first)).map((t) => ({ ...t, unread: Number.isInteger(t.unread) ? t.unread : 0, last: entry(t.last) ? t.last : null }));
         // Threads: each one's summary, first messages older than the feed, and where it was last seen; a golemd from before threads sends none.
         const threads = object(body.replies)
           ? {
@@ -246,10 +247,12 @@
               roots: Object.fromEntries((Array.isArray(body.roots) ? body.roots : object(body.roots) ? Object.values(body.roots) : []).filter((e) => entry(e) && Number.isInteger(e.seq)).map((e) => [e.seq, e])),
               replySeen: object(body.replySeen) ? Object.fromEntries(Object.entries(body.replySeen).filter(([, n]) => Number.isInteger(n))) : {},
               // The Threads list, newest reply first: each thread's summary and a line of its first message and newest reply.
-              ...(Array.isArray(body.threads) ? { threads: body.threads.filter((t) => object(t) && Number.isInteger(t.seq) && Number.isInteger(t.count) && entry(t.first)).map((t) => ({ ...t, unread: Number.isInteger(t.unread) ? t.unread : 0, last: entry(t.last) ? t.last : null })) } : {}),
+              ...(Array.isArray(body.threads) ? { threads: listed(body.threads) } : {}),
               ...(Number.isInteger(body.threadsUnread) ? { threadsUnread: body.threadsUnread } : {}),
               // A golemd that takes quiet-unread says so; Mobile shows Mark unread only then.
               ...(body.marksUnread === true ? { marksUnread: true } : {}),
+              // The same for quiet-archive; the newest archived threads come apart, with how many there are.
+              ...(body.archives === true ? { archives: true, archivedThreads: listed(body.archivedThreads), archivedCount: Number.isInteger(body.archivedCount) ? body.archivedCount : 0, archiveRev: Number.isInteger(body.archiveRev) ? body.archiveRev : 0 } : {}),
             }
           : {};
         return { ...(body.voice === true ? { voice: true } : {}), golemId: typeof body.golemId === "string" ? body.golemId : null, entries: body.entries.filter(entry), last: body.last ?? null, ...threads };

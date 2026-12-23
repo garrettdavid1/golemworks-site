@@ -1,4 +1,4 @@
-# Plans and Claude accounts
+# Plans and AI accounts
 
 Golems use your own Claude plan or API key. Many golems working at once reach plan limits sooner, and work then pauses until the limit resets.
 
@@ -22,7 +22,7 @@ At 90% usage, launches nobody asked for, such as scheduled ones, are refused. A 
 
 ## More than one Claude account
 
-Open Settings > Claude accounts. The first account listed is the one you signed in to with plain `claude`, and it stays that one whichever golem restarts Golemworks.
+Settings > AI accounts has a tab for each kind of account: Claude, Codex and Other models. Open the Claude tab. The first account listed is the one you signed in to with plain `claude`, and it stays that one whichever golem restarts Golemworks.
 
 1. Choose "Add a Claude account" and give it a name.
 2. A tab opens. Sign in there.
@@ -76,7 +76,7 @@ An endpoint account runs golems on another company's models, through a server th
 The server can also be your own: a model server such as Ollama or llama.cpp on this computer or another one at home (`http://localhost:11434`, `http://192.168.1.20:8080`, `http://gpu-box.local:1234`). There the address may be http and the key is optional. If you do set a key on an http address, use the server's IP address or `localhost`, not a name like `gpu-box.local`: golems refuse to send a key in plain text to a name the network looks up.
 
 1. Get an API key from the host, and put prepaid credit on it with automatic top-up off.
-2. In Settings > Claude accounts, choose "Add an endpoint account". Give it a name, the server address, the host's model names (the first is the default), the price of each, a spending limit and the workspaces it may run in. Paste the key.
+2. In Settings > AI accounts > Other models, choose "Add an endpoint account". Give it a name, the server address, the host's model names (the first is the default), the price of each, a spending limit and the workspaces it may run in. Paste the key.
 3. Or in a terminal: `gw account add-endpoint <name> --url <address> --models a,b --price a=0.5/2.5 --workspaces <workspace>`, then `gw account key <name>` and type the key when asked.
 4. Start a golem there by naming it: `gw launch --account <name> --model <model> ...`.
 
@@ -98,9 +98,21 @@ The limit counts golemd's own estimate. A golem could still read the key from yo
 
 ## A Codex account
 
-Do not add a Codex account yet: wait for the update that finishes its guards.
+A golem can also run on OpenAI's Codex, signed in with a ChatGPT plan.
 
-A golem can also run on OpenAI's Codex, signed in with a ChatGPT plan. Add the account from a terminal, sign in, then start a golem on it by name:
+1. Open Settings > AI accounts > Codex. If Codex is not installed on this computer, the page shows OpenAI's install command to copy. Run it in a terminal, then press "Check again".
+2. Under "Add a Codex account", type a name, tick the workspaces it may run in and press "Add a Codex account".
+3. A tab opens for the sign-in. Finish it in your browser. The page then says "signed in". Codex does not tell Golemworks which ChatGPT account it is, so pick a name that says so.
+4. Start a golem on it by picking the account in Launch Golem, or by naming it in `gw launch`.
+
+| To do this | On its row |
+|---|---|
+| Sign in again, or after a sign-in that did not finish | "Sign in again" or "Try again" |
+| Change the workspaces it may run in | Tick or untick them |
+| Stop new golems on it | "Turn off", then click again. "Turn on" turns it back on |
+| Remove it | Remove, then click again. It signs out and moves that account's folder aside |
+
+The same from a terminal:
 
 ```
 gw account add Plus --codex --workspaces Codex
@@ -108,9 +120,9 @@ gw account sign-in Plus
 gw launch --account Plus --workspace Codex --title "<App>: <What>" --brief <file>
 ```
 
-Sign-in opens a tab running `codex login`; finish it in your browser. A Codex account starts golems only when a launch names it, and only in the workspaces you list (`gw account codex Plus --workspaces <w,w>` changes them). It is never the default, a workspace's account or a failover target.
+A Codex account starts golems only when a launch names it, and only in the workspaces you list (`gw account codex Plus --workspaces <w,w>` changes them). It is never the default, a workspace's account or a failover target.
 
-A Codex golem gets its brief, takes messages and closes out like any golem, and the same guards run on its commands. Guards that check a file edit do not run on it yet. If its guards are not reporting once it starts work, Golemworks stops it and flags it on the Board. `--mode sandbox` also keeps Codex's own sandbox on. Usage meters, Chat history, skills and the Launch Golem picker come later.
+A Codex golem gets its brief, takes messages and closes out like any golem, and the same guards run on its commands. Guards that check a file edit do not run on it yet. If its guards are not reporting once it starts work, Golemworks stops it and flags it on the Board. `--mode sandbox` also keeps Codex's own sandbox on. Usage meters, Chat history and skills come later.
 
 ## Token saving
 

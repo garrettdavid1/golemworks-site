@@ -48,7 +48,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>free-merged-modules</code></td>
-<td>Deletes node_modules in worktrees whose branch is merged, after a golem is idle 30 minutes. Your code stays.</td>
+<td>Deletes node_modules in worktrees whose pull request GitHub shows as squash merged, after a golem is idle 30 minutes. A worktree with newer commits, uncommitted changes or new files is left alone. Your code stays.</td>
 <td>General</td>
 <td>On</td>
 </tr>
@@ -67,13 +67,13 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>context-reset</code></td>
 <td>Compacts a golem's conversation once it passes 20% of its context window, when its turn ends. Applies to golems launched after you change it; <code>gw context-reset off --running</code> stops it in running golems too.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
 <td><code>remote-control</code></td>
 <td>Types /remote-control again when a golem's link drops, every 15 seconds. Only when your launch commands include it.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
@@ -85,7 +85,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>golem-marker</code></td>
 <td>Adds the golem's name to the PRs and comments it posts with gh, for the GitHub owners you list.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
@@ -205,43 +205,43 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>ask-guard</code></td>
 <td>Sends a golem's question back when it has no context, an option with no description, or no one option marked (Recommended). Each question a golem asks you. Off, the Overlord's word cap (<code>reply-cap</code>) still applies.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
 <td><code>worktree-guard</code></td>
 <td>Stops removing a worktree in a way that also deletes what its links point at, such as a shared node_modules. Each shell command a golem or the Overlord runs.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
 <td><code>slot-guard</code></td>
 <td>Stops a golem running a heavy job, such as an install or a test suite, outside gw slot run, and gives it the wrapped command. Each shell command a golem runs.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
 <td><code>pipe-guard</code></td>
 <td>Stops a test run piped through tail or head, which hides failures and the run's exit code. Each shell command a golem or the Overlord runs.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
 <td><code>git-guard</code></td>
 <td>Stops a commit that adds conflict markers; in Golemworks' own repos, also a commit with a session trailer, and a push with lint errors. Each git commit or push a golem or the Overlord runs.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
 <td><code>heredoc-guard</code></td>
 <td>Stops an unquoted heredoc that writes files and holds a backslash, which the shell would change. Each shell command a golem or the Overlord runs.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
 <td><code>env-guard</code></td>
 <td>Stops a command that would print every environment variable, or a file known to hold keys, and says how to list names only. Each shell command a golem or the Overlord runs.</td>
-<td>Claude accounts</td>
+<td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
 <tr>
@@ -308,6 +308,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <td><code>hub-machine-hours</code></td>
 <td>While paired, sends this computer's hourly CPU and memory figures to your hub, as numbers only. Every minute while connected, each closed hour once.</td>
 <td>Mobile</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>claude-update</code></td>
+<td>Updates Claude Code for your golems and checks it still starts; if not, the version that worked goes back. Golems start with Claude's own updates off. Off, or if you turned Claude's updates off, golemd leaves Claude Code alone. Once a day, when no golem is starting.</td>
+<td>golemd</td>
 <td>On</td>
 </tr>
 <tr>
@@ -395,7 +401,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>account-failover</code></td>
 <td>At a Claude account's weekly limit, turns token saving on, asks you, or moves golems, as you set it.</td>
-<td>Settings &gt; Claude accounts, or <code>gw account failover &lt;name&gt; off</code></td>
+<td>Settings &gt; AI accounts &gt; Claude, or <code>gw account failover &lt;name&gt; off</code></td>
 </tr>
 <tr>
 <td><code>watch-rearm</code></td>
@@ -410,9 +416,10 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tbody>
 </table></div>
 <h2>Always on</h2>
-<p>Two things have no switch:</p>
+<p>Three things have no switch:</p>
 <ul>
 <li>One guard: golems cannot read or copy Golemworks' own installed code. It protects the app you licensed, and blocks only commands aimed at the app's own folders, never your files or repos.</li>
+<li>Another guard: a golem's <code>rm</code> on a path that could be empty, such as <code>rm -f $DIR/*.png</code>, is refused at once and the golem is told the safe way to write it. Without it, Claude Code would ask for permission and the golem would wait. It only refuses; it never approves a delete.</li>
 <li>The Overlord is started again when it is closed or can't start. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its <code>/compact</code> retry and its own compaction each have a switch above.</li>
 </ul>
 <h2>Everything else</h2>

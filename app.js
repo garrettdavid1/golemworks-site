@@ -1021,7 +1021,7 @@
   }
 
   /** What a reply box asks for, by the kind of need. */
-  const replyPlaceholder = (ask) => (ask.kind === "gate" ? "A note (Hold needs one)" : ask.kind === "permission" ? "Why not (a reply alone says No)" : ask.kind === "question" ? (AskContext.menu(ask) || ask.options?.length ? "A note, or your own answer" : "Your answer, in your words") : ask.kind === "stopped" ? "A message for when it is back (optional)" : ask.options?.length ? "Write a reply, or a note with your pick" : "Write a reply");
+  const replyPlaceholder = (ask) => (ask.kind === "gate" ? "A note (Hold needs one)" : ask.kind === "permission" ? "Why not (a reply alone says No)" : ask.kind === "question" ? (AskContext.menu(ask) || ask.options?.length ? "Or type an answer" : "Your answer, in your words") : ask.kind === "stopped" ? "A message for when it is back (optional)" : ask.options?.length ? "Write a reply, or a note with your pick" : "Write a reply");
   /** The thread's reply box: one line on a phone, under the question's own options. */
   const boxPlaceholder = (ask) => (ask.options?.length && ["ask", "flag", "status", "unknown"].includes(ask.kind) ? "Or your own answer" : replyPlaceholder(ask));
   /** A later card's answer box, under its options when it has them. */
@@ -2479,6 +2479,9 @@
     return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${s % 60}s`;
   };
 
+  /** A new install's first threads: golemd sends the newest answer with the summary, drawn under the operator's message, whole in the thread. */
+  const latestAnswer = (b, name) => h("div", { class: "bubble-latest" }, [h("div", { class: "bubble-latest-who" }, name), bubbleText(b.replies.latest.text)]);
+
   /** Under a thread's first message: how many replies, the newest one's time, a dot for the Overlord's unseen ones, and a question or turn waiting there; a tap opens the thread. */
   function repliesRow(b, onReply) {
     const r = b.replies;
@@ -2555,6 +2558,7 @@
       // A command's printed text has no Listen row.
       output ? null : b.side !== "them" ? null : voiceFrom && b.seq ? playControls(voiceFrom, b.seq, name) : readControls(`chat:${b.at}|${b.text.length}`, b.text, name),
       h("div", { class: "bubble-meta" }, meta),
+      threads && typeof b.replies?.latest?.text === "string" ? latestAnswer(b, name) : null,
       threads && b.replies ? repliesRow(b, onReply) : null,
       b.side === "me" && b.state === "queued" && b.said?.delivery === "queued" ? h("div", { class: "bubble-held" }, QUEUED_NOTE) : null,
       b.state === "failed" ? h("div", { class: "bubble-held failed" }, [h("span", {}, failedNote(b.said.error)), h("div", { class: "send-actions" }, saidActions(b.said))]) : null,
@@ -2569,7 +2573,7 @@
     // The open thread over the chat draws from the same feed, and the Threads button and list with it; a thread it marks read reads so at once.
     view = drawReplies(g, view, said);
     quietShown.view = view;
-    paintThreadsToggle(view);
+    paintThreadsToggle(view, g);
     drawThreadsList(g, view);
     const paired = QuietChat.pair(said, view.entries);
     const { sent } = paired;
@@ -2655,7 +2659,7 @@
       const view = drawReplies(g, shownNow.view, shownNow.said);
       if (view !== shownNow.view) {
         shownNow.view = view;
-        paintThreadsToggle(view);
+        paintThreadsToggle(view, g);
         drawThreadsList(g, view);
       }
     }
@@ -2727,11 +2731,18 @@
     const seq = ChatThreads.newest(thread);
     if (seq <= (open.askedSeen || 0) || Date.now() - quietSeenFailedAt < SEEN_RETRY_MS) return read;
     open.askedSeen = seq;
-    api("POST", `/api/quiet/${encodeURIComponent(g.workshopId)}/seen`, { parent: open.root, seq }).catch(() => {
+    const mark = { parent: open.root, seq };
+    postMark(g, view, "seen", mark, { ...mark, seen: true }).catch(() => {
       quietSeenFailedAt = Date.now();
       open.askedSeen = 0;
     });
     return read;
+  }
+
+  /** Posts a read mark (what: seen or unread): sealed for a golemd that archives, whose archives go by no plain one; an older golemd takes only the plain one. */
+  function postMark(g, view, what, plain, move) {
+    const post = (body) => api("POST", `/api/quiet/${encodeURIComponent(g.workshopId)}/${what}`, body);
+    return view?.archives ? sealedMove(g, move).then(post) : post(plain);
   }
 
   /** Mark unread on a message in the open thread: golemd's read state, so the computer agrees; the thread closes, so no seen mark from this view spends it. */
@@ -2739,7 +2750,7 @@
     const open = repliesOpen;
     // Marked: no seen mark from this view, even if the record showing it unread lands first.
     if (open) open.markedUnread = true;
-    api("POST", `/api/quiet/${encodeURIComponent(g.workshopId)}/unread`, { seq })
+    postMark(g, quietShown?.view, "unread", { seq }, { unread: seq })
       .then(() => repliesOpen === open && closeReplies())
       .catch((err) => {
         if (open) open.markedUnread = false;
@@ -2750,54 +2761,334 @@
 
   // The Threads list's order and filter, remembered on this phone (ChatThreads.viewPrefs).
   const threadsView = ChatThreads.viewPrefs(localStorage);
+  const UNDO_MS = 8000;
 
-  /** The Threads list full screen over its chat: every thread with replies, latest message first unless the phone chose otherwise; one opens its thread (Slack's Threads). */
+  // This phone's archives and Undos golemd's record does not show yet, by chat (quietKey): ChatThreads.held's holds.
+  const threadHolds = new Map();
+  const HOLD_MS = 6000; // past golemd's answer, how long the record may take
+  let archiveSends = Promise.resolve(); // one at a time, so an Undo lands after its archive
+  const threadsOf = (g, view) => ChatThreads.held(view, threadHolds.get(quietKey(g)));
+
+  /** The Threads list full screen over its chat: every thread with replies, latest message first unless the phone chose otherwise; one opens its thread (Slack's Threads). Archived opens the archived ones in its place. */
   function openThreadsList(g) {
     closeReplies({ focus: false });
     const list = h("div", { class: "chat threads-list", role: "list", "aria-label": "Threads" });
-    const back = h("button", { type: "button", class: "replies-back", "aria-label": "Back to the chat", onclick: () => closeThreadsList() }, "‹ Chat");
-    const redraw = () => drawThreadsList(g, quietShown?.key === quietKey(g) ? quietShown.view : null);
-    const sort = h("select", { class: "threads-sort", "aria-label": "Sort threads", onchange: () => (threadsView.set({ sort: sort.value }), redraw()) }, [h("option", { value: "latest" }, "Latest message"), h("option", { value: "started" }, "Newest thread")]);
+    const back = h("button", { type: "button", class: "replies-back", "aria-label": "Back to the chat", onclick: () => leaveThreads(g) }, "‹ Chat");
+    const title = h("h2", { id: "threads-title" }, "Threads");
+    const redraw = () => redrawThreads(g);
+    const chooseSort = () => {
+      threadsView.set({ sort: sort.value });
+      redraw();
+    };
+    const sort = h("select", { class: "threads-sort", "aria-label": "Sort threads", onchange: chooseSort }, [
+      h("option", { value: "latest" }, "Latest message"),
+      h("option", { value: "started" }, "Newest thread"),
+    ]);
     sort.value = threadsView.get().sort;
-    const unreadOnly = h("button", { type: "button", class: "threads-unread-only", "aria-pressed": String(threadsView.get().unreadOnly), onclick: () => (unreadOnly.setAttribute("aria-pressed", String(threadsView.set({ unreadOnly: !threadsView.get().unreadOnly }).unreadOnly)), redraw()) }, "Unread only");
-    const bar = h("div", { class: "threads-bar" }, [sort, unreadOnly]);
-    const node = h("div", { class: "replies-view threads-view", role: "dialog", "aria-modal": "true", "aria-labelledby": "threads-title" }, [h("div", { class: "replies-head" }, [back, h("h2", { id: "threads-title" }, "Threads")]), bar, list]);
+    const isUnreadOnly = () => threadsView.get().unreadOnly;
+    const toggleUnreadOnly = () => {
+      threadsView.set({ unreadOnly: !isUnreadOnly() });
+      unreadOnly.setAttribute("aria-pressed", String(isUnreadOnly()));
+      redraw();
+    };
+    const unreadOnly = h("button", { type: "button", class: "threads-pill threads-unread-only", "aria-pressed": String(isUnreadOnly()), onclick: toggleUnreadOnly }, "Unread only");
+    const archiving = { label: "Archiving…", key: `archive-read:${g.workshopId}` };
+    const allRead = h("button", { type: "button", class: "threads-pill", hidden: "", busy: archiving, onclick: () => archiveAllRead(g) }, "Archive all read");
+    const toArchived = h("button", { type: "button", class: "threads-pill", hidden: "", onclick: () => showArchived(g, true) }, "Archived");
+    const bar = h("div", { class: "threads-bar" }, [sort, unreadOnly, allRead, toArchived]);
+    // What just happened, with Undo: in this dialog and before its rows, so a screen reader or a keyboard reaches it.
+    const statusText = h("span", { role: "status" });
+    const undo = h("button", { type: "button", class: "threads-pill", hidden: "", onclick: () => undoThreads() }, "Undo");
+    const status = h("div", { class: "threads-status empty" }, [statusText, undo]);
+    const node = h("div", { class: "replies-view threads-view", role: "dialog", "aria-modal": "true", "aria-labelledby": "threads-title" }, [h("div", { class: "replies-head" }, [back, title]), bar, status, list]);
     node.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") (e.preventDefault(), closeThreadsList());
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation(); // the page's own Escape closes the whole chat
+      leaveThreads(g);
     });
-    threadsOpen = { key: quietKey(g), node, list };
+    threadsOpen = { key: quietKey(g), node, list, back, title, bar, allRead, toArchived, status, statusText, undo, onUndo: null, statusTimer: null, archived: false, swipe: null };
+    threadsOpen.swipe = RowSwipe.attach(list, {
+      rowSelector: ".threads-row.can-archive",
+      itemSelector: ".threads-item",
+      onGo: (row) => archiveThread(g, Number(row.dataset.seq)),
+      onEnd: redraw,
+    });
     sheet.append(node);
     const body = sheet.querySelector(":scope > .sheet-body");
     if (body) body.inert = true;
-    drawThreadsList(g, quietShown?.key === quietKey(g) ? quietShown.view : null);
+    redraw();
     back.focus({ preventScroll: true });
   }
 
-  /** One row per thread, in the order and filter chosen: its title (else who wrote its first message and its words), the newest reply, the count and time, a dot while it has replies not seen. */
-  function drawThreadsList(g, view) {
+  /** Says what happened to a thread, in the open list, else in a toast; undo: what its Undo does. It stays while focus is on it. */
+  function sayThreads(g, text, { error = false, undo = null } = {}) {
+    const open = threadsOpen?.key === quietKey(g) ? threadsOpen : null;
+    if (!open) return toast(text, error, undo && { label: "Undo", ms: UNDO_MS, run: undo });
+    clearTimeout(open.statusTimer);
+    open.statusText.textContent = text;
+    open.status.className = error ? "threads-status error" : "threads-status";
+    open.onUndo = undo;
+    open.undo.hidden = !undo;
+    const end = () => {
+      if (document.activeElement === open.undo) open.statusTimer = setTimeout(end, 1000);
+      else clearThreadsStatus(open);
+    };
+    open.statusTimer = setTimeout(end, UNDO_MS);
+  }
+
+  /** The status line emptied, its Undo gone. */
+  function clearThreadsStatus(open) {
+    clearTimeout(open.statusTimer);
+    open.onUndo = null;
+    open.statusText.textContent = "";
+    open.undo.hidden = true;
+    open.status.className = "threads-status empty";
+  }
+
+  function undoThreads() {
     const open = threadsOpen;
-    if (!open || open.key !== quietKey(g)) return;
+    open.onUndo?.();
+    clearThreadsStatus(open);
+  }
+
+  /** The open list drawn again from the chat's newest record. */
+  function redrawThreads(g) {
+    if (quietShown?.key !== quietKey(g)) return; // a late answer for a chat left since: its next record draws it
+    paintThreadsToggle(quietShown.view, g);
+    drawThreadsList(g, quietShown.view);
+  }
+
+  /** The Archived view, or back to the list. */
+  function showArchived(g, archived) {
+    const open = threadsOpen;
+    if (!open) return;
+    open.archived = archived;
+    open.title.textContent = archived ? "Archived" : "Threads";
+    open.list.setAttribute("aria-label", open.title.textContent);
+    open.back.textContent = archived ? "‹ Threads" : "‹ Chat";
+    open.back.setAttribute("aria-label", archived ? "Back to Threads" : "Back to the chat");
+    open.bar.hidden = archived;
+    redrawThreads(g);
+    open.list.scrollTop = 0;
+    open.back.focus({ preventScroll: true });
+  }
+
+  const leaveThreads = (g) => (threadsOpen?.archived ? showArchived(g, false) : closeThreadsList());
+
+  /** One thread's row: its title (else who wrote its first message and its words), the newest reply, the count and time, its mark and that mark's word; Archive behind it, or Move back in the Archived view. */
+  function threadRow(g, t, { archives, archived }) {
     const name = g.label || g.name;
     const who = (line) => (line.kind === "you" ? "You" : name);
-    const all = ChatThreads.list(view);
+    const last = t.last && t.last.seq !== t.seq ? t.last : null;
+    const state = ChatThreads.stateOf(t);
+    const badge = () => h("span", { class: "thread-mark", "aria-hidden": "true" }, state === "ask" ? "?" : null);
+    const word = { ask: "Question waiting", new: "New replies" }[state];
+    const item = h("button", { type: "button", class: "threads-item", "data-state": state, onclick: () => openReplies(g, t.seq) }, [
+      // A title golemd had a cheap model write heads the row; a thread with none yet shows its first message.
+      t.title
+        ? h("span", { class: "threads-first threads-name" }, [badge(), h("span", { class: "threads-text" }, t.title)])
+        : h("span", { class: "threads-first" }, [badge(), h("span", { class: "threads-who" }, who(t.first)), h("span", { class: "threads-text" }, t.first.text)]),
+      last ? h("span", { class: "threads-last" }, [h("span", { class: "threads-who" }, `${who(last)}:`), h("span", { class: "threads-text" }, last.text)]) : null,
+      h("span", { class: "threads-meta" }, [
+        h("span", { class: "threads-count" }, ChatThreads.count(t.count)),
+        t.lastAt ? h("time", { datetime: t.lastAt }, dayTime(t.lastAt)) : null,
+        word ? h("span", { class: "thread-word" }, word) : null,
+      ]),
+    ]);
+    const listRow = (className, button = null) => h("div", { class: className, role: "listitem", "data-seq": String(t.seq) }, [item, button]);
+    if (archived) return listRow("threads-row put-away", moveBackButton(g, t));
+    if (archives) return listRow("threads-row can-archive", archiveButton(g, t));
+    return listRow("threads-row");
+  }
+
+  function archiveButton(g, t) {
+    const label = `Archive: ${t.title || t.first.text}`;
+    return h("button", { type: "button", class: "threads-move", "aria-label": label, onclick: () => archiveThread(g, t.seq) }, "Archive");
+  }
+
+  function moveBackButton(g, t) {
+    const label = `Move back to Threads: ${t.title || t.first.text}`;
+    return h("button", { type: "button", class: "threads-move", "aria-label": label, onclick: () => bringBack(g, [t.seq], "Back in Threads.") }, "Move back");
+  }
+
+  /** Everything a row shows, as one string: the same key, the same row. */
+  const threadRowKey = (t, { archives, archived, today }) => JSON.stringify([archived, archives, today, t.seq, t.count, t.unread > 0, t.lastAt, t.asking, t.title, t.first.text, t.last?.text]);
+
+  /** The open view's rows, in the order and filter chosen. A row that did not change is kept, with its focus and a swipe left open; while a finger moves one, nothing is drawn until it lets go. */
+  function drawThreadsList(g, raw) {
+    const open = threadsOpen;
+    if (!open || open.key !== quietKey(g) || open.swipe?.busy()) return;
+    const view = threadsOf(g, raw);
+    const archives = Boolean(view?.archives);
+    if (open.archived && !archives) return showArchived(g, false);
+    const all = open.archived ? view.archivedThreads : ChatThreads.list(view);
     const prefs = threadsView.get();
-    const threads = ChatThreads.arrange(all, prefs);
+    const threads = open.archived ? all : ChatThreads.arrange(all, prefs);
+    const away = view?.archivedCount || 0;
+    open.allRead.hidden = !archives || !all.length;
+    open.toArchived.hidden = !archives || !away;
+    open.toArchived.textContent = `Archived (${away})`;
+    const old = new Map([...open.list.children].map((node) => [node.dataset.row, node]));
+    const today = new Date().toDateString();
     const rows = threads.map((t) => {
-      const last = t.last && t.last.seq !== t.seq ? t.last : null;
-      return h("button", { type: "button", class: "threads-item", role: "listitem", "data-unread": t.unread > 0 ? "1" : null, onclick: () => openReplies(g, t.seq) }, [
-        // A title golemd had a cheap model write heads the row; a thread with none yet shows its first message.
-        t.title
-          ? h("span", { class: "threads-first threads-name" }, [t.unread > 0 ? h("span", { class: "bubble-unread", "aria-label": "New replies" }) : null, h("span", { class: "threads-text" }, t.title)])
-          : h("span", { class: "threads-first" }, [t.unread > 0 ? h("span", { class: "bubble-unread", "aria-label": "New replies" }) : null, h("span", { class: "threads-who" }, who(t.first)), h("span", { class: "threads-text" }, t.first.text)]),
-        last ? h("span", { class: "threads-last" }, [h("span", { class: "threads-who" }, `${who(last)}:`), h("span", { class: "threads-text" }, last.text)]) : null,
-        h("span", { class: "threads-meta" }, [h("span", { class: "threads-count" }, ChatThreads.count(t.count)), t.lastAt ? h("time", { datetime: t.lastAt }, dayTime(t.lastAt)) : null, t.asking ? h("span", { class: "bubble-replies-flag" }, "Question waiting") : null]),
-      ]);
+      const key = threadRowKey(t, { archives, archived: open.archived, today });
+      const node = old.get(key) || threadRow(g, t, { archives, archived: open.archived });
+      node.dataset.row = key;
+      return node;
     });
-    const drawn = JSON.stringify([prefs, all.length, threads.map((t) => [t.seq, t.count, t.unread, t.lastAt, t.asking, t.title, t.first.text, t.last?.text])]);
-    if (open.list.dataset.drawn === drawn) return;
-    open.list.dataset.drawn = drawn;
-    const none = all.length ? "No threads with unread replies. Turn off Unread only to see them all." : "No threads yet. Tap Reply on any message to start one; your Overlord answers each of your messages in its thread.";
-    open.list.replaceChildren(...(rows.length ? rows : [h("p", { class: "chat-empty" }, none)]));
+    open.swipe?.keep(rows);
+    const note = threadsNote({ archived: open.archived, shown: rows.length, all: all.length, away });
+    if (note) rows.push(old.get(note) || h("p", { class: "chat-empty", "data-row": note }, note));
+    placeRows(open.list, rows);
+  }
+
+  /** The line under the rows, or in their place; "" for none. */
+  function threadsNote({ archived, shown, all, away }) {
+    if (archived && !away) return "No archived threads.";
+    if (archived) return away > shown ? "These are the newest. Search finds older ones." : "";
+    if (shown) return "";
+    if (all) return "No threads with unread replies. Turn off Unread only to see them all.";
+    if (away) return "Every thread is archived. One comes back here when something new is in it.";
+    return "No threads yet. Tap Reply on any message to start one; your Overlord answers each of your messages in its thread.";
+  }
+
+  /** Makes nodes the list's rows, moving only what changed: the row in view stays where it is, and a row replaced while focused hands its focus on. */
+  function placeRows(list, nodes) {
+    const kept = new Set(nodes);
+    const active = document.activeElement;
+    const focused = active?.closest?.(".threads-row");
+    const top = list.scrollTop;
+    const anchor = top > 0 ? [...list.children].find((node) => kept.has(node) && node.offsetTop - list.offsetTop + node.offsetHeight > top) : null;
+    const was = anchor?.offsetTop;
+    for (const node of [...list.children]) if (!kept.has(node)) node.remove();
+    nodes.forEach((node, i) => list.children[i] !== node && list.insertBefore(node, list.children[i] || null));
+    if (anchor) list.scrollTop = top + anchor.offsetTop - was;
+    if (!focused || !list.contains(focused) || document.activeElement !== active) {
+      const again = focused && nodes.find((node) => node.dataset.seq === focused.dataset.seq);
+      if (again) again.querySelector(active.classList.contains("threads-move") ? ".threads-move" : ".threads-item")?.focus({ preventScroll: true });
+    }
+  }
+
+  /** Shows these threads as moved now, until golemd's record says so itself. */
+  function holdThreads(g, threads, archived) {
+    const holds = threadHolds.get(quietKey(g)) || new Map();
+    threadHolds.set(quietKey(g), holds);
+    const mine = threads.map(({ seq, lastSeq }) => [seq, { archived, lastSeq, until: Infinity }]);
+    for (const [seq, hold] of mine) holds.set(seq, hold);
+    // A later move of the same thread (an Undo before this one's answer) has its own hold, which this answer leaves alone.
+    const current = () => mine.filter(([seq, hold]) => holds.get(seq) === hold);
+    redrawThreads(g);
+    return {
+      /** golemd took it: held until its record is as new as this answer (rev), HOLD_MS at most. */
+      settle: (rev) => {
+        for (const [, hold] of current()) {
+          hold.until = Date.now() + HOLD_MS;
+          if (Number.isInteger(rev)) hold.rev = rev;
+        }
+        redrawThreads(g);
+        setTimeout(() => redrawThreads(g), HOLD_MS + 100);
+      },
+      drop: () => {
+        for (const [seq] of current()) holds.delete(seq);
+        redrawThreads(g);
+      },
+    };
+  }
+
+  /** Taken before a row or Undo goes: call it after, and focus is on the row next to that one, else on the first of these threads back in the list, else on Back. */
+  function nextRow() {
+    const active = document.activeElement;
+    const row = active?.closest?.(".threads-row");
+    const next = row && (row.nextElementSibling || row.previousElementSibling);
+    const isLeaving = Boolean(row || active?.closest?.(".threads-status")); // a swipe leaves focus where it is
+    return (parents = []) => {
+      const open = threadsOpen;
+      if (!open || !isLeaving) return;
+      const back = [...open.list.children].find((node) => parents.includes(Number(node.dataset.seq)));
+      ((next?.isConnected ? next : back)?.querySelector(".threads-item") || open.back).focus({ preventScroll: true });
+    };
+  }
+
+  /** A move sealed for its workshop, or an error saying nothing was sent. */
+  async function sealedMove(g, move) {
+    try {
+      const acts = await sealerFor(g.workshopId);
+      if (!acts) throw new Error("this device can't encrypt for your computer yet");
+      return Acts.threadsMove(acts, g.workshopId, move);
+    } catch (error) {
+      throw Object.assign(new Error(error.message), { unsent: true });
+    }
+  }
+
+  /** what: archive or unarchive. */
+  function postThreads(g, what, move) {
+    const post = async () => api("POST", `/api/quiet/${encodeURIComponent(g.workshopId)}/${what}`, await sealedMove(g, move));
+    archiveSends = archiveSends.catch(() => {}).then(post);
+    return archiveSends;
+  }
+
+  /** Whether a failed post was refused, or never sent; else the answer was lost, and golemd may have done it. */
+  const wasRefused = (err) => err.unsent === true || (err.status >= 400 && err.status < 500);
+  const LOST = "Your computer didn't answer in time, so this may not have gone through.";
+
+  /** Archives thread seq from its row: gone at once, with Undo; refused, or with something new in it, it is back and says why. */
+  function archiveThread(g, seq) {
+    const thread = ChatThreads.list(threadsOf(g, quietShown?.view)).find((t) => t.seq === seq);
+    if (!thread) return;
+    if (thread.asking) return sayThreads(g, "A question in this thread is waiting for you. Answer it first, then archive the thread.");
+    const goOn = nextRow();
+    const hold = holdThreads(g, [thread], true);
+    goOn();
+    sayThreads(g, "Thread archived.", { undo: () => bringBack(g, [seq]) });
+    postThreads(g, "archive", { parent: seq, seq: thread.lastSeq })
+      .then((got) => {
+        if (got.archived) return hold.settle(got.archiveRev);
+        hold.drop();
+        sayThreads(g, "Something new just came in, so the thread stays in the list.");
+      })
+      .catch((err) => {
+        hold.drop();
+        if (wasRefused(err)) return sayThreads(g, `Not archived: ${err.message}`, { error: true });
+        sayThreads(g, LOST, { error: true, undo: () => bringBack(g, [seq]) });
+      });
+  }
+
+  /** Every thread shown as read, but those golemd knows have work going on or something newer; Undo brings back just what it took. */
+  async function archiveAllRead(g) {
+    const listed = () => ChatThreads.list(threadsOf(g, quietShown?.view));
+    const shown = listed().filter((t) => ChatThreads.stateOf(t) === "read");
+    const nothing = () => sayThreads(g, "Nothing to archive: every thread here has new replies, a question waiting or work going on.");
+    if (!shown.length) return nothing();
+    try {
+      const { parents, archiveRev } = await postThreads(g, "archive", { allRead: shown.map((t) => [t.seq, t.lastSeq]) });
+      if (!parents.length) return nothing();
+      const taken = listed().filter((t) => parents.includes(t.seq));
+      holdThreads(g, taken, true).settle(archiveRev);
+      const text = parents.length === 1 ? "Thread archived." : `${parents.length} threads archived.`;
+      sayThreads(g, text, { undo: () => bringBack(g, parents) });
+    } catch (err) {
+      if (wasRefused(err)) return sayThreads(g, `Not archived: ${err.message}`, { error: true });
+      // The answer that names the ones taken is lost: Undo brings back every one asked for.
+      const asked = shown.map((t) => t.seq);
+      sayThreads(g, LOST, { error: true, undo: () => bringBack(g, asked) });
+    }
+  }
+
+  /** Undo, or Move back in the Archived view: these threads are in the list again. */
+  function bringBack(g, parents, doneText = "") {
+    const goOn = nextRow();
+    const hold = holdThreads(g, parents.map((seq) => ({ seq })), false);
+    goOn(parents);
+    postThreads(g, "unarchive", { parents })
+      .then(({ archiveRev }) => {
+        hold.settle(archiveRev);
+        if (doneText) sayThreads(g, doneText);
+      })
+      .catch((err) => {
+        hold.drop();
+        sayThreads(g, wasRefused(err) ? `Not moved back: ${err.message}` : LOST, { error: true });
+      });
   }
 
   /** Back to the chat from the Threads list. */
@@ -2805,6 +3096,7 @@
     const open = threadsOpen;
     if (!open) return;
     threadsOpen = null;
+    clearTimeout(open.statusTimer);
     open.node.remove();
     const body = sheet.querySelector(":scope > .sheet-body");
     if (body && !repliesOpen) body.inert = false;
@@ -2812,7 +3104,8 @@
   }
 
   /** The header's Threads button: shown for a golemd that keeps threads, with how many have replies not seen yet. */
-  function paintThreadsToggle(view) {
+  function paintThreadsToggle(raw, g) {
+    const view = threadsOf(g, raw);
     const button = sheet.querySelector(".sheet-head .threads-toggle");
     if (!button) return;
     const n = ChatThreads.unread(view);
@@ -3752,6 +4045,26 @@
     },
   };
 
+  const STATS_FILTERS_KEY = "gwh-stats-filters";
+  let statsPicksHere = null; // the picks while the app is open, where storage fails
+  const statsFilters = {
+    get picks() {
+      if (statsPicksHere) return statsPicksHere;
+      try {
+        return JSON.parse(storage()?.getItem(STATS_FILTERS_KEY) || "{}") || {};
+      } catch {
+        return {};
+      }
+    },
+    keep(picks) {
+      statsPicksHere = StatsSums.active(picks);
+      try {
+        if (Object.keys(statsPicksHere).length) storage()?.setItem(STATS_FILTERS_KEY, JSON.stringify(statsPicksHere));
+        else storage()?.removeItem(STATS_FILTERS_KEY);
+      } catch {}
+    },
+  };
+
   /** Fetches and opens every encrypted workshop's Stats record; a plaintext workshop sends none, so it is not asked. */
   async function loadStats() {
     if (!feed || !me?.operator) return;
@@ -3801,7 +4114,7 @@
       else {
         if (w.online === false) out.append(h("p", { class: "note" }, `${w.name} is offline: these are the Stats it sent last.`));
         statsShown[w.id] ||= StatsView.newView();
-        const box = h("div", { "data-workshop": w.id }, [StatsView.screen(h, workshopStats.report, statsShown[w.id], (to = {}) => statsRedraw(w.id, to), statsLines)]);
+        const box = h("div", { "data-workshop": w.id }, [StatsView.screen(h, workshopStats.report, statsShown[w.id], (to = {}) => statsRedraw(w.id, to), statsLines, statsFilters)]);
         out.append(box);
       }
     }
@@ -4885,6 +5198,7 @@
   async function signOut() {
     events?.close();
     await api("POST", "/api/auth/logout").catch(() => {});
+    statsFilters.keep({}); // the picks name repos
     location.hash = "";
     location.reload();
   }
@@ -5072,6 +5386,8 @@
     const button = grant
       ? h("button", { type: "button", class: "primary", onclick: () => registerPasskey(grant) }, grant.signup ? "Create my account" : DESKTOP ? "Create a passkey for this computer" : "Create a passkey for this device")
       : h("button", { type: "button", class: "primary", onclick: signIn }, "Sign in with passkey");
+    // A computer on the setup page: sent by Mobile, or opened here first. The words must be true of both.
+    const settingUp = location.hash.startsWith("#start") && GetStarted.deviceOf(navigator.userAgent, navigator.maxTouchPoints || 0).computer;
     const welcome = grant?.signup
       ? `You were invited to Golemworks. ${DESKTOP ? `${CHECK} saves` : "This device saves"} a passkey for your new account: no password or email. The link works once.`
       : null;
@@ -5080,7 +5396,7 @@
       h("h2", {}, "Golemworks"),
       h("p", {}, welcome || (DESKTOP
         ? grant ? `Set up this computer: ${CHECK} saves a passkey that signs you in from now on.` : `Your Golemworks account: the same settings as Mobile. Sign in with ${CHECK} on this computer, or with another device.`
-        : grant ? "Set up this device: it saves a passkey that signs you in from now on." : "Your workshops' overlords and golems, and what they need from you.")),
+        : grant ? "Set up this device: it saves a passkey that signs you in from now on." : settingUp ? "Sign in with your passkey to set up this computer. If you made it in Mobile, choose another device and scan the code." : "See your golems, and what they need from you.")),
       grant?.signup ? h("p", { class: "note", id: "operator-sees" }, OPERATOR_SEES) : null,
       handoff && !grant ? h("p", { class: "note", id: "handoff-waiting" }, "The Golemworks app on this computer is waiting: sign in here, then sign it in.") : null,
       button,
@@ -5109,7 +5425,7 @@
     document.querySelector(".brand-mark").hidden = false;
     const note = h("p", { class: "error", role: "status" });
     // Signed in to another account than the computer's: sign out here and sign in to that one, keeping the ask.
-    const signOut = h("button", { type: "button", id: "handoff-sign-out", hidden: true, busy: "Signing out…", onclick: () => api("POST", "/api/auth/logout", {}).catch(() => {}).then(() => start()) }, "Sign out");
+    const signOut = h("button", { type: "button", id: "handoff-sign-out", hidden: true, busy: "Signing out…", onclick: () => (statsFilters.keep({}), api("POST", "/api/auth/logout", {}).catch(() => {}).then(() => start())) }, "Sign out");
     const ask = () => api("POST", "/api/auth/handoff/approve", { challenge: handoff.challenge, ...(handoff.door ? { door: handoff.door } : {}) });
     const key = `handoff:${handoff.challenge}`;
     const approve = async () => {

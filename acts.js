@@ -160,6 +160,18 @@
     return { id, sealed: acts.seal(workshopId, "queue-act", id, act) };
   }
 
+  /** Archive on the Threads list ({ parent, seq } as this phone showed it, or { allRead } with [first message, newest reply] of each thread it shows as read), sealed as kind quiet-archive under an id of its own; Undo and Move back ({ parents }) as quiet-unarchive; a thread's seen mark ({ parent, seq, seen: true }) as quiet-seen, and Mark unread ({ unread: a message's seq }) as quiet-unread. */
+  function threadsMove(acts, workshopId, { parent, seq, seen, unread, allRead, parents }) {
+    const isNumber = (n) => Number.isSafeInteger(n) && n > 0;
+    const id = acts.uuid();
+    const sealed = (kind, body) => ({ id, sealed: acts.seal(workshopId, kind, id, body) });
+    if (Array.isArray(parents) && parents.length && parents.every(isNumber)) return sealed("quiet-unarchive", { parents });
+    if (Array.isArray(allRead) && allRead.length && allRead.flat().every(isNumber)) return sealed("quiet-archive", { allRead: true, threads: allRead });
+    if (isNumber(unread)) return sealed("quiet-unread", { seq: unread });
+    if (!isNumber(parent) || !isNumber(seq)) throw new Error("a thread is archived by its message numbers");
+    return sealed(seen ? "quiet-seen" : "quiet-archive", { parent, seq });
+  }
+
   function memoryMemo() {
     const map = new Map();
     return { get: (k) => map.get(k) ?? null, set: (k, v) => map.set(k, v) };
@@ -184,5 +196,5 @@
     };
   }
 
-  return { create, openThread, localMemo, plainFor, projectMove, workspaceMove, taskStart, priorityApply, priorityAsk, queueAct };
+  return { create, openThread, localMemo, plainFor, projectMove, workspaceMove, taskStart, priorityApply, priorityAsk, queueAct, threadsMove };
 });

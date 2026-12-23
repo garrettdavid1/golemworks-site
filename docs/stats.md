@@ -6,6 +6,17 @@
 
 Some cards fill only as your golems work: PRs merged needs golems that name their pull requests, and First-pass ready needs a merge steward golem whose verdicts say ready or fix; until then a card says "no data". Change markers include each Golemworks update only where Golemworks runs from a git checkout.
 
+## Filters
+
+The menus at the top of Stats narrow every number on the page: Repo, Model and Effort, and Workspace, Flow, Account, Project or Variant once at least a quarter of your golems' runs record one. Tick one or more values in a menu (the number beside each is its PRs and golem runs over all work); a PR or golem has to match every menu you use. The same picks stay on the cards, a card's chart and Compare, and after a reload, until you untick them or press **Clear filters**. The line under the menus says how many PRs and golem runs are left.
+
+- A PR counts once, under the golem that made it, so Model is the model that did the work, not one that reviewed or merged it.
+- **Not recorded** holds the PRs and runs with no value for that menu, such as PRs no golem's record names.
+- With fewer than 5 records this week or in the three weeks before, a card says "too few to compare" instead of better or worse. PRs merged needs 5 only in the three weeks before, since a week with few merges is a real count.
+- Targets, change marks and AI summaries are for all work. Summaries are hidden while a filter is on.
+
+In a terminal, `gw stats --model "opus 5.5" --effort high,medium` gives the same numbers; `none` means Not recorded. Stats on Mobile has the same menus; what you pick on the phone stays on the phone.
+
 ## Turning collection off
 
 Stats collection is one switch, `stats`, in Settings > Stats, and `gw settings stats off` (or `on`) in a terminal. On, golemd reads your golems' merged PRs from GitHub once an hour, searches them for reverts and fixes once a day, and has Claude write each card's summary once a day; where this computer runs your hub, it also sends Stats to Mobile. Off, none of that runs, and the Stats page keeps what it already has and says collection is off. Turn it back on the same way. See "What runs by itself, and its off switches" for every switch.

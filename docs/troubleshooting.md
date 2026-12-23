@@ -35,7 +35,8 @@ Golemworks also checks its own setup: when it starts, every 5 minutes, and whene
 | A setup check says "No answer in time" | The program is there but was slow to answer, as a first run often is while the computer checks a newly installed program. Setup already asked twice. Wait a minute, then press "Check again"; if it keeps happening, run it once in a terminal (`claude --version` or `git --version`) and accept anything the computer asks |
 | `gw` is not recognized | Open a new terminal. Add it in setup's "gw on PATH" step |
 | Golems fail to start on Windows | Smart App Control may be blocking this build, which is not code-signed |
-| A launch says Claude Code is "probably mid-update" | Claude Code was replacing itself. Golemworks waits up to 30 seconds for the update to finish; if it takes longer, launch again in a minute |
+| A launch says Claude Code is "probably mid-update" | Claude Code was replacing itself. Golemworks waits up to 4 minutes for the update to finish; if it takes longer, a queued launch tries again by itself and any other you launch again |
+| Claude Code does not update | Golemworks updates it once a day and starts golems with Claude's own updates off. Installed with Homebrew: `brew upgrade claude-code`. With WinGet: `winget upgrade Anthropic.ClaudeCode`. To stop the daily update, turn off Update Claude Code on the Automatic page in Settings |
 | A golem says Needs you | Open it and answer. It may be asking you to trust a folder |
 | A golem stopped working | Check the usage bars. At a plan limit, work pauses until the limit resets |
 | A golem exited or is Parked | Press Resume, or run `gw resume <golem>` |
@@ -52,7 +53,7 @@ Golemworks also checks its own setup: when it starts, every 5 minutes, and whene
 | A golem says Golemworks stopped some of its processes | Programs the golem started kept using the processor, or held 8 GB of memory or more together, for minutes after the command that started them ended (3 minutes; 15 for ones still running under the golem's own command, and for memory only while the computer is low on it), so Golemworks ended just those programs and told the golem and the Overlord which ones and why. It never ends your browser, your editor, Golemworks itself, a golem's Claude, or anything a golem didn't start. Long processor-heavy work run with `gw slot run -- <command>` is never ended this way. `gw analytics machine` lists what was ended |
 | The Overlord says the computer is overloaded | The computer stayed overloaded for 10 minutes and Golemworks found no golem program to end for it. The message names the busiest golems and programs, so the Overlord or you can decide what to close |
 | The Overlord says the computer is low on memory | Memory stayed low for 3 minutes, or nearly ran out for a moment. The message names the golems and programs holding the most memory, including test runs started with `gw slot run`, which are never ended for it |
-| A golem's worktree lost its node_modules | Its branch was merged and the golem sat idle for 30 minutes, so Golemworks freed that disk space. The files you changed are still there. Run `gw worktree add <name>` again to reinstall. `gw worktree free-merged <golem>` frees them right away |
+| A golem's worktree lost its node_modules | Its pull request was merged and the golem sat idle for 30 minutes, so Golemworks freed that disk space. The files you changed are still there. Run `gw worktree add <name>` again to reinstall. `gw worktree free-merged <golem>` frees them right away |
 | A Claude pane opened by hand, by a script or a golem, is refused with "only the operator opens a Claude pane by hand" | Golems start with `gw launch`. It happens only with the pane guard on. If a tool of yours needs it, run `gw settings --pane-guard off` in a terminal outside Golemworks: any caller opens one again, as before, and each one is logged. `gw settings --pane-guard on` puts the rule back. Only you can change it; a golem cannot |
 | A message or `gw task --thread` is refused with "a message goes out only under its sender's own name" or "thread #N is the operator's or the Overlord's to give", or a message reads "From unknown caller" | A golem sends only under its own name and ties work only to its own Chat thread, and a message nobody proved shows as an unknown caller's. If a tool of yours needs the old way, run `gw settings --sender-guard off` in a terminal outside Golemworks: a message takes the name it gives and any caller links a thread, as before, and each one is logged. `gw settings --sender-guard on` puts the rule back. Only you can change it; a golem cannot |
 | A golem says it can't share how Golemworks is built | Golems help you use Golemworks and do your own work, but they don't explain, show or copy how Golemworks itself works inside. For how to use it, run `gw docs` or ask a golem to look it up there |
@@ -78,7 +79,7 @@ Write to support@golemworks.app for anything these pages don't answer: setup tro
 
 See "Asks and approvals".
 
-See "Plans and Claude accounts".
+See "Plans and AI accounts".
 
 See "Phone".
 

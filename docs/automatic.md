@@ -16,13 +16,13 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | --- | --- | --- | --- |
 | `auto-close` | Closes a golem whose status says done once it has been quiet for 10 minutes. The box takes minutes: 0 is off. | General | On |
 | `watcher-done-check` | Marks a watcher golem done when its PR is merged or closed; its PR is read every 5 minutes. Works only while `auto-close` is on. | General | Off |
-| `free-merged-modules` | Deletes node_modules in worktrees whose branch is merged, after a golem is idle 30 minutes. Your code stays. | General | On |
+| `free-merged-modules` | Deletes node_modules in worktrees whose pull request GitHub shows as squash merged, after a golem is idle 30 minutes. A worktree with newer commits, uncommitted changes or new files is left alone. Your code stays. | General | On |
 | `token-saving` | Launches golems on a cheaper model and effort, and nudges idle golems hourly. | General | Off |
 | `walkthroughs` | Golems publish a walkthrough page for each PR they open; PR states are read every 5 minutes. | General | On |
-| `context-reset` | Compacts a golem's conversation once it passes 20% of its context window, when its turn ends. Applies to golems launched after you change it; `gw context-reset off --running` stops it in running golems too. | Claude accounts | On |
-| `remote-control` | Types /remote-control again when a golem's link drops, every 15 seconds. Only when your launch commands include it. | Claude accounts | On |
+| `context-reset` | Compacts a golem's conversation once it passes 20% of its context window, when its turn ends. Applies to golems launched after you change it; `gw context-reset off --running` stops it in running golems too. | AI accounts > Claude | On |
+| `remote-control` | Types /remote-control again when a golem's link drops, every 15 seconds. Only when your launch commands include it. | AI accounts > Claude | On |
 | `repo-nightly` | Runs the tests of each repo you chose with `gw nightly repo`, on this computer, and tells the Overlord the result. Once a night, one repo at a time, starting between 2:00 and 6:00 unless you set another hour. Nothing runs until you choose a repo. | General | On |
-| `golem-marker` | Adds the golem's name to the PRs and comments it posts with gh, for the GitHub owners you list. | Claude accounts | On |
+| `golem-marker` | Adds the golem's name to the PRs and comments it posts with gh, for the GitHub owners you list. | AI accounts > Claude | On |
 | `untasked-report` | Tells the Overlord about a golem that has run 30 minutes without a task. | Overlord | On |
 | `needs-you-push` | Tells the Overlord when a golem starts or stops needing you. | Overlord | On |
 | `project-asks` | Asks you again, through the Overlord, about decisions your top projects wait on, every 3 hours outside quiet hours. | Overlord | On |
@@ -42,13 +42,13 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `stats` | Reads your golems' merged PRs from GitHub once an hour, searches them for reverts and fixes once a day, and has Claude write a short summary of each Stats card once a day, all for the Stats page, and only while golems name PRs and `pr-quality-background` is on. Where this computer runs your hub, it also sends Stats to Mobile. Off, the Stats page keeps what it has. | Stats | On |
 | `merge-head-check` | Stops a gh pr merge when the PR changed since a golem reported it ready. | Flows | On |
 | `post-merge-watch` | When a golem's PR merges with a risky grade, adds a step to its flow that holds it until the next nightly test run and a day have passed, watching for that risk. Each merge of a flow golem's PR; a merge not graded yet is asked again once its grade lands. | Flows | On |
-| `ask-guard` | Sends a golem's question back when it has no context, an option with no description, or no one option marked (Recommended). Each question a golem asks you. Off, the Overlord's word cap (`reply-cap`) still applies. | Claude accounts | On |
-| `worktree-guard` | Stops removing a worktree in a way that also deletes what its links point at, such as a shared node_modules. Each shell command a golem or the Overlord runs. | Claude accounts | On |
-| `slot-guard` | Stops a golem running a heavy job, such as an install or a test suite, outside gw slot run, and gives it the wrapped command. Each shell command a golem runs. | Claude accounts | On |
-| `pipe-guard` | Stops a test run piped through tail or head, which hides failures and the run's exit code. Each shell command a golem or the Overlord runs. | Claude accounts | On |
-| `git-guard` | Stops a commit that adds conflict markers; in Golemworks' own repos, also a commit with a session trailer, and a push with lint errors. Each git commit or push a golem or the Overlord runs. | Claude accounts | On |
-| `heredoc-guard` | Stops an unquoted heredoc that writes files and holds a backslash, which the shell would change. Each shell command a golem or the Overlord runs. | Claude accounts | On |
-| `env-guard` | Stops a command that would print every environment variable, or a file known to hold keys, and says how to list names only. Each shell command a golem or the Overlord runs. | Claude accounts | On |
+| `ask-guard` | Sends a golem's question back when it has no context, an option with no description, or no one option marked (Recommended). Each question a golem asks you. Off, the Overlord's word cap (`reply-cap`) still applies. | AI accounts > Claude | On |
+| `worktree-guard` | Stops removing a worktree in a way that also deletes what its links point at, such as a shared node_modules. Each shell command a golem or the Overlord runs. | AI accounts > Claude | On |
+| `slot-guard` | Stops a golem running a heavy job, such as an install or a test suite, outside gw slot run, and gives it the wrapped command. Each shell command a golem runs. | AI accounts > Claude | On |
+| `pipe-guard` | Stops a test run piped through tail or head, which hides failures and the run's exit code. Each shell command a golem or the Overlord runs. | AI accounts > Claude | On |
+| `git-guard` | Stops a commit that adds conflict markers; in Golemworks' own repos, also a commit with a session trailer, and a push with lint errors. Each git commit or push a golem or the Overlord runs. | AI accounts > Claude | On |
+| `heredoc-guard` | Stops an unquoted heredoc that writes files and holds a backslash, which the shell would change. Each shell command a golem or the Overlord runs. | AI accounts > Claude | On |
+| `env-guard` | Stops a command that would print every environment variable, or a file known to hold keys, and says how to list names only. Each shell command a golem or the Overlord runs. | AI accounts > Claude | On |
 | `empty-tab-cleanup` | Drops a tab from Board > Other Tabs once none of its panes exist any more. | General | On |
 | `park-over-cap` | Parks a working golem at the end of its turn once its workspace has been over its cap for 5 minutes, checked every 15 seconds. Launches queued for room keep waiting either way. | Workspaces | On |
 | `stale-status-note` | Tells the Overlord, and the golem itself, when a golem's status says working but it has been idle 10 minutes with no background job, or it has a brief and no status. The Board flags it either way. Checked every minute. | Overlord | On |
@@ -60,6 +60,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `waiting-pr-check` | Reads each PR on Waiting on you from GitHub and closes the ones that merged or closed. Every 10 minutes. | General | On |
 | `merged-today` | Searches GitHub for your PRs merged in the last 36 hours, for the Board's Merged today. At most once a minute, while the Board is shown. | General | On |
 | `hub-machine-hours` | While paired, sends this computer's hourly CPU and memory figures to your hub, as numbers only. Every minute while connected, each closed hour once. | Mobile | On |
+| `claude-update` | Updates Claude Code for your golems and checks it still starts; if not, the version that worked goes back. Golems start with Claude's own updates off. Off, or if you turned Claude's updates off, golemd leaves Claude Code alone. Once a day, when no golem is starting. | golemd | On |
 | `old-builds` | Deletes older Golemworks builds once golemd runs on a new one; a build still open in an app window stays. 10 minutes after golemd starts on a new build. | golemd | On |
 | `tab-cleanup` | The Chrome extension closes walkthrough tabs and tabs closed golems left open. | Browser | On |
 | `machine-samples` | Samples CPU and memory every 60 seconds for Stats and the heavy-job limit. Takes effect when golemd next starts. | golemd | On |
@@ -77,15 +78,16 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | --- | --- | --- |
 | `rules` | Built-in rules: close a golem whose task is verified done, send a golem back to review comments, merge reviewed PRs where you allowed it. | The Rules page, or `gw rules off <id>` |
 | `routines` | Starts each routine golem you made on its timetable. None ship turned on. | The Routines page, or `gw routine pause <name>` |
-| `account-failover` | At a Claude account's weekly limit, turns token saving on, asks you, or moves golems, as you set it. | Settings > Claude accounts, or `gw account failover <name> off` |
+| `account-failover` | At a Claude account's weekly limit, turns token saving on, asks you, or moves golems, as you set it. | Settings > AI accounts > Claude, or `gw account failover <name> off` |
 | `watch-rearm` | Starts a `gw watch` command again when it fails or is killed, up to 3 times in 30 minutes. | The Board, or `gw close <watch>` |
 | `hub-link` | While paired, sends the Board, Chat and asks to Golemworks Mobile through the hub. | Settings > Mobile, Unpair |
 
 ## Always on
 
-Two things have no switch:
+Three things have no switch:
 
 - One guard: golems cannot read or copy Golemworks' own installed code. It protects the app you licensed, and blocks only commands aimed at the app's own folders, never your files or repos.
+- Another guard: a golem's `rm` on a path that could be empty, such as `rm -f $DIR/*.png`, is refused at once and the golem is told the safe way to write it. Without it, Claude Code would ask for permission and the golem would wait. It only refuses; it never approves a delete.
 - The Overlord is started again when it is closed or can't start. It answers your Chat messages and passes golems' questions to you, so with none running both go unanswered. Its `/compact` retry and its own compaction each have a switch above.
 
 ## Everything else

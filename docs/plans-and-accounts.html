@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://hub.golemworks.app; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plans and Claude accounts · Golemworks guide</title>
+<title>Plans and AI accounts · Golemworks guide</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
@@ -13,8 +13,8 @@
 <div class="wrap narrow">
   <nav><a class="brand" href="/"><span class="gem" aria-hidden="true"></span>Golemworks</a><a href="/docs/">How-to guide</a></nav>
   <main class="text">
-    <h1>Plans and Claude accounts</h1>
-    <p class="lede">Plan limits, usage meters, several Claude accounts, token saving and the token breaker.</p>
+    <h1>Plans and AI accounts</h1>
+    <p class="lede">Plan limits, usage meters, Claude, Codex and other AI accounts, token saving and the token breaker.</p>
 <p>Golems use your own Claude plan or API key. Many golems working at once reach plan limits sooner, and work then pauses until the limit resets.</p>
 <h2>Usage meters</h2>
 <p>The bottom of the sidebar shows bars for your plan and your computer.</p>
@@ -45,7 +45,7 @@
 <p>An account no golem has used for 15 minutes is one gray line, also with &quot;Accounts&quot; open. It stays red when the account is at its limit. A &quot;–&quot; means nothing has been read since its week reset.</p>
 <p>At 90% usage, launches nobody asked for, such as scheduled ones, are refused. A launch you make yourself only warns.</p>
 <h2>More than one Claude account</h2>
-<p>Open Settings &gt; Claude accounts. The first account listed is the one you signed in to with plain <code>claude</code>, and it stays that one whichever golem restarts Golemworks.</p>
+<p>Settings &gt; AI accounts has a tab for each kind of account: Claude, Codex and Other models. Open the Claude tab. The first account listed is the one you signed in to with plain <code>claude</code>, and it stays that one whichever golem restarts Golemworks.</p>
 <ol>
 <li>Choose &quot;Add a Claude account&quot; and give it a name.</li>
 <li>A tab opens. Sign in there.</li>
@@ -125,7 +125,7 @@
 <p>The server can also be your own: a model server such as Ollama or llama.cpp on this computer or another one at home (<code>http://localhost:11434</code>, <code>http://192.168.1.20:8080</code>, <code>http://gpu-box.local:1234</code>). There the address may be http and the key is optional. If you do set a key on an http address, use the server's IP address or <code>localhost</code>, not a name like <code>gpu-box.local</code>: golems refuse to send a key in plain text to a name the network looks up.</p>
 <ol>
 <li>Get an API key from the host, and put prepaid credit on it with automatic top-up off.</li>
-<li>In Settings &gt; Claude accounts, choose &quot;Add an endpoint account&quot;. Give it a name, the server address, the host's model names (the first is the default), the price of each, a spending limit and the workspaces it may run in. Paste the key.</li>
+<li>In Settings &gt; AI accounts &gt; Other models, choose &quot;Add an endpoint account&quot;. Give it a name, the server address, the host's model names (the first is the default), the price of each, a spending limit and the workspaces it may run in. Paste the key.</li>
 <li>Or in a terminal: <code>gw account add-endpoint &lt;name&gt; --url &lt;address&gt; --models a,b --price a=0.5/2.5 --workspaces &lt;workspace&gt;</code>, then <code>gw account key &lt;name&gt;</code> and type the key when asked.</li>
 <li>Start a golem there by naming it: <code>gw launch --account &lt;name&gt; --model &lt;model&gt; ...</code>.</li>
 </ol>
@@ -171,14 +171,46 @@
 <p>Pick <strong>Accept edits</strong> or <strong>Bypass permissions</strong> as the account's permission mode (<code>gw account mode &lt;name&gt; bypassPermissions</code>). Claude Code's auto mode asks the model to judge each tool call, and an open model may fail to (&quot;Auto mode could not evaluate this action&quot;).</p>
 <p>The limit counts golemd's own estimate. A golem could still read the key from your computer's credential store, as it runs as your user, so set a spending cap at the host as well.</p>
 <h2>A Codex account</h2>
-<p>Do not add a Codex account yet: wait for the update that finishes its guards.</p>
-<p>A golem can also run on OpenAI's Codex, signed in with a ChatGPT plan. Add the account from a terminal, sign in, then start a golem on it by name:</p>
+<p>A golem can also run on OpenAI's Codex, signed in with a ChatGPT plan.</p>
+<ol>
+<li>Open Settings &gt; AI accounts &gt; Codex. If Codex is not installed on this computer, the page shows OpenAI's install command to copy. Run it in a terminal, then press &quot;Check again&quot;.</li>
+<li>Under &quot;Add a Codex account&quot;, type a name, tick the workspaces it may run in and press &quot;Add a Codex account&quot;.</li>
+<li>A tab opens for the sign-in. Finish it in your browser. The page then says &quot;signed in&quot;. Codex does not tell Golemworks which ChatGPT account it is, so pick a name that says so.</li>
+<li>Start a golem on it by picking the account in Launch Golem, or by naming it in <code>gw launch</code>.</li>
+</ol>
+<div class="table"><table>
+<thead>
+<tr>
+<th>To do this</th>
+<th>On its row</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign in again, or after a sign-in that did not finish</td>
+<td>&quot;Sign in again&quot; or &quot;Try again&quot;</td>
+</tr>
+<tr>
+<td>Change the workspaces it may run in</td>
+<td>Tick or untick them</td>
+</tr>
+<tr>
+<td>Stop new golems on it</td>
+<td>&quot;Turn off&quot;, then click again. &quot;Turn on&quot; turns it back on</td>
+</tr>
+<tr>
+<td>Remove it</td>
+<td>Remove, then click again. It signs out and moves that account's folder aside</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same from a terminal:</p>
 <pre><code>gw account add Plus --codex --workspaces Codex
 gw account sign-in Plus
 gw launch --account Plus --workspace Codex --title &quot;&lt;App&gt;: &lt;What&gt;&quot; --brief &lt;file&gt;
 </code></pre>
-<p>Sign-in opens a tab running <code>codex login</code>; finish it in your browser. A Codex account starts golems only when a launch names it, and only in the workspaces you list (<code>gw account codex Plus --workspaces &lt;w,w&gt;</code> changes them). It is never the default, a workspace's account or a failover target.</p>
-<p>A Codex golem gets its brief, takes messages and closes out like any golem, and the same guards run on its commands. Guards that check a file edit do not run on it yet. If its guards are not reporting once it starts work, Golemworks stops it and flags it on the Board. <code>--mode sandbox</code> also keeps Codex's own sandbox on. Usage meters, Chat history, skills and the Launch Golem picker come later.</p>
+<p>A Codex account starts golems only when a launch names it, and only in the workspaces you list (<code>gw account codex Plus --workspaces &lt;w,w&gt;</code> changes them). It is never the default, a workspace's account or a failover target.</p>
+<p>A Codex golem gets its brief, takes messages and closes out like any golem, and the same guards run on its commands. Guards that check a file edit do not run on it yet. If its guards are not reporting once it starts work, Golemworks stops it and flags it on the Board. <code>--mode sandbox</code> also keeps Codex's own sandbox on. Usage meters, Chat history and skills come later.</p>
 <h2>Token saving</h2>
 <p>Turn it on in Settings &gt; General, or run <code>gw tokens save on</code>. It is off by default. While it is on:</p>
 <div class="table"><table>

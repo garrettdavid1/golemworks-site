@@ -27,7 +27,9 @@ It runs only when you, a brief or a flow step asks for it, and each reviewer use
 
 ## Add a plugin
 
-Only add plugins from people you trust. Their instructions guide your golems.
+Only add plugins from people you trust. Their instructions guide your golems, and their hooks run in them.
+
+Only you and the Overlord can add a source, load, update or unload a plugin, turn one on or off, or limit a workspace. A golem that tries is told to ask the Overlord. When a golem has edited a plugin, it asks the Overlord to run `gw plugins update`.
 
 1. On the Plugins page, under "Plugin sources", enter a name and a git URL or a folder. A branch or tag is optional.
 2. Press "Add source". Private repositories use your own git sign-in.

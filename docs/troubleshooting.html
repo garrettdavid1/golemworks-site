@@ -120,7 +120,11 @@
 </tr>
 <tr>
 <td>A launch says Claude Code is &quot;probably mid-update&quot;</td>
-<td>Claude Code was replacing itself. Golemworks waits up to 30 seconds for the update to finish; if it takes longer, launch again in a minute</td>
+<td>Claude Code was replacing itself. Golemworks waits up to 4 minutes for the update to finish; if it takes longer, a queued launch tries again by itself and any other you launch again</td>
+</tr>
+<tr>
+<td>Claude Code does not update</td>
+<td>Golemworks updates it once a day and starts golems with Claude's own updates off. Installed with Homebrew: <code>brew upgrade claude-code</code>. With WinGet: <code>winget upgrade Anthropic.ClaudeCode</code>. To stop the daily update, turn off Update Claude Code on the Automatic page in Settings</td>
 </tr>
 <tr>
 <td>A golem says Needs you</td>
@@ -188,7 +192,7 @@
 </tr>
 <tr>
 <td>A golem's worktree lost its node_modules</td>
-<td>Its branch was merged and the golem sat idle for 30 minutes, so Golemworks freed that disk space. The files you changed are still there. Run <code>gw worktree add &lt;name&gt;</code> again to reinstall. <code>gw worktree free-merged &lt;golem&gt;</code> frees them right away</td>
+<td>Its pull request was merged and the golem sat idle for 30 minutes, so Golemworks freed that disk space. The files you changed are still there. Run <code>gw worktree add &lt;name&gt;</code> again to reinstall. <code>gw worktree free-merged &lt;golem&gt;</code> frees them right away</td>
 </tr>
 <tr>
 <td>A Claude pane opened by hand, by a script or a golem, is refused with &quot;only the operator opens a Claude pane by hand&quot;</td>
@@ -258,7 +262,7 @@
 <h2>More help</h2>
 <p>Write to <a href="mailto:support@golemworks.app">support@golemworks.app</a> for anything these pages don't answer: setup trouble, a lost sign-up link, billing or a refund. Say which computer you use (Windows or Mac) and what you see.</p>
 <p>See <a href="/docs/asks-and-approvals.html">Asks and approvals</a>.</p>
-<p>See <a href="/docs/plans-and-accounts.html">Plans and Claude accounts</a>.</p>
+<p>See <a href="/docs/plans-and-accounts.html">Plans and AI accounts</a>.</p>
 <p>See <a href="/docs/phone.html">Phone</a>.</p>
 <p>See <a href="/docs/browser-extension.html">Browser extension</a>.</p>
     <p><a href="/docs/">All topics</a></p>

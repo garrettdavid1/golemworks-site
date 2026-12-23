@@ -42,6 +42,6 @@ If your account requires encryption, the hub takes nothing from a computer that 
 
 Your Overlord's chat is still sent, and it can describe golems in a workspace set this way. To stop that, turn it on for the Overlord's workspace too.
 
-Turn this on for a workspace under Settings > Mobile. Its golems still send names, workspace, model, effort level, flow, steps and state. They leave out the STATUS line, the text of questions and results, and file contents. You cannot approve their permissions or send them attachments from the phone.
+Turn this on for a workspace under Settings > Mobile. Its golems still send names, workspace, repo, account name, model, effort level, flow, steps and state. They leave out the STATUS line, the text of questions and results, and file contents. You cannot approve their permissions or send them attachments from the phone.
 
 Names and titles can still be seen, so keep private details out of them. Once paired, you turn this off under Settings > Account or in Mobile, with Windows Hello or Touch ID.

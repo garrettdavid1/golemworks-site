@@ -19,7 +19,7 @@
 - [Tasks](https://golemworks.app/docs/tasks.md): Your to-do list, starting a golem from a task and confirming it is done.
 - [Flows and gates](https://golemworks.app/docs/flows.md): Steps a golem follows, and the points where it waits for your approval.
 - [The Overlord and Chat](https://golemworks.app/docs/overlord.md): The golem that manages the others, and how you talk to it.
-- [Plans and Claude accounts](https://golemworks.app/docs/plans-and-accounts.md): Plan limits, usage meters, several Claude accounts, token saving and the token breaker.
+- [Plans and AI accounts](https://golemworks.app/docs/plans-and-accounts.md): Plan limits, usage meters, Claude, Codex and other AI accounts, token saving and the token breaker.
 - [Plugins and skills](https://golemworks.app/docs/plugins.md): Give your golems extra skills.
 - [The gw command](https://golemworks.app/docs/gw.md): The few commands you are likely to type.
 - [golemd, the background service](https://golemworks.app/docs/golemd.md): What keeps golems running, and how to start and stop it.
