@@ -253,6 +253,8 @@
               ...(body.marksUnread === true ? { marksUnread: true } : {}),
               // The same for quiet-archive; the newest archived threads come apart, with how many there are.
               ...(body.archives === true ? { archives: true, archivedThreads: listed(body.archivedThreads), archivedCount: Number.isInteger(body.archivedCount) ? body.archivedCount : 0, archiveRev: Number.isInteger(body.archiveRev) ? body.archiveRev : 0 } : {}),
+              // Which listed threads Archive all read would take; absent from an older golemd, and Mobile then asks with "up to".
+              ...(Array.isArray(body.archivable) ? { archivable: body.archivable.filter(Number.isInteger) } : {}),
             }
           : {};
         return { ...(body.voice === true ? { voice: true } : {}), golemId: typeof body.golemId === "string" ? body.golemId : null, entries: body.entries.filter(entry), last: body.last ?? null, ...threads };
