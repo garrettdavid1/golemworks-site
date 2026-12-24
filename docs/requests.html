@@ -31,6 +31,48 @@
 </ol>
 <p>Ten a day per account. A computer that is not paired with a hub has no one to send to: pair it under Settings &gt; Account.</p>
 <p>If the page says requests are not turned on yet, the person who runs your hub has not set them up (below). Tell them directly.</p>
+<h2>See what became of it</h2>
+<p>&quot;Your requests&quot; is under the form, on the desktop and on Mobile. It lists what your account sent, newest first, each with where it stands, any note for you, and the release it arrived in. It shows ten at a time, with Previous and Next under them. Nobody else sees your list, and you never see anyone else's.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>It says</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New</td>
+<td>Not looked at yet, or waiting for a decision.</td>
+</tr>
+<tr>
+<td>Planned</td>
+<td>It will be done.</td>
+</tr>
+<tr>
+<td>In progress</td>
+<td>Being worked on, or finished and waiting for a release.</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>The release named beside it is out.</td>
+</tr>
+<tr>
+<td>Not planned</td>
+<td>It will not be done. The note says why.</td>
+</tr>
+<tr>
+<td>Answered</td>
+<td>The note is the answer.</td>
+</tr>
+<tr>
+<td>Same as another request</td>
+<td>Someone asked for the same thing. A line says where the other one stands, and its release once it is out.</td>
+</tr>
+</tbody>
+</table></div>
+<p>You get one notification when it is planned or in progress, and one when it is done, not planned or answered. For one that is the same as another request, you get one when the other is done. It gives the number and the status, never your words. On your phone it comes with your other notifications; on the desktop, turn it off in Settings with &quot;Desktop alert: news of feedback you sent&quot;.</p>
+<p>A new status can take a few minutes to show.</p>
 <h2>What is sent</h2>
 <p>What you typed goes to them as you wrote it. It is not sealed, and the form says so. With it go the app build, the hub's version, your browser and system, the screen you were last on, and a reference to your account (not your name).</p>
 <p>Nothing from your chats, files, tasks, golems or artifacts is included.</p>
@@ -59,8 +101,20 @@
 <td>What the reporter wrote, what was attached, and the triage so far.</td>
 </tr>
 <tr>
+<td><code>gw requests triage 12 --plan --reason &quot;...&quot;</code></td>
+<td>Triaged: the sender reads Planned.</td>
+</tr>
+<tr>
 <td><code>gw requests triage 12 --fix --reason &quot;...&quot;</code></td>
-<td>In progress. A fix's pull request says &quot;Fixes #12&quot;, so the merge closes it and the next list marks it Fixed.</td>
+<td>In progress. A fix's pull request says &quot;Fixes #12&quot;, so the merge closes it. The sender still reads In progress until you name the release.</td>
+</tr>
+<tr>
+<td><code>gw requests released</code></td>
+<td>The merged ones waiting for a release, with their pull requests.</td>
+</tr>
+<tr>
+<td><code>gw requests released 12 --in 0.2.0 --to-reporter &quot;...&quot;</code></td>
+<td>Fixed: the sender reads &quot;Done in 0.2.0&quot; and is told. Run it once that release is live, with every part of the fix in it.</td>
 </tr>
 <tr>
 <td><code>gw requests triage 12 --ask --reason &quot;...&quot;</code></td>
@@ -71,22 +125,22 @@
 <td>Answered and closed. Questions only.</td>
 </tr>
 <tr>
-<td><code>gw requests triage 12 --close --reason &quot;...&quot;</code></td>
+<td><code>gw requests triage 12 --close --to-reporter &quot;...&quot; --reason &quot;...&quot;</code></td>
 <td>Won't fix and closed, with one line in Chat.</td>
 </tr>
 <tr>
-<td><code>gw requests triage 12 --dup 9 --reason &quot;...&quot;</code></td>
-<td>Duplicate of #9 and closed, with one line in Chat.</td>
+<td><code>gw requests triage 12 --dup 9 --to-reporter &quot;...&quot; --reason &quot;...&quot;</code></td>
+<td>Duplicate of #9 and closed, with one line in Chat. #9 must be a request too: the sender follows its status and release, and is told when it is done, without seeing its number or words.</td>
 </tr>
 <tr>
-<td><code>gw requests triage 12 --fixed --in 0.1.0-abc1234 --reason &quot;...&quot;</code></td>
-<td>Fixed and closed; the reporter sees &quot;Fixed in 0.1.0-abc1234&quot;.</td>
+<td><code>gw requests triage 12 --fixed --in 0.2.0 --to-reporter &quot;...&quot; --reason &quot;...&quot;</code></td>
+<td>Fixed and closed, for one that release already has.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Every outcome needs a reason. <code>--to-reporter</code> is the part the reporter may see. <code>--type question</code> changes the type first.</p>
+<p>Every outcome needs a reason. <code>--to-reporter</code> is the only part the sender reads, in Your requests, and every outcome that closes a request needs it. Write it for them: plain words, no names, nothing from another request. <code>--type question</code> changes the type first.</p>
 <p>The statuses are New, Triaged, In progress, Needs review, Fixed, Won't fix, Duplicate and Answered. Each is a <code>status:</code> label on the issue and the Request status on the Project; the hub reads the labels, so its token never needs the Project.</p>
-<p>Who settles what: your Overlord fixes bugs and answers questions. Ideas, fixes that change what people see, and anything large come to you with <code>--ask</code> (reporters see Needs review, never a name). A security bug comes to you at once.</p>
+<p>Who settles what: your Overlord fixes bugs and answers questions. Ideas, fixes that change what people see, and anything large come to you with <code>--ask</code> (the sender still reads New). A security bug comes to you at once.</p>
     <p><a href="/docs/">All topics</a></p>
   </main>
   <footer><span>Golemworks is an independent product. It runs Claude Code, which is made by Anthropic; it is not made or endorsed by Anthropic.</span><span>Ambergate Software LLC · <a href="/docs/terms.html">Terms</a> · <a href="mailto:support@golemworks.app">support@golemworks.app</a></span></footer>

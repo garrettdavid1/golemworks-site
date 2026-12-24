@@ -56,6 +56,26 @@
 <td>Do the one step on the card, on this computer. Golemworks checks again every 5 minutes and removes the card by itself; <code>gw doctor --fix</code> checks at once</td>
 </tr>
 <tr>
+<td>A card says Pair this computer again</td>
+<td>This computer was removed from your Mobile account. Open Settings &gt; Mobile here and enter a new code from Mobile. If you removed it on purpose, press Dismiss</td>
+</tr>
+<tr>
+<td>A card says Can't reach Golemworks online</td>
+<td>Check this computer's internet connection. Your golems keep working; Mobile is out of date until the link is back. Golemworks keeps trying and removes the card by itself</td>
+</tr>
+<tr>
+<td>A card says This computer isn't approved yet</td>
+<td>The request ran out twice, 10 minutes each. With Mobile at hand, open Settings &gt; Mobile on this computer, press Try again, and check that both screens show the same code. If you don't want to approve it, press Dismiss</td>
+</tr>
+<tr>
+<td>A card says Restart Golemworks</td>
+<td>Golems keep working, but the next restart interrupts them. When they are between turns, open Settings &gt; golemd and press Restart golemd</td>
+</tr>
+<tr>
+<td>A card says Reinstall plugins</td>
+<td>The card names the plugin whose files are gone. Open Settings &gt; Plugins and press Update next to it. For golemworks-core, install Golemworks again</td>
+</tr>
+<tr>
 <td>You turned on the walk helper, and now golemd's log keeps naming it, or a <code>gw</code> command is refused because golemd could not tell which program sent it</td>
 <td>Run <code>gw settings --walk-helper off</code> in a terminal outside Golemworks: golemd stops its PowerShell helper and finds the program the slower way, as before. It is off until you turn it on with <code>gw settings --walk-helper on</code>. Only you can change it; a golem cannot</td>
 </tr>
@@ -200,7 +220,7 @@
 </tr>
 <tr>
 <td>A golem's worktree lost its node_modules</td>
-<td>Its pull request was merged and the golem sat idle for 30 minutes, so Golemworks freed that disk space. The files you changed are still there. Run <code>gw worktree add &lt;name&gt;</code> again to reinstall. <code>gw worktree free-merged &lt;golem&gt;</code> frees them right away</td>
+<td>Its pull request was merged and the golem sat idle for 30 minutes or parked for 24 hours, so Golemworks freed that disk space. The files you changed are still there. Run <code>gw worktree add &lt;name&gt;</code> again to reinstall. <code>gw worktree free-merged &lt;golem&gt;</code> frees them right away</td>
 </tr>
 <tr>
 <td>A Claude pane opened by hand, by a script or a golem, is refused with &quot;only the operator opens a Claude pane by hand&quot;</td>

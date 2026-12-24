@@ -8,7 +8,7 @@ Each thing below has one switch. Use whichever is closer:
 - **Terminal:** `gw settings <switch> off` turns it off and `gw settings <switch> on` turns it back on. `gw settings automatic` lists every switch with its state.
 
 A change applies at once, except where the table says it takes effect when golemd next starts (`gw restart`).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (`golem-marker`, `merge-head-check`, `post-merge-watch` and the seven guards, `ask-guard` to `env-guard`), the two that decide how golems' PRs are graded (`pr-quality-judge`, `pr-quality-background`), `stats`, which measures golems' work, `hub-machine-hours`, which sends this computer's figures off it, and `repo-nightly`, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, `auto-update` is switched in Settings > Account (with Windows Hello or Touch ID) or in Mobile.
+You or the Overlord flip these switches. Only you flip the switches that guard golems (`golem-marker`, `merge-head-check`, `post-merge-watch`, the seven guards, `ask-guard` to `env-guard`, and `pages-account`), the two that decide how golems' PRs are graded (`pr-quality-judge`, `pr-quality-background`), `stats`, which measures golems' work, `hub-machine-hours`, which sends this computer's figures off it, and `repo-nightly`, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, `auto-update` is switched in Settings > Account (with Windows Hello or Touch ID) or in Mobile.
 
 ## Switches in Settings
 
@@ -16,7 +16,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | --- | --- | --- | --- |
 | `auto-close` | Closes a golem whose status says done once it has been quiet for 10 minutes. The box takes minutes: 0 is off. | General | On |
 | `watcher-done-check` | Marks a watcher golem done when its PR is merged or closed; its PR is read every 5 minutes. Works only while `auto-close` is on. | General | Off |
-| `free-merged-modules` | Deletes node_modules in worktrees whose pull request GitHub shows as squash merged, after a golem is idle 30 minutes. A worktree with newer commits, uncommitted changes or new files is left alone. Your code stays. | General | On |
+| `free-merged-modules` | Deletes node_modules in worktrees whose pull request GitHub shows as squash merged, after a golem is idle 30 minutes or parked 24 hours. A parked golem is told when it resumes. A worktree with newer commits, uncommitted changes or new files is left alone. Your code stays. | General | On |
 | `token-saving` | Launches golems on a cheaper model and effort, and nudges idle golems hourly. | General | Off |
 | `walkthroughs` | Golems publish a walkthrough page for each PR they open; PR states are read every 5 minutes. | General | On |
 | `context-reset` | Compacts a golem's conversation once it passes 20% of its context window, when its turn ends. Applies to golems launched after you change it; `gw context-reset off --running` stops it in running golems too. | AI accounts > Claude | On |
@@ -49,6 +49,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `git-guard` | Stops a commit that adds conflict markers; in Golemworks' own repos, also a commit with a session trailer, and a push with lint errors. Each git commit or push a golem or the Overlord runs. | AI accounts > Claude | On |
 | `heredoc-guard` | Stops an unquoted heredoc that writes files and holds a backslash, which the shell would change. Each shell command a golem or the Overlord runs. | AI accounts > Claude | On |
 | `env-guard` | Stops a command that would print every environment variable, or a file known to hold keys, and says how to list names only. Each shell command a golem or the Overlord runs. | AI accounts > Claude | On |
+| `pages-account` | Stops a golem on another Claude account from publishing a page itself, and has it hand the page to the account you picked for pages; with none picked it stops nothing. Uses a little of that account's usage per page. Each page a golem publishes, with more than one Claude account. | AI accounts > Claude | On |
 | `empty-tab-cleanup` | Drops a tab from Board > Other Tabs once none of its panes exist any more. | General | On |
 | `park-over-cap` | Parks a working golem at the end of its turn once its workspace has been over its cap for 5 minutes, checked every 15 seconds. Launches queued for room keep waiting either way. | Workspaces | On |
 | `stale-status-note` | Tells the Overlord, and the golem itself, when a golem's status says working but it has been idle 10 minutes with no background job, or it has a brief and no status. The Board flags it either way. Checked every minute. | Overlord | On |
@@ -65,7 +66,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `tab-cleanup` | The Chrome extension closes walkthrough tabs and tabs closed golems left open. | Browser | On |
 | `machine-samples` | Samples CPU and memory every 60 seconds for Stats and the heavy-job limit. Takes effect when golemd next starts. | golemd | On |
 | `setup-check` | Checks that Claude Code is installed and signed in, Git is there, the Overlord runs, setup was finished, and the data folder can be written and has 2 GB free, 20 seconds after start and every 5 minutes; each problem it can't fix is a Waiting on you card. Takes effect when golemd next starts. | golemd | On |
-| `setup-fix` | When the setup check finds Claude Code or Git missing on a Mac or Linux, looks again in your terminal's PATH and where Claude Code installs, at most 3 times an hour. | golemd | On |
+| `setup-fix` | When the setup check finds a problem it can fix, fixes it: looks again for Claude Code and Git in your terminal's PATH (Mac and Linux), reconnects to Golemworks online, asks once more for an approval that ran out, starts the terminal broker, or puts missing plugin files back. At most 3 times an hour each. | golemd | On |
 | `exit-loops` | Resumes the Overlord when its Claude exits, up to 3 times in 15 minutes, and starts a fresh one once if it never takes its first message. A golem that exits 3 times in 30 minutes after automatic starts is left down with a Needs you. | golemd | On |
 | `stop-runaways` | Stops a process a golem started that keeps a CPU core busy for minutes with no output. Takes effect when golemd next starts. | golemd | On |
 | `content-packs` | Downloads newer flows, skills and the Overlord's charter from the hub, 30 seconds after start and every 6 hours. Takes effect when golemd next starts. | golemd | On in an installed app |

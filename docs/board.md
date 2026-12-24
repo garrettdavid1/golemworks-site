@@ -84,7 +84,7 @@ Lower down are "Pause all golems", "Launch Golem" (the arrow beside it offers a 
 
 Artifacts lists the Claude Artifact pages golems published and the Markdown reports they wrote, newest first. A page opens at its link; a Markdown file opens read only beside the list.
 
-With more than one Claude account, each Claude Artifact page shows the account it was published from in a small chip beside its title, such as "Work". A page opens only for that account, so switch claude.ai to it first. The same chip follows the page's link in Chat and Waiting on you, on the desktop and in Mobile. A link Golemworks did not see a golem publish has no chip.
+With more than one Claude account, each Claude Artifact page shows the account it was published from in a small chip beside its title, such as "Work". A page opens only for that account. To rarely need to switch, pick one account that pages come from (see "Plans and Claude accounts"). The same chip follows the page's link in Chat and Waiting on you, on the desktop and in Mobile. A link Golemworks did not see a golem publish has no chip.
 
 Press "Pin" on one to keep it in a Pinned section at the top of the page, in the order you pinned them. "Unpin" puts it back in the list below. Pins stay after a restart and are the same on Mobile's Artifacts page, where each pinned one also names its computer. Search and the filters apply to pinned ones too, and a pinned match stays in the Pinned section. A deleted artifact leaves the Pinned section. From a terminal: `gw artifacts pin <id>` and `gw artifacts unpin <id>` (`gw artifacts list` shows the ids and marks pinned ones).
 

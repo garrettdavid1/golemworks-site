@@ -22,7 +22,7 @@
 <li><strong>Terminal:</strong> <code>gw settings &lt;switch&gt; off</code> turns it off and <code>gw settings &lt;switch&gt; on</code> turns it back on. <code>gw settings automatic</code> lists every switch with its state.</li>
 </ul>
 <p>A change applies at once, except where the table says it takes effect when golemd next starts (<code>gw restart</code>).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code> and the seven guards, <code>ask-guard</code> to <code>env-guard</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, and <code>repo-nightly</code>, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
+You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, and <code>pages-account</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, and <code>repo-nightly</code>, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
 <h2>Switches in Settings</h2>
 <div class="table"><table>
 <thead>
@@ -48,7 +48,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>free-merged-modules</code></td>
-<td>Deletes node_modules in worktrees whose pull request GitHub shows as squash merged, after a golem is idle 30 minutes. A worktree with newer commits, uncommitted changes or new files is left alone. Your code stays.</td>
+<td>Deletes node_modules in worktrees whose pull request GitHub shows as squash merged, after a golem is idle 30 minutes or parked 24 hours. A parked golem is told when it resumes. A worktree with newer commits, uncommitted changes or new files is left alone. Your code stays.</td>
 <td>General</td>
 <td>On</td>
 </tr>
@@ -245,6 +245,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <td>On</td>
 </tr>
 <tr>
+<td><code>pages-account</code></td>
+<td>Stops a golem on another Claude account from publishing a page itself, and has it hand the page to the account you picked for pages; with none picked it stops nothing. Uses a little of that account's usage per page. Each page a golem publishes, with more than one Claude account.</td>
+<td>AI accounts &gt; Claude</td>
+<td>On</td>
+</tr>
+<tr>
 <td><code>empty-tab-cleanup</code></td>
 <td>Drops a tab from Board &gt; Other Tabs once none of its panes exist any more.</td>
 <td>General</td>
@@ -342,7 +348,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>setup-fix</code></td>
-<td>When the setup check finds Claude Code or Git missing on a Mac or Linux, looks again in your terminal's PATH and where Claude Code installs, at most 3 times an hour.</td>
+<td>When the setup check finds a problem it can fix, fixes it: looks again for Claude Code and Git in your terminal's PATH (Mac and Linux), reconnects to Golemworks online, asks once more for an approval that ran out, starts the terminal broker, or puts missing plugin files back. At most 3 times an hour each.</td>
 <td>golemd</td>
 <td>On</td>
 </tr>

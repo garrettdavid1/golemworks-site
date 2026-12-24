@@ -14,7 +14,7 @@ The bottom of the sidebar shows bars for your plan and your computer.
 
 The mark on a plan bar is the even pace: where you would be if you spread use evenly. A bar turns amber when you are ahead of it and red at 95%. The numbers come from your golems, so a bar can be empty until a golem has replied. `gw usage` prints plan usage.
 
-With more than one Claude account, the bars sit under "Accounts". Click it to show one line per account: its name, a small bar and the percent. Click it again for every bar. Golemworks remembers your choice. A line shows the week. With the 5-hour window turned on in Settings, it shows that one instead, marked "5h", when it needs your attention more. Amber and red show there too. Point at a line for the full name and the exact numbers.
+With more than one Claude account, the bars sit under "Accounts". Click it to show one line per account: its name, a small bar with the same even pace mark, and the percent. Click it again for every bar. Golemworks remembers your choice. A line shows the week. With the 5-hour window turned on in Settings, it shows that one instead, marked "5h", when it needs your attention more. Amber and red show there too. Point at a line for the full name and the exact numbers.
 
 An account no golem has used for 15 minutes is one gray line, also with "Accounts" open. It stays red when the account is at its limit. A "–" means nothing has been read since its week reset.
 
@@ -60,7 +60,17 @@ Tick "Automatic" on that rule (or add `--auto` to `gw account failover`) to skip
 
 Golemworks' own Claude calls (Chat thread titles, pull request scores, the after-merge follow-up checks and the Stats fix search) run on the account new launches start on, so they follow the override and an automatic rule too. When no account can take work, they stop with that reason in the log instead of guessing. `gw settings --background-calls-follow-launch off` puts them back on the Overlord's account or your default account, with no failover; `on` undoes it.
 
-A Claude Artifact page a golem publishes opens only for the account that golem ran on. Its link carries that account's name in a small chip, in Artifacts, Chat and Waiting on you, on the desktop and in Mobile, so you know which account to switch claude.ai to. A golem moved to another account keeps the chip it had on pages it published before the move.
+A Claude Artifact page opens only for the account that published it. Pick one account under "Publish pages from" (`gw account pages <name>`), and golems on your other accounts hand their pages to it, so every link opens in the browser signed in to it. Until you pick one, each golem publishes from its own account; `gw account pages none` goes back to that. List the workspaces to keep out first. Each page handed over uses a little of that account's usage. An update keeps the page's link.
+
+| Pages that stay on the account that made them | Why |
+|---|---|
+| Pages made on an employer account or a company plan, or in a workspace that belongs to one | They never mix with your other accounts |
+| Pages made in a workspace you list under "Keep pages where they are for" (`gw account pages --stay <workspace>`) | You said so |
+| Pages made while the picked account is off, signed out or out of usage | The golem publishes from its own account and says so, so the page can be copied later |
+
+A page that shows a password, a key or someone's private records is refused, and the golem is told why. To let golems publish from their own accounts again, turn off `pages-account` (see "What runs by itself").
+
+A page's link carries that account's name in a small chip, in Artifacts, Chat and Waiting on you, on the desktop and in Mobile, so you know which account to switch claude.ai to. A golem moved to another account keeps the chip it had on pages it published before the move.
 
 Check two settings on each account:
 

@@ -38,6 +38,7 @@
 </tbody>
 </table></div>
 <p>Check with <code>gw status</code>.</p>
+<p>When a golem resumes or moves to another account, it gets one message listing the <code>gw slot run</code> jobs its old session had: which are gone, with their commands, and which still run. It names up to 10 and counts the rest. Golemworks never restarts them; the golem queues again what it still needs. Values a command sets in its environment are hidden.</p>
 <p>When a golem resumes and the <code>slots.endOnResume</code> setting is on (it ships off), golemd ends any test run its old session left going, so the run no longer holds a heavy slot or blocks a new one, and tells the golem which runs it ended so it reruns only those.</p>
 <h2>Restart</h2>
 <p>In the app, open Settings &gt; golemd and press &quot;Restart golemd&quot;. It shows what each golem is doing first. Or run <code>gw restart</code> in a terminal.</p>

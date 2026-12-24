@@ -42,3 +42,4 @@
 - [Stats](https://golemworks.app/docs/stats.md): How your golems' work went over time, from this computer's own records, and how to stop collecting it.
 - [Memory and lessons](https://golemworks.app/docs/memory.md): Where golems keep what they know, how they save lessons for the next golem, and how you approve what is kept.
 - [Merging safely](https://golemworks.app/docs/merging-safely.md): Run your repos' tests every night, so you know the main branch still works.
+- [Sounds when you are needed](https://golemworks.app/docs/sounds.md): Hear when the Overlord asks you something or new work needs you, with sounds you pick or upload.
