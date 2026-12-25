@@ -1082,3 +1082,9 @@ a.task-email { display: inline-flex; align-items: center; min-height: 36px; padd
 .priority-lift input, .priority-max input { width: 4.5em; min-height: 44px; }
 .priority-max input { margin: 0 6px; }
 .priority-lift button { min-width: 44px; min-height: 44px; margin-left: auto; }
+/* Settings > Account: Remove's passkey choice, and the steps for a lost phone beside Start over. */
+.check-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.check-row input { flex: none; width: 20px; height: 20px; }
+.lost-steps > summary { min-height: 36px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
+.lost-steps ol { margin: 4px 0 8px; padding-left: 20px; font-size: 0.8125rem; }
+.lost-steps li + li { margin-top: 6px; }

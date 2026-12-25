@@ -3920,7 +3920,7 @@
     if (part === "install") return !DESKTOP && (downloads?.installable.windows || downloads?.installable.mac) ? [h("h2", { class: "group", id: "install", "data-tour": "install" }, "Install on a computer"), installPanel()] : [];
     if (part === "link") return link && link.workshops.length > 1 ? group("Workshop link", linkPanel()) : [];
     if (part === "voice") return voices ? [h("div", { class: "panel stack" }, [voiceRow()])] : [];
-    if (part === "device") return group(DESKTOP ? "Passkeys" : "This device", phonePanel());
+    if (part === "device") return group("Passkeys", phonePanel());
     if (part === "services") return services?.length ? group("Services", servicesPanel()) : [];
     // The operator's Admin: every account, ban and unban, and the log of them (README "Banning an account").
     if (part === "accounts") return operator ? group("Accounts", accountsPanel()) : [];
@@ -4964,15 +4964,19 @@
     if (DESKTOP) panel.append(themeRow());
     if (passkeys) {
       const signing = passkeys.filter((p) => !p.pending).length;
+      // approved and here come from the hub: whether one of Your devices signs in with it, and whether this page did.
+      const unclaimed = passkeys.some((p) => !p.pending && p.approved === false && !p.here);
       panel.append(h("ul", { class: "list" }, passkeys.map((p) => h("li", {}, [
         h("div", { class: "grow" }, [
           h("span", { class: "rank-name" }, p.name),
-          h("span", { class: "note" }, p.pending ? `Waiting for approval · code ${p.pending.code}` : `Passkey · ${p.lastUsedAt ? `used ${ago(p.lastUsedAt)}` : `added ${new Date(p.createdAt).toLocaleDateString()}`}`),
+          h("span", { class: "note" }, p.pending ? `Waiting for approval · code ${p.pending.code}` : `Passkey · ${p.lastUsedAt ? `used ${ago(p.lastUsedAt)}` : `added ${new Date(p.createdAt).toLocaleDateString()}`}${p.here ? " · signed in here" : ""}${p.approved === false ? " · no approved device" : ""}`),
         ]),
         // Approving a computer is the phone's: only if that computer shows the same code.
         p.pending && !DESKTOP ? h("button", { type: "button", class: "small primary", busy: { label: "Approving…", key: `passkey:${p.id}` }, onclick: () => approvePasskey(p) }, "Approve") : null,
-        p.pending || signing > 1 ? h("button", { type: "button", class: "small danger", busy: { label: p.pending ? "Refusing…" : "Removing…", key: `passkey:${p.id}` }, onclick: () => removePasskey(p) }, p.pending ? "Refuse" : "Remove") : null,
+        p.pending || (signing > 1 && !p.here) ? h("button", { type: "button", class: "small danger", busy: { label: p.pending ? "Refusing…" : "Removing…", key: `passkey:${p.id}` }, onclick: () => removePasskey(p) }, p.pending ? "Refuse" : "Remove") : null,
       ]))));
+      if (unclaimed) panel.append(h("p", { class: "note" }, `No approved device: nothing in Your devices uses that passkey, but it can still sign in. Remove any you don't know or no longer need.${passkeys.some((p) => p.desktop && p.approved === false) ? " A computer's own passkey is always marked." : ""}`));
+      if (signing > 1 && passkeys.some((p) => p.here)) panel.append(h("p", { class: "note" }, "To remove the passkey you signed in here with, sign in with another passkey and remove it there."));
     }
     if (invite && Date.parse(invite.expiresAt) > Date.now()) {
       panel.append(linkRow(invite, `Invite link for another device${invite.copied ? ", copied" : ""}: one use, until ${new Date(invite.expiresAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}`, "Invite link copied."));
@@ -4992,7 +4996,7 @@
     const said = typeof Enroll !== "undefined" ? Enroll.status(feed?.encryption, { phone: !DESKTOP && Boolean(enroll) }) : null;
     // Encryption devices are the phone's (public/enroll.js): remove a lost one, or reset when all are lost.
     const required = feed?.encryption?.state === "required";
-    const devices = !DESKTOP ? enroll?.panel(render, { label: !required }) : null;
+    const devices = !DESKTOP ? enroll?.panel(() => refreshLists().then(render), { label: !required }) : null;
     // Required: only the devices list; Require, Stop requiring, Delete and the steps are for an older account not yet required.
     if (required) {
       // Copies the hub held from before encryption stay deletable, in plain words (a phone's own passkey and Face ID, as before).
@@ -5188,7 +5192,7 @@
   }
 
   async function removePasskey(p) {
-    if (!confirm(`Remove the passkey "${p.name}"?`)) return;
+    if (!confirm(p.pending ? `Refuse the passkey "${p.name}"?` : `Remove the passkey "${p.name}"? Every device that signs in with it is signed out.`)) return;
     try {
       await withFaceId(() => api("DELETE", `/api/passkeys/${encodeURIComponent(p.id)}`));
     } catch (error) {
@@ -5268,6 +5272,16 @@
 
   // ---------- sign in ----------
 
+  /** Add a passkey was refused: this device's password manager holds one of the account's, and keeps one per account. */
+  function alreadyHeld() {
+    showSheet([
+      h("h2", { id: "sheet-title" }, "This device already has a passkey"),
+      h("p", {}, "Its password manager holds a passkey for your account and can't save a second one."),
+      h("p", { class: "note" }, "If the device that passkey came from is lost, take that device off your password manager, then contact Golemworks."),
+      h("div", { class: "row" }, [h("button", { type: "button", onclick: closeSheet }, "Close")]),
+    ]);
+  }
+
   /** A sign-up, setup or invite link in the address (#signup=..., #setup=... or #invite=...): what lets this device add its first passkey. */
   function linkGrant() {
     const params = new URLSearchParams(location.hash.replace(/^#/, ""));
@@ -5310,10 +5324,16 @@
         return toast(signedUp ? "Your account is ready. Next, set up your computer." : "Passkey added.");
       }
       toast("Passkey added.");
+      // This device's notifications go with the passkey it signs in with now, not the one that may be removed next.
+      if (!DESKTOP) void syncPush();
       await refreshLists();
     } catch (error) {
       // On the sign-in card, its error box; elsewhere (Settings), a toast. Once the passkey is made, what fails is loading the account: its words as they are, and no passkey line for the desktop log.
       if (made) signInProblem(error?.message || String(error));
+      else if (!grant && !DESKTOP && error?.code === "ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED") {
+        passkeyTurnEnd(turn);
+        alreadyHeld();
+      }
       else passkeyTurnEnd(turn, error, "add");
     }
     render();

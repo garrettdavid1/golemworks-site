@@ -132,14 +132,15 @@
     /** The id Remove takes for a device that is approved: its own, or while it asks again the record it keeps; else null. */
     const approvedId = (d) => (d.state === "active" ? d.id : d.replaces || null);
 
-    /** Remove a lost device (Face ID through send), then make the next epoch so it cannot read anything written after. */
-    async function remove(id, send = (request) => request()) {
+    /** Remove a lost device (Face ID through send), then make the next epoch so it cannot read anything written after. passkey: the one it signs in with goes in the same request; the view's passkeyRemoved says whether it did. */
+    async function remove(id, send = (request) => request(), { passkey = false } = {}) {
       const listed = () => others().some((d) => d.id === id || d.replaces === id);
       if (!listed()) throw new Error("that device is no longer listed");
-      state = await send(() => api("POST", `/api/devices/${encodeURIComponent(id)}/remove`));
+      state = await send(() => api("POST", `/api/devices/${encodeURIComponent(id)}/remove`, passkey ? { passkey: "remove" } : undefined));
+      const passkeyRemoved = state.passkeyRemoved === true;
       if (listed()) throw new Error("it was not removed: the hub still lists it. Try again.");
       if (state.rotationDue && mine()?.state === "active") await rotate();
-      return view();
+      return { ...view(), passkeyRemoved };
     }
 
     /** Everything lost: the hub drops every device and stored ciphertext (Face ID through send); this phone forgets its keys and makes a new one, and every other device enrolls again. */
@@ -188,7 +189,7 @@
         // The device to act on: one this phone took on first, else the first still waiting for a Start.
         next: waiting.find((d) => d.mineToConfirm) || waiting.find((d) => d.state === "committed") || null,
         // Settings' list: every device with the key, one asking again included; a phone that holds it may remove any other.
-        devices: state.devices.filter(approvedId).map((d) => ({ id: approvedId(d), asking: d.state !== "active", kind: d.kind, name: d.name, mine: d.mine, epoch: d.epoch, lastSeenAt: d.lastSeenAt || null, signedInAt: d.signedInAt || null, removable: holdsKey && !d.mine })),
+        devices: state.devices.filter(approvedId).map((d) => ({ id: approvedId(d), asking: d.state !== "active", kind: d.kind, name: d.name, mine: d.mine, passkey: d.passkey || null, epoch: d.epoch, lastSeenAt: d.lastSeenAt || null, signedInAt: d.signedInAt || null, removable: holdsKey && !d.mine })),
         epoch: state.epoch,
       };
     }
@@ -298,6 +299,7 @@
     let again = false;
     let lastError = "";
     let acting = 0;
+    let lostOpen = false; // the lost-device steps, open across the page's redraws
     // Devices this phone sent the key to: each says Approved once the hub lists it as holding the key, not before.
     const sentKey = new Map();
 
@@ -433,8 +435,8 @@
       const done = (text) => (toast?.(text), after());
       const fail = (error) => (toast?.(error.message, true), after());
       const removeOne = (d) => {
-        const what = d.kind === "workshop" ? `the computer "${d.name}" (it is unpaired and must be paired again)` : `"${d.name}"`;
-        if (!confirm(`Remove ${what}? It keeps what it already saw, but can't read anything new.`)) return;
+        if (d.kind !== "workshop") return removeSheet(d, { done, fail });
+        if (!confirm(`Remove the computer "${d.name}" (it is unpaired and must be paired again)? It keeps what it already saw, but can't read anything new.`)) return;
         return enrollment.remove(d.id, withFaceId).then(() => done(`Removed "${d.name}"`), fail);
       };
       const resetAll = () => {
@@ -448,7 +450,34 @@
           d.removable ? h("button", { type: "button", class: "small danger", busy: { label: "Removing…", key: `device:${d.id}` }, onclick: () => removeOne(d) }, "Remove") : null,
         ]))),
         h("div", { class: "row" }, [h("span", { class: "note grow" }, "Lost all your devices?"), h("button", { type: "button", class: "small danger", busy: { label: "Starting over…", key: "devices-reset" }, onclick: resetAll }, "Start over")]),
+        h("details", { class: "lost-steps", open: lostOpen, ontoggle: (event) => (lostOpen = event.target.open) }, [
+          h("summary", {}, "Lost your only approved device?"),
+          h("ol", {}, LOST_STEPS.map((step) => h("li", {}, step))),
+          h("p", { class: "note" }, "No passkey on any device you still have? Contact Golemworks."),
+        ]),
       ]);
+    }
+
+    /** Remove for a phone: its passkey goes too unless the person keeps it, and the note says what each choice leaves the phone able to do. One that must stay (the asker's own, or the last) says how to end it: never by adding one here, where the password manager holds it already and refuses. */
+    function removeSheet(d, { done, fail }) {
+      const words = removeWords(d);
+      const box = words.choice ? h("input", { type: "checkbox", checked: true, "data-remove-passkey": true, onchange: () => (note.textContent = box.checked ? words.gone : words.kept) }) : null;
+      const note = h("p", { class: "note" }, words.choice ? words.gone : words.kept);
+      const removeNow = () => {
+        const passkey = Boolean(box?.checked);
+        const over = (then) => (value) => (closeSheet(), then(value));
+        return enrollment.remove(d.id, withFaceId, { passkey }).then(
+          over((after) => (passkey && !after.passkeyRemoved ? fail(new Error(`Removed "${d.name}", but not its passkey: remove that under Passkeys`)) : done(`Removed "${d.name}"${passkey ? " and its passkey" : ""}`))),
+          over(fail),
+        );
+      };
+      showSheet([
+        h("h2", { id: "sheet-title" }, `Remove "${d.name}"?`),
+        h("p", {}, "It keeps what it already saw, but can't read anything new."),
+        box ? h("label", { class: "check-row" }, [box, h("span", {}, "Also remove the passkey it signs in with")]) : null,
+        words.kept ? note : null,
+        row(h("button", { type: "button", onclick: closeSheet }, "Cancel"), h("button", { type: "button", class: "danger", busy: { label: "Removing…", key: `device:${d.id}` }, onclick: removeNow }, "Remove")),
+      ].filter(Boolean));
     }
     // view: Settings' steps and the banner read where enrollment stands; reopen: the banner's Continue shows the current step's sheet again.
     return { refresh, panel, view: () => enrollment?.view() || null, reopen: () => ((shown = ""), refresh()) };
@@ -464,8 +493,24 @@
     return new Date(iso).toLocaleDateString([], { month: "short", day: "numeric" });
   }
 
+  /** Remove's words for a phone's passkey (its `passkey` in the hub's list): choice, whether it may go; gone and kept, what the phone can do after each. No words when it has none left, or a hub that does not say. */
+  function removeWords({ name, passkey }) {
+    const can = `"${name}" can still sign in. From there it can start your account over, which ends every approval and clears what the hub keeps, and it can remove your passkeys.`;
+    if (passkey === "yes") return { choice: true, gone: "It is signed out and can't sign in with that passkey again. If another of your devices uses the same passkey, it is signed out too: sign in there with another passkey, or if it has none, use Invite a device.", kept: `The passkey stays: ${can}` };
+    if (passkey === "here" || passkey === "last") return { choice: false, gone: "", kept: `Its passkey stays, because ${passkey === "here" ? "you signed in here with the same one" : "it is the only one on your account"}: ${can}${passkey === "here" ? " To remove it too, sign in with another passkey and remove it there. No other passkey?" : ""} Take "${name}" off your password manager, then contact Golemworks.` };
+    return { choice: false, gone: "", kept: "" };
+  }
+
+  // The order that gets an account back from one new phone (the guide's "Lost phone" has the same steps).
+  const LOST_STEPS = [
+    "Sign in to Mobile on your new device with a passkey the lost device doesn't have. If your only one came along through your password manager, stop here: take the lost device off that password manager, then contact Golemworks.",
+    "Under Passkeys, remove the lost device's passkey. The lost device is signed out.",
+    "Press Start over. What the hub keeps is cleared, and a task made only on Mobile is lost. Your computers keep theirs.",
+    "Approve each computer again, checking that both codes match.",
+  ];
+
   // What Start over loses, plainly: only what this account's devices could read goes; tasks come back from a computer.
-  const START_OVER = "Start over? Your hub forgets every device and what only they could read: the feed, history and messages it holds. Tasks come back from your computers once one is approved again. Then approve each computer and Mobile device again, checking the code matches on both screens.";
+  const START_OVER = "Start over? Your hub forgets every device and what only they could read: the feed, history and messages it holds. Tasks come back from your computers once one is approved again; a task made only on Mobile is lost. Then approve each computer and Mobile device again, checking the code matches on both screens.";
 
   const longDay = (iso) => new Date(iso).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
 

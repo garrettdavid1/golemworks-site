@@ -216,7 +216,7 @@
     return [
       h("p", {}, "Do this on the first day, so a lost phone does not lock you out. There is no password or email reset."),
       h("ol", { class: "panel start-list" }, [
-        item(h, "Another phone or tablet", "In Mobile, under Settings > Account > This device, press \"Invite a device\" and open the link on the other device. The link works once."),
+        item(h, "Another phone or tablet", "In Mobile, under Settings > Account > Passkeys, press \"Invite a device\" and open the link on the other device. The link works once."),
         item(h, "Your computer", "After pairing it, open Settings > Account in Golemworks. Press \"Add this computer\" if it is offered, then approve it in Mobile."),
       ]),
       h("div", { class: "row" }, [h("button", { type: "button", class: "small", onclick: () => ctx.open("#settings/account") }, "Open Settings > Account")]),
