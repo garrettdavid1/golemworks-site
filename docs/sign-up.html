@@ -53,7 +53,7 @@
 <tbody>
 <tr>
 <td>Another phone or tablet</td>
-<td>In Mobile, under Settings &gt; Account &gt; This device, press &quot;Invite a device&quot; and open the link on the other device. The link works once</td>
+<td>In Mobile, under Settings &gt; Account &gt; Passkeys, press &quot;Invite a device&quot; and open the link on the other device. The link works once</td>
 </tr>
 <tr>
 <td>Your computer</td>
@@ -83,15 +83,26 @@
 <p>Press &quot;Sign in the app&quot; only right after you pressed &quot;Sign in with your browser&quot; in the app. If the browser says the computer is paired with another account, press &quot;Sign out&quot; there and sign in to the account this computer is paired with. Your phones get a notice each time the app signs in this way.</p>
 <p>Once the app is open on a Mac, Settings &gt; Account may still not offer Touch ID when it asks for a passkey. Press &quot;Open in browser&quot; under Settings &gt; Account and do it there instead.</p>
 <h2>Lost phone</h2>
-<p>If you still have another signed-in device:</p>
+<p>If you still have another approved device:</p>
 <ol>
-<li>In Mobile, open Settings &gt; Account. On the computer, it is &quot;Passkeys&quot; under Settings &gt; Account.</li>
-<li>Press &quot;Remove&quot; beside the lost phone's passkey. This signs it out.</li>
-<li>In Mobile, under Settings &gt; Account &gt; Your devices, press &quot;Remove&quot; beside the lost phone.</li>
+<li>In Mobile, open Settings &gt; Account &gt; Your devices and press &quot;Remove&quot; beside the lost phone.</li>
+<li>Leave &quot;Also remove the passkey it signs in with&quot; checked and press &quot;Remove&quot;. The lost phone is signed out and can't sign in with that passkey again.</li>
 </ol>
-<p>You cannot remove your last passkey, so add another one first. If your new phone shares the lost phone's passkey through a password manager, add a new passkey before you remove the old one.</p>
-<p>If your passkey came back on a new phone but you have no approved device left, press &quot;Start over&quot; beside &quot;Lost all your devices?&quot; under Settings &gt; Your devices. Your hub forgets every device and what only they could read. Tasks come back from your computers once one is approved again.</p>
-<p>If you have no passkey left anywhere, there is no password or email reset. Contact whoever sold you Golemworks.</p>
+<p>If another of your devices uses the same passkey, for example through a password manager, it is signed out too. Sign in there with another passkey. If it has none, press &quot;Invite a device&quot; under Settings &gt; Account &gt; Passkeys and open the link on it.</p>
+<p>If your new phone uses the same passkey as the lost one, the lost phone has no line of its own. Sign in with another passkey and remove the shared one under &quot;Passkeys&quot;. If you have no other phone or tablet that can approve this one, follow the steps for your only approved device below.</p>
+<p>If you keep the passkey, the lost phone can still sign in, start your account over and remove your passkeys. The passkey you signed in with on this device, and the last one on your account, always stay. To remove the one you signed in with, sign in with another passkey and remove it there. If you have no other passkey, take the lost phone off your password manager, then contact Golemworks at <a href="mailto:support@golemworks.app">support@golemworks.app</a>.</p>
+<p>Under &quot;Passkeys&quot;, your list marks each passkey with &quot;no approved device&quot; when none of Your devices uses it. A computer's own passkey is always marked, so keep the ones for computers you use. Remove any other you don't know or no longer need. A phone you removed before Mobile asked about its passkey may still have one there.</p>
+<p>Then look through Your devices and &quot;Passkeys&quot; for anything you don't know, and remove it. Look again a day later.</p>
+<p>If the lost phone was your only approved device:</p>
+<ol>
+<li>Sign in to Mobile on your new device with a passkey the lost phone doesn't have. If your only one came along through your password manager, stop here: take the lost phone off that password manager, then contact Golemworks at <a href="mailto:support@golemworks.app">support@golemworks.app</a>.</li>
+<li>Under &quot;Passkeys&quot;, remove the lost phone's passkey. The lost phone is signed out.</li>
+<li>Under Settings &gt; Account &gt; Your devices, press &quot;Start over&quot; beside &quot;Lost all your devices?&quot;. What the hub keeps is cleared, and a task made only on Mobile is lost. Your computers keep theirs, and those tasks come back once one is approved again.</li>
+<li>Approve each computer again. Approve only a computer in front of you, and only when Mobile and that computer's own screen show the same code.</li>
+<li>Look through Your devices and &quot;Passkeys&quot; for anything you don't know, and remove it. Look again a day later.</li>
+</ol>
+<p>If your only other passkey is on your computer, open Settings &gt; Account there and remove the lost phone's passkey under &quot;Passkeys&quot;. The lost phone is signed out. A computer can't invite a new phone or start over, so then contact Golemworks at <a href="mailto:support@golemworks.app">support@golemworks.app</a>.</p>
+<p>If you have no passkey left anywhere, there is no password or email reset. Contact Golemworks at <a href="mailto:support@golemworks.app">support@golemworks.app</a>.</p>
 <h2>A suspended account</h2>
 <p>The Golemworks admins can suspend an account that violates the Golemworks Terms of Service. Section 7 of the terms lists what gets an account suspended; read them at golemworks.app/docs/terms.html, or with &quot;Read the Terms of Service&quot; on the notice.</p>
 <p>While it is suspended, every device is signed out, your computers disconnect from Mobile, and signing in, pairing a computer and the microphone say &quot;this account is suspended for violating the Golemworks Terms of Service&quot;. The desktop app shows a notice in place of everything else, with the reason if one was given, and golems stop: running ones are stopped and new ones cannot start. Nothing on your computer or in your account is deleted.</p>

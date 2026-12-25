@@ -45,7 +45,7 @@ Do this on the first day, so a lost phone does not lock you out.
 
 | To add | Do this |
 |---|---|
-| Another phone or tablet | In Mobile, under Settings > Account > This device, press "Invite a device" and open the link on the other device. The link works once |
+| Another phone or tablet | In Mobile, under Settings > Account > Passkeys, press "Invite a device" and open the link on the other device. The link works once |
 | Your computer | After pairing it, open Settings > Account on the computer. Press "Add this computer" if it is offered, then approve it in Mobile |
 
 A new device may also need approval before it can show your golems. Approve it from a device you already use, and check that both show the same code. See "Phone".
@@ -81,17 +81,32 @@ Once the app is open on a Mac, Settings > Account may still not offer Touch ID w
 
 ## Lost phone
 
-If you still have another signed-in device:
+If you still have another approved device:
 
-1. In Mobile, open Settings > Account. On the computer, it is "Passkeys" under Settings > Account.
-2. Press "Remove" beside the lost phone's passkey. This signs it out.
-3. In Mobile, under Settings > Account > Your devices, press "Remove" beside the lost phone.
+1. In Mobile, open Settings > Account > Your devices and press "Remove" beside the lost phone.
+2. Leave "Also remove the passkey it signs in with" checked and press "Remove". The lost phone is signed out and can't sign in with that passkey again.
 
-You cannot remove your last passkey, so add another one first. If your new phone shares the lost phone's passkey through a password manager, add a new passkey before you remove the old one.
+If another of your devices uses the same passkey, for example through a password manager, it is signed out too. Sign in there with another passkey. If it has none, press "Invite a device" under Settings > Account > Passkeys and open the link on it.
 
-If your passkey came back on a new phone but you have no approved device left, press "Start over" beside "Lost all your devices?" under Settings > Your devices. Your hub forgets every device and what only they could read. Tasks come back from your computers once one is approved again.
+If your new phone uses the same passkey as the lost one, the lost phone has no line of its own. Sign in with another passkey and remove the shared one under "Passkeys". If you have no other phone or tablet that can approve this one, follow the steps for your only approved device below.
 
-If you have no passkey left anywhere, there is no password or email reset. Contact whoever sold you Golemworks.
+If you keep the passkey, the lost phone can still sign in, start your account over and remove your passkeys. The passkey you signed in with on this device, and the last one on your account, always stay. To remove the one you signed in with, sign in with another passkey and remove it there. If you have no other passkey, take the lost phone off your password manager, then contact Golemworks at support@golemworks.app.
+
+Under "Passkeys", your list marks each passkey with "no approved device" when none of Your devices uses it. A computer's own passkey is always marked, so keep the ones for computers you use. Remove any other you don't know or no longer need. A phone you removed before Mobile asked about its passkey may still have one there.
+
+Then look through Your devices and "Passkeys" for anything you don't know, and remove it. Look again a day later.
+
+If the lost phone was your only approved device:
+
+1. Sign in to Mobile on your new device with a passkey the lost phone doesn't have. If your only one came along through your password manager, stop here: take the lost phone off that password manager, then contact Golemworks at support@golemworks.app.
+2. Under "Passkeys", remove the lost phone's passkey. The lost phone is signed out.
+3. Under Settings > Account > Your devices, press "Start over" beside "Lost all your devices?". What the hub keeps is cleared, and a task made only on Mobile is lost. Your computers keep theirs, and those tasks come back once one is approved again.
+4. Approve each computer again. Approve only a computer in front of you, and only when Mobile and that computer's own screen show the same code.
+5. Look through Your devices and "Passkeys" for anything you don't know, and remove it. Look again a day later.
+
+If your only other passkey is on your computer, open Settings > Account there and remove the lost phone's passkey under "Passkeys". The lost phone is signed out. A computer can't invite a new phone or start over, so then contact Golemworks at support@golemworks.app.
+
+If you have no passkey left anywhere, there is no password or email reset. Contact Golemworks at support@golemworks.app.
 
 ## A suspended account
 
