@@ -148,7 +148,8 @@ The Overlord is always on: Golemworks keeps one running for you. Settings > Over
 | Name | What you call it |
 | Starts in | The folder it works in. A new install uses your documents folder, which Golemworks trusts for Claude Code, so the Overlord starts without asking. An install from before keeps your home folder until you set `orchestrator.startInDocuments` to true, or name another folder, in the config file |
 | Top projects to keep moving | How many of your highest-priority projects it keeps moving (3 by default) |
-| Ask me for decisions on the top projects | Whether it asks you again for a decision a top project waits on (on by default), how often and the quiet hours |
+| Ask me for decisions on the top projects | Whether it asks you again for a decision a top project waits on (on by default) and how often |
+| Quiet hours | When it does not ask. The row shows them; **Change quiet hours** opens them in Settings > General |
 
 ### Keep the top projects moving
 
@@ -156,7 +157,18 @@ Golemworks watches your top projects by priority, 3 by default. Change the count
 
 - **Nothing moving.** When a top project has had no golem working for 30 minutes and nothing waits on you, the Overlord is told to launch its next step or ask you what blocks it. A parked golem, or one waiting on you, does not count as working. One waiting on CI, a merge or another golem does. The same project comes up again at most every 2 hours. Paused projects are skipped.
 - **Your decisions.** While "Ask me for decisions on the top projects" is on, the Overlord asks you again for one decision a top project waits on, each interval (every hour, 3 hours, 6 hours or once a day; 3 hours by default). It asks one question at a time, with the project, its priority and what the decision is about. The highest-priority project comes first, then the next one you have not answered. A decision you answer, or a project where a golem starts working, drops out at once.
-- **Quiet hours.** No decision asks between these times, 21:00 to 08:00 by default. They may cross midnight. Clear both times for none. The nudges to launch the next step still come at night, since golems work overnight.
+- **Quiet hours.** No decision asks in your quiet hours, 21:00 to 08:00 by default. The nudges to launch the next step still come at night, since golems work overnight.
+
+### Quiet hours
+
+In your quiet hours the Overlord does not ask you for decisions again and the desktop app makes no sound. Set them in Settings > General, under **Quiet hours**.
+
+- **The same every day** has one start and one end. Clear both times for none.
+- **Each day its own** shows Monday to Sunday, each with its own start and end. Clear a day's times for none on that day. Going back to the same every day gives all seven days Monday's hours.
+
+Hours may cross midnight. They belong to the day they start on: Friday 23:00 to 09:00 ends on Saturday morning, also when Saturday has none. Where two days overlap, it stays quiet until the later one ends. The times are your computer's clock.
+
+Quiet hours do not hold back notifications on your phone or desktop alerts.
 
 From a terminal:
 
@@ -165,9 +177,10 @@ gw settings project-asks-top 5
 gw settings project-asks on
 gw settings project-asks-every 6h
 gw settings project-asks-quiet 22:00-07:00
+gw settings project-asks-quiet fri 23:00-09:00
 ```
 
-`project-asks off` turns the asks off, and `project-asks-quiet none` drops the quiet hours. Each change applies at once.
+`project-asks off` turns the asks off, and `project-asks-quiet none` drops the quiet hours. With a day first, `project-asks-quiet` changes that day only (`sat none`). Only you or the Overlord can change quiet hours. Each change applies at once.
 
 To start over, close the Overlord's tab and choose "Start a fresh Overlord": its conversation ends and a fresh one starts at once. Your golems and tasks stay.
 

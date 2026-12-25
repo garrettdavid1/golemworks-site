@@ -33,7 +33,7 @@ Each card's golem acts out its state. To save power, the golems stand still whil
 
 ## Standby and Completed
 
-Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with `gw standby add`. A golem that needs you stays on the Board.
+Standby holds parked golems, golems with a paused flow, golems waiting on something, and sessions added with `gw standby add`. A golem that needs you stays on the Board. Only you or the Overlord can resume or remove an added session.
 
 Completed is a table of closed golems, newest first: how each ended, its workspace, when it ended, how long it ran and was active, its tool calls and output tokens. Click a header to sort by it. Click a row for that golem's page: Purpose, Did, Result, its steps, its report and the files it wrote. A Done golem closes by itself after 10 quiet minutes. Change this in Settings > General, or set 0 to turn it off. One that would leave unsaved work behind stays and says why.
 

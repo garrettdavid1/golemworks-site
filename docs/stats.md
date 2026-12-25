@@ -8,7 +8,7 @@ Some cards fill only as your golems work: PRs merged needs golems that name thei
 
 ## Filters
 
-The menus at the top of Stats narrow every number on the page: Repo, Model and Effort, and Workspace, Flow, Account, Project or Variant once at least a quarter of your golems' runs record one. Tick one or more values in a menu (the number beside each is its PRs and golem runs over all work); a PR or golem has to match every menu you use. The same picks stay on the cards, a card's chart and Compare, and after a reload, until you untick them or press **Clear filters**. The line under the menus says how many PRs and golem runs are left.
+The menus at the top of Stats narrow every number on the page: Repo, Model and Effort, and Workspace, Flow, Account, Project or Variant once at least a quarter of your golems' runs record one. Tick one or more values in a menu (the number beside each is its PRs and golem runs over all work); a PR or golem has to match every menu you use. A golem keeps the repo it worked in after its folder is deleted. The same picks stay on the cards, a card's chart and Compare, and after a reload, until you untick them or press **Clear filters**. The line under the menus says how many PRs and golem runs are left.
 
 - A PR counts once, under the golem that made it, so Model is the model that did the work, not one that reviewed or merged it.
 - **Not recorded** holds the PRs and runs with no value for that menu, such as PRs no golem's record names.

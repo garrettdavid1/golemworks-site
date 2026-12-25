@@ -76,6 +76,7 @@
 <h2>Use a flow</h2>
 <p>Pick it in &quot;Flow&quot; when you press &quot;Launch Golem&quot;, or choose &quot;None&quot;. On a running golem's card, use &quot;Start flow&quot; or &quot;Change flow&quot;, and choose a starting step or &quot;Let the golem decide&quot;. &quot;Pause flow&quot;, &quot;Resume flow&quot; and &quot;Open flow&quot; are on the card too. To take a flow off, press &quot;Change flow&quot;, then &quot;Remove flow&quot;. The card shows the step the golem is on.</p>
 <h2>Make or change one</h2>
+<p>Only you or the Overlord can change flows and steps. A golem that wants a change asks the Overlord.</p>
 <p>Open the Flows page. Use &quot;New flow&quot; or &quot;New step&quot;, or &quot;Edit&quot;, &quot;Duplicate&quot; and &quot;Delete&quot; on a row. The steps are a table under a heading per workspace: click a header to sort, or a row to edit that step. A flow has a name, a description, an optional workspace and its steps in order. Flows share steps, so editing a step changes every flow that uses it. A golem already running keeps the version it started with.</p>
 <div class="table"><table>
 <thead>
@@ -107,6 +108,8 @@
 </tr>
 </tbody>
 </table></div>
+<p>After a gate that waits for the merge, a check looks at the pull request that passed the gate, also when the worktree is gone. To check another one, the golem names it: <code>gw step self &lt;n&gt; --pr &lt;number&gt;</code>.</p>
+<p>A golem sometimes adds a follow-up pull request that merges while its flow is still on an early step. When it reports the next step with <code>--pr</code>, the checks before the flow's first merge gate pass without running if that pull request is its own, merged into the main branch, and your merge steward (a golem whose name ends in <code>merge-steward</code>) had said it was ready at exactly the commit that merged. Otherwise the checks run, and <code>gw step</code> says why.</p>
 <p>With the <code>flows.rerunCutChecks</code> setting on (it ships off), if golemd restarts while a check runs, for example for an update, it runs the check again by itself once it is back, and the golem's step moves when it passes. A test the check waits to run keeps its place in the line for a heavy slot. After a fourth restart in the same check, the check fails and the golem reports the step again.</p>
 <p>A check's time limit counts only the time it runs. While a test it starts waits in the line for a heavy slot, <code>gw step</code> shows &quot;waiting for a heavy slot (3rd of 9 in line)&quot; and that time is not counted. The wait has its own limit, 8 hours by default (the <code>flows.checkQueueCapMinutes</code> setting, 0 for none); past it the check fails and says it waited too long for a slot.</p>
 <h2>Loops</h2>

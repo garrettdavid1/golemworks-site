@@ -96,12 +96,12 @@
 <td>The app goes back to the previous version. Settings &gt; golemd shows the reason</td>
 </tr>
 <tr>
-<td>Every golem's terminal closed at once, and golemd's log says &quot;broker: connection lost&quot;</td>
-<td>The program that holds the golems' terminals ended. golemd's next log line says how: its exit code and what that code means (for example &quot;ended from outside&quot;), how long it ran, and its last memory figures. <code>broker.log</code> in the data folder (Settings &gt; golemd) keeps the same line and a memory line every 15 minutes. Give that line to the Overlord. If since an update golems' terminals will not start at all, add <code>&quot;broker&quot;: { &quot;exitWatch&quot;: false }</code> to config.json: the next start runs that program without its exit recorder, as before</td>
+<td>Since an update, the usage bars, the phone's feed, Settings &gt; Extension or the Artifacts page go stale, <code>gw restart</code> keeps an older broker, or golemd's log names a failing write (&quot;usage: could not save&quot;, &quot;hub: feed state:&quot;, &quot;hub: feed rows:&quot;)</td>
+<td>Add <code>&quot;asyncFiles&quot;: false</code> to config.json, then <code>gw restart</code>: golemd then reads and writes those files on its own thread. Tell the Overlord what you saw</td>
 </tr>
 <tr>
-<td>Since an update, Settings &gt; Extension or the Artifacts page goes stale, or <code>gw restart</code> keeps an older broker</td>
-<td>Add <code>&quot;asyncFiles&quot;: false</code> to config.json, then <code>gw restart</code>: golemd then reads those files on its own thread. Tell the Overlord what you saw</td>
+<td>Every golem's terminal closed at once, and golemd's log says &quot;broker: connection lost&quot;</td>
+<td>The program that holds the golems' terminals ended. golemd's next log line says how: its exit code and what that code means (for example &quot;ended from outside&quot;), how long it ran, and its last memory figures. <code>broker.log</code> in the data folder (Settings &gt; golemd) keeps the same line and a memory line every 15 minutes. Give that line to the Overlord. If since an update golems' terminals will not start at all, add <code>&quot;broker&quot;: { &quot;exitWatch&quot;: false }</code> to config.json: the next start runs that program without its exit recorder, as before</td>
 </tr>
 <tr>
 <td>A command of yours, or a golem's, is refused with &quot;pane token counts only from inside its own terminal&quot; or &quot;no operator proof&quot; when it should work</td>

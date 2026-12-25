@@ -24,6 +24,7 @@
 | `gw queue [list\|start\|cancel\|move]` | The launch queue: what waits and why; start, cancel or move one |
 | `gw launch ... --project <key>` | Starts the golem in a project and its workspace. See "Projects" |
 | `gw project move <item> <key>` | Puts one thing in a project, or takes it out with `none` |
+| `gw launch ... --keys <NAME,NAME>` | Gives the golem the variables of yours that hold a key it needs, by name. It starts without every other one but the logins Claude and GitHub use. Only you or the Overlord can do this; `gw list` and the golem's card show the names. `gw watch` and `gw routine add` take `--keys` too |
 | `gw launch ... --variant <label>` | Records an A/B trial label (one word) on the run, for `gw pr tokens`. Records only: nothing starts a trial |
 | `gw chat` | Chat with the Overlord in the terminal. Ctrl+C leaves |
 | `gw chat --thread <n>` | Reply in the thread message #n starts: the Overlord's answer lands there too |

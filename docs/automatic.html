@@ -22,7 +22,7 @@
 <li><strong>Terminal:</strong> <code>gw settings &lt;switch&gt; off</code> turns it off and <code>gw settings &lt;switch&gt; on</code> turns it back on. <code>gw settings automatic</code> lists every switch with its state.</li>
 </ul>
 <p>A change applies at once, except where the table says it takes effect when golemd next starts (<code>gw restart</code>).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, and <code>pages-account</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, and <code>repo-nightly</code>, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
+You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, <code>output-mask</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, <code>pages-account</code>, <code>browser-account</code> and <code>golem-keys</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, and <code>repo-nightly</code>, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
 <h2>Switches in Settings</h2>
 <div class="table"><table>
 <thead>
@@ -83,6 +83,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <td>On</td>
 </tr>
 <tr>
+<td><code>git-cleanup</code></td>
+<td>Packs the loose objects git leaves in a repo your golems have worktrees in, once there are over 5,000, so a fetch does not stop to do it. It deletes none of them. Once a night, after the nightly tests, when no full test run is going. Only on a computer where nightly tests are on. A repo where you turned git's own cleanup off (<code>gc.auto</code> 0 or <code>maintenance.auto</code> false) is left alone.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
 <td><code>golem-marker</code></td>
 <td>Adds the golem's name to the PRs and comments it posts with gh, for the GitHub owners you list.</td>
 <td>AI accounts &gt; Claude</td>
@@ -102,7 +108,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>project-asks</code></td>
-<td>Asks you again, through the Overlord, about decisions your top projects wait on, every 3 hours outside quiet hours.</td>
+<td>Asks you again, through the Overlord, about decisions your top projects wait on, every 3 hours outside your quiet hours, which can differ by day (Settings &gt; General).</td>
 <td>Overlord</td>
 <td>On</td>
 </tr>
@@ -245,8 +251,26 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <td>On</td>
 </tr>
 <tr>
+<td><code>output-mask</code></td>
+<td>Replaces each key Golemworks gives out (gws_, gwsk1. and the like) in what a tool returns with a marker, so neither Claude nor the transcript gets it. Each tool call a golem or the Overlord makes.</td>
+<td>AI accounts &gt; Claude</td>
+<td>On</td>
+</tr>
+<tr>
 <td><code>pages-account</code></td>
-<td>Stops a golem on another Claude account from publishing a page itself, and has it hand the page to the account you picked for pages; with none picked it stops nothing. Uses a little of that account's usage per page. Each page a golem publishes, with more than one Claude account.</td>
+<td>Stops a golem on another Claude account from publishing a page itself, and has it hand the page to the account you picked for browser and pages; with none picked it stops nothing. Uses a little of that account's usage per page. Each page a golem publishes, with more than one Claude account.</td>
+<td>AI accounts &gt; Claude</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>browser-account</code></td>
+<td>Refuses a golem's Claude in Chrome call on another account than the one picked for browser and pages, moves that golem there after its turn, and warns you at 85% and 95% of that account's week. With none picked it does nothing. Each Claude in Chrome call, and once a minute, with more than one Claude account.</td>
+<td>AI accounts &gt; Claude</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>golem-keys</code></td>
+<td>Leaves your variables that hold a key (a token, password or secret) out of what a golem or the Overlord starts with, but the ones granted by name (<code>gw launch --keys &lt;NAME&gt;</code>) and the logins Claude and GitHub use. An MCP server that needs a key needs it granted too. A Claude session you open by hand with <code>gw open</code> starts without them as well; a plain terminal you open keeps them, and so does a <code>claude</code> you run in it. Each start or resume of a golem, the Overlord or a watch.</td>
 <td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>

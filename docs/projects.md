@@ -16,7 +16,7 @@ The description is at most 240 characters. A project needs at least one criterio
 
 Your Overlord names the project on the golems and tasks it starts for it, and brings the status line and criteria up to date when a golem reports. Every morning Golemworks tells it which numbers to check again, which projects are ready to finish and which had nothing done for 14 days. For a quiet one it asks you whether to continue, pause or cancel.
 
-Through the day Golemworks also watches your top projects, 3 by default. When one has nothing running and nothing waiting on you, the Overlord launches its next step or asks you what blocks it. When one waits on your decision, the Overlord asks you again, one question at a time, every 3 hours outside quiet hours. Change the count, the interval and the quiet hours in Settings > Overlord (see [Keep the top projects moving](overlord.md#keep-the-top-projects-moving)).
+Through the day Golemworks also watches your top projects, 3 by default. When one has nothing running and nothing waiting on you, the Overlord launches its next step or asks you what blocks it. When one waits on your decision, the Overlord asks you again, one question at a time, every 3 hours outside quiet hours. Change the count and the interval in Settings > Overlord and the quiet hours in Settings > General (see [Keep the top projects moving](overlord.md#keep-the-top-projects-moving)).
 
 ### From a card in Chat
 

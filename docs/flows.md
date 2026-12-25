@@ -35,6 +35,8 @@ Pick it in "Flow" when you press "Launch Golem", or choose "None". On a running 
 
 ## Make or change one
 
+Only you or the Overlord can change flows and steps. A golem that wants a change asks the Overlord.
+
 Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "Delete" on a row. The steps are a table under a heading per workspace: click a header to sort, or a row to edit that step. A flow has a name, a description, an optional workspace and its steps in order. Flows share steps, so editing a step changes every flow that uses it. A golem already running keeps the version it started with.
 
 | Step field | Use |
@@ -44,6 +46,10 @@ Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "D
 | Done when | How the golem knows the step is finished |
 | Warn after | Minutes before the step's time is highlighted. Empty means 30 |
 | Check command | Optional. The step is done only when this command succeeds. Run from the golem's starting folder, it runs in the golem's worktree. Not for gates |
+
+After a gate that waits for the merge, a check looks at the pull request that passed the gate, also when the worktree is gone. To check another one, the golem names it: `gw step self <n> --pr <number>`.
+
+A golem sometimes adds a follow-up pull request that merges while its flow is still on an early step. When it reports the next step with `--pr`, the checks before the flow's first merge gate pass without running if that pull request is its own, merged into the main branch, and your merge steward (a golem whose name ends in `merge-steward`) had said it was ready at exactly the commit that merged. Otherwise the checks run, and `gw step` says why.
 
 With the `flows.rerunCutChecks` setting on (it ships off), if golemd restarts while a check runs, for example for an update, it runs the check again by itself once it is back, and the golem's step moves when it passes. A test the check waits to run keeps its place in the line for a heavy slot. After a fourth restart in the same check, the check fails and the golem reports the step again.
 

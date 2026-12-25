@@ -2,9 +2,11 @@
 
 The desktop app makes a sound when you are needed. Ordinary replies, answers to what you just wrote, golem reports and status changes are silent.
 
+These sounds play on your computer only. On your phone, Mobile's notifications use the phone's own notification sound; turn them on in Mobile under Settings > General (`gw docs phone`).
+
 | Sound | When it plays |
 |---|---|
-| Question | The Overlord asks you something |
+| Question | The Overlord asks you something, on a question card or in a Chat message it starts itself |
 | Request | A PR, a draft or a task that needs you is new on Waiting on you |
 | Finished | The Overlord sends you a page, or its first message in a thread after a golem finished work there |
 
@@ -26,8 +28,8 @@ Press **Upload** beside a sound and pick a file. It can be a WAV, MP3, OGG or M4
 
 ## When Golemworks stays silent
 
-- During your quiet hours, 21:00 to 08:00 by default. Change them in Settings > Overlord.
+- During your quiet hours, 21:00 to 08:00 by default. Set them just above the sounds in Settings > General, the same every day or for each day ([Quiet hours](overlord.md#quiet-hours)).
 - While a reply is being read out or you are dictating.
-- While the desktop app is closed. Mobile has its own notifications (`gw docs phone`).
+- While the desktop app is closed.
 
 Only you can change sounds: golems are refused.

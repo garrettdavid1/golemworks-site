@@ -60,15 +60,22 @@ Tick "Automatic" on that rule (or add `--auto` to `gw account failover`) to skip
 
 Golemworks' own Claude calls (Chat thread titles, pull request scores, the after-merge follow-up checks and the Stats fix search) run on the account new launches start on, so they follow the override and an automatic rule too. When no account can take work, they stop with that reason in the log instead of guessing. `gw settings --background-calls-follow-launch off` puts them back on the Overlord's account or your default account, with no failover; `on` undoes it.
 
-A Claude Artifact page opens only for the account that published it. Pick one account under "Publish pages from" (`gw account pages <name>`), and golems on your other accounts hand their pages to it, so every link opens in the browser signed in to it. Until you pick one, each golem publishes from its own account; `gw account pages none` goes back to that. List the workspaces to keep out first. Each page handed over uses a little of that account's usage. An update keeps the page's link.
+A Claude Artifact page opens only for the account that published it. Chrome's Claude extension, too, works only for golems on the account it is signed in to. So pick that one account under "Browser and pages account" (`gw account browser <name>`). Until you pick one, each golem uses its own account; `gw account browser none` goes back to that. List the workspaces to keep apart first.
+
+- **Browser work.** A golem launched with `gw launch --browser`, by a routine golem with "Uses the browser" ticked, or on a flow with such a step, starts on that account. A golem that calls Chrome from another account is told the call did not run, moves there when its turn ends, and goes on. Work it has running in the background is never cut off: it is not moved until that is done.
+- **Changing the pick.** Settings first shows which golems would move; a second press changes it. Sign Chrome's Claude extension in to that account yourself: Golemworks never signs in or out.
+- **When Chrome does not answer.** One item on Waiting on you names the account to sign in to, and closes once Chrome works. Chrome answers the same when it is closed, has no extension or is signed in to another account, so Golemworks cannot say which. A routine golem's run whose browser work did not run counts as "needs you", never as OK.
+- **Usage.** Golems using the browser never move to another account at a limit, since Chrome would not work there. You are warned at 85% and again at 95% of that account's week.
+
+Golems on your other accounts hand their pages to it, so every link opens in the same browser. Each page handed over uses a little of that account's usage. An update keeps the page's link.
 
 | Pages that stay on the account that made them | Why |
 |---|---|
 | Pages made on an employer account or a company plan, or in a workspace that belongs to one | They never mix with your other accounts |
-| Pages made in a workspace you list under "Keep pages where they are for" (`gw account pages --stay <workspace>`) | You said so |
+| Pages made in a workspace you tick under "Keep apart" (`gw account browser --stay <workspace>`), browser work included | You said so |
 | Pages made while the picked account is off, signed out or out of usage | The golem publishes from its own account and says so, so the page can be copied later |
 
-A page that shows a password, a key or someone's private records is refused, and the golem is told why. To let golems publish from their own accounts again, turn off `pages-account` (see "What runs by itself").
+A page that shows a password, a key or someone's private records is refused, and the golem is told why. To let golems publish from their own accounts again, turn off `pages-account`; to let them use Chrome from any account, turn off `browser-account` (see "What runs by itself").
 
 A page's link carries that account's name in a small chip, in Artifacts, Chat and Waiting on you, on the desktop and in Mobile, so you know which account to switch claude.ai to. A golem moved to another account keeps the chip it had on pages it published before the move.
 
@@ -110,7 +117,7 @@ The limit counts golemd's own estimate. A golem could still read the key from yo
 
 A golem can also run on OpenAI's Codex, signed in with a ChatGPT plan.
 
-1. Open Settings > AI accounts > Codex. If Codex is not installed on this computer, the page shows OpenAI's install command to copy. Run it in a terminal, then press "Check again".
+1. Open Settings > AI accounts > Codex. If Codex is not installed on this computer, press "Install Codex". Golemworks runs OpenAI's own installer, shows how far it is, and finds Codex when it ends. If it cannot, the page says why, with "Try again" and the command to run yourself. For a Codex too old for Golemworks, the button says "Update Codex". On Linux there is no button: copy the command and run it in a terminal, then press "Check again".
 2. Under "Add a Codex account", type a name, tick the workspaces it may run in and press "Add a Codex account".
 3. A tab opens for the sign-in. Finish it in your browser. The page then says "signed in". Codex does not tell Golemworks which ChatGPT account it is, so pick a name that says so.
 4. Start a golem on it by picking the account in Launch Golem, or by naming it in `gw launch`.

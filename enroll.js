@@ -129,11 +129,15 @@
       }
     }
 
+    /** The id Remove takes for a device that is approved: its own, or while it asks again the record it keeps; else null. */
+    const approvedId = (d) => (d.state === "active" ? d.id : d.replaces || null);
+
     /** Remove a lost device (Face ID through send), then make the next epoch so it cannot read anything written after. */
     async function remove(id, send = (request) => request()) {
-      const device = others().find((d) => d.id === id);
-      if (!device) throw new Error("that device is no longer listed");
+      const listed = () => others().some((d) => d.id === id || d.replaces === id);
+      if (!listed()) throw new Error("that device is no longer listed");
       state = await send(() => api("POST", `/api/devices/${encodeURIComponent(id)}/remove`));
+      if (listed()) throw new Error("it was not removed: the hub still lists it. Try again.");
       if (state.rotationDue && mine()?.state === "active") await rotate();
       return view();
     }
@@ -183,8 +187,8 @@
         waiting,
         // The device to act on: one this phone took on first, else the first still waiting for a Start.
         next: waiting.find((d) => d.mineToConfirm) || waiting.find((d) => d.state === "committed") || null,
-        // Settings' list: every device with the key; a phone that holds it may remove any other.
-        devices: state.devices.filter((d) => d.state === "active").map((d) => ({ id: d.id, kind: d.kind, name: d.name, mine: d.mine, epoch: d.epoch, lastSeenAt: d.lastSeenAt || null, signedInAt: d.signedInAt || null, removable: holdsKey && !d.mine })),
+        // Settings' list: every device with the key, one asking again included; a phone that holds it may remove any other.
+        devices: state.devices.filter(approvedId).map((d) => ({ id: approvedId(d), asking: d.state !== "active", kind: d.kind, name: d.name, mine: d.mine, epoch: d.epoch, lastSeenAt: d.lastSeenAt || null, signedInAt: d.signedInAt || null, removable: holdsKey && !d.mine })),
         epoch: state.epoch,
       };
     }
@@ -440,7 +444,7 @@
       return h("div", { class: "stack", "data-devices": true }, [
         label ? h("span", { class: "rank-name" }, "Your devices") : null,
         h("ul", { class: "list" }, view.devices.map((d) => h("li", {}, [
-          h("div", { class: "grow" }, [h("span", { class: "rank-name" }, d.name), h("span", { class: "note" }, [d.kind === "workshop" ? "Computer" : "Mobile", d.mine ? "this device" : null, d.lastSeenAt ? `last seen ${seen(d.lastSeenAt)}` : d.signedInAt ? `signed in ${seen(d.signedInAt)}` : null].filter(Boolean).join(" · "))]),
+          h("div", { class: "grow" }, [h("span", { class: "rank-name" }, d.name), h("span", { class: "note" }, [d.kind === "workshop" ? "Computer" : "Mobile", d.mine ? "this device" : null, d.asking ? "asking for approval again" : null, d.lastSeenAt ? `last seen ${seen(d.lastSeenAt)}` : d.signedInAt ? `signed in ${seen(d.signedInAt)}` : null].filter(Boolean).join(" · "))]),
           d.removable ? h("button", { type: "button", class: "small danger", busy: { label: "Removing…", key: `device:${d.id}` }, onclick: () => removeOne(d) }, "Remove") : null,
         ]))),
         h("div", { class: "row" }, [h("span", { class: "note grow" }, "Lost all your devices?"), h("button", { type: "button", class: "small danger", busy: { label: "Starting over…", key: "devices-reset" }, onclick: resetAll }, "Start over")]),

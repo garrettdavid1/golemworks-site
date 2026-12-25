@@ -21,7 +21,7 @@ Click a task's title, change the fields and press "Save".
 
 ## Start a golem
 
-Press "Start golem". The golem gets the title and notes as its brief and starts in the task's workspace (General if it has none), and in its project if it is part of one. The task changes to Doing. Write notes the golem can act on. See "Writing a brief".
+Press "Start golem". The golem gets the title and notes as its brief and starts in the task's workspace (General if it has none), and in its project if it is part of one. The task changes to Doing. If the golem stops before it can begin, Waiting on you says why and the task goes back to how it was, so you can start it again. Write notes the golem can act on. See "Writing a brief".
 
 The button is missing if the task is closed, already has a golem, or belongs to a workspace this computer does not have.
 

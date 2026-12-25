@@ -6043,6 +6043,8 @@
       node.value = current;
       return node;
     };
+    // Why a save failed stays above Save until the next try, with everything typed kept.
+    const problem = h("div", { class: "send-error", role: "alert", hidden: true });
     const form = h("form", { class: "task-form" }, [
       field("Title", h("input", { name: "title", value: task?.title || "", required: true, maxlength: "200" })),
       field("Workspace", h("input", { name: "workspace", value: task?.workspace || taskFilters.workspace || "", list: "task-workspaces" })),
@@ -6053,6 +6055,7 @@
       field("Waiting on", h("input", { name: "person", value: task?.waitingOn?.person || "", placeholder: "nobody" })),
       field("Follow up", h("input", { name: "followUp", type: "date", value: task?.waitingOn?.followUp || "" })),
       field("Notes", h("textarea", { name: "notes", rows: "6" }, task?.notes || "")),
+      problem,
       h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: closeSheet }, "Cancel"), h("button", { type: "submit", class: "primary" }, task ? "Save" : "Add")]),
     ]);
     form.addEventListener("submit", async (event) => {
@@ -6069,12 +6072,15 @@
       // An edit sends only what changed, so a save never reopens, re-closes or overwrites what it did not touch.
       const set = task ? Object.fromEntries(Object.entries(fields).filter(([k, v]) => JSON.stringify(v ?? null) !== JSON.stringify(task[k] ?? null))) : null;
       if (task && !Object.keys(set).length) return closeSheet();
+      problem.hidden = true;
       try {
         await saveTask(task?.id || null, task ? { set } : { create: fields });
         closeSheet();
         toast(task ? "Saved" : "Added");
       } catch (error) {
-        toast(error.message, true);
+        // fetch's own failure: nothing reached the hub.
+        problem.textContent = error instanceof TypeError ? "Not saved: can't reach Golemworks. Check the connection, then save again." : error.message;
+        problem.hidden = false;
       }
       loadTasks();
     });
