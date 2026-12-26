@@ -47,6 +47,10 @@ Each plugin is pinned to one version. Golems already running keep the version th
 
 When `gw plugins update` cannot write one plugin's files, it updates the others, says which one stayed at its old version and why, and exits 1.
 
+A plugin can only be replaced from its own source: loading or updating one whose `plugin.json` gives the name of a plugin you have from another source is refused.
+
+When a plugin's files are gone from your computer, a launch puts them back first. If it can't, the launch is refused, because the golem would run without the plugin's checks: run `gw plugins update <name>`, or `gw plugins off <name>` to go on without it, then launch again. The Overlord and golems that are being restarted start anyway, and a card under Waiting on you names them. When the files are back, park each one and resume it.
+
 When a source is a local checkout on its branch, with nothing uncommitted and no commits of its own, `gw plugins update` first fetches its origin and brings it up to date itself (a fast-forward), so the new pins are origin's. A checkout with changes, commits of its own or no branch is left as it is: the command says how far behind it is and exits 1, and you pull it yourself.
 
 `gw plugins update` in a terminal also updates plugins you installed with Claude Code itself (`claude plugin install`) from the same repository as one of your sources, whether for you, a project or one folder only (local). Each is updated where it was installed. It lists them with their old and new version, and names any it could not update. The Update button on the Plugins page does not touch them. Golems already running keep their version until they restart.

@@ -166,6 +166,61 @@ const Golems = (() => {
     return card;
   }
 
+  /** Starts a card's or step's one-off motion again: its class goes off and on with a layout between. */
+  function replay(node, className) {
+    node.classList.remove(className);
+    void node.offsetWidth;
+    node.classList.add(className);
+  }
+
+  /** Sets a style variable only when it differs. */
+  const setVar = (node, name, value) => node.style.getPropertyValue(name) !== value && node.style.setProperty(name, value);
+
+  /** Gives a card's one-off motions (data-fx: "kind@start kind@start") the start they first showed with. */
+  function settleEffects(card, now) {
+    const effects = (card.dataset.fx || "").split(" ").filter(Boolean);
+    const drawnEffects = new Map(effects.map((effect) => effect.split("@")));
+    const shownEffects = card.golemEffects || new Map(); // kind -> { at: its start, since: when the card began to show it }
+    for (const kind of shownEffects.keys()) if (!drawnEffects.has(kind)) shownEffects.delete(kind);
+    for (const [kind, at] of drawnEffects) {
+      const shownBefore = shownEffects.get(kind);
+      const isNewStart = shownBefore?.at !== at;
+      if (shownBefore && isNewStart) replay(card, `fx-${kind}`);
+      if (isNewStart) shownEffects.set(kind, { at, since: now });
+      setVar(card, `--fx-${kind}`, `${Math.round(at - shownEffects.get(kind).since)}ms`);
+    }
+    card.golemEffects = shownEffects;
+  }
+
+  /** Gives a card back the clocks its motions started with. True when it now moves another way: its new loops are not on the golem's clock yet. */
+  function settleCard(card, now) {
+    setVar(card, "--clock", `${-Math.round(card.golemBuilt + card.golemPhase)}ms`);
+    settleEffects(card, now);
+    // A card's state and classes pick its loop; offscreen only stops it.
+    const loopClasses = [...card.classList].filter((name) => name !== "offscreen");
+    const loopNow = `${card.dataset.state} ${loopClasses}`;
+    const movesAnotherWay = Boolean(card.golemLoop) && card.golemLoop !== loopNow;
+    card.golemLoop = loopNow;
+    return movesAnotherWay;
+  }
+
+  /** Gives a step that still fills or sets the style that motion started with. */
+  function settleStep(step) {
+    const motionNow = ["filling", "setting"].find((name) => step.classList.contains(name));
+    const isSameMotion = step.golemVein?.motion === motionNow;
+    if (!isSameMotion) step.golemVein = motionNow && { motion: motionNow, style: step.getAttribute("style") };
+    else if (motionNow) step.setAttribute("style", step.golemVein.style);
+  }
+
+  /** After a redraw in place, which keeps each card but draws it with the clocks of a new one. */
+  function settle(host) {
+    const now = performance.now();
+    // Every card has its clocks back before rejoin reads the loops: read in between, each golem is restyled for the clock it was drawn with.
+    const movingAnotherWay = [...host.querySelectorAll(".has-golem")].filter((card) => settleCard(card, now));
+    rejoin(movingAnotherWay, now);
+    for (const step of host.querySelectorAll(".step")) settleStep(step);
+  }
+
   /** After the Board renders: watch which cards are on screen, so the ones scrolled away stand still. */
   function watchBoard(board) {
     if (!("IntersectionObserver" in window)) return;
@@ -251,7 +306,7 @@ const Golems = (() => {
     fly(sender.querySelector(".golem-avatar"), target.querySelector(".golem-avatar"), { kind: "spark", tone, trail: true, lift: 30 });
     rerender();
   }
-  const STATE_TONE = { working: "working", waiting: "waiting", queued: "queued", blocked: "blocked", done: "done", idle: "idle", listening: "idle", exited: "exited", parked: "exited", resuming: "unknown", unknown: "unknown" };
+  const STATE_TONE = { working: "working", waiting: "waiting", queued: "queued", blocked: "blocked", limited: "waiting", done: "done", idle: "idle", listening: "idle", exited: "exited", parked: "exited", resuming: "unknown", unknown: "unknown" };
 
   // ---------- Merged today, on the Orchestrator's card ----------
 
@@ -348,16 +403,17 @@ const Golems = (() => {
 
   /** Loops that stood still (held, or the card off screen) go on from where the golem's clock is now, not where they stopped; a rebuilt card starts there too, so none jumps ahead later. */
   function rejoin(cards, now = performance.now()) {
-    for (const card of cards) {
-      if (card.golemBuilt === undefined) continue;
+    const isLoop = (animation) => animation.effect?.getComputedTiming().iterations === Infinity;
+    // All loops are read before the first is moved: a read after a move works out styles again.
+    const loops = [...cards]
+      .filter((card) => card.golemBuilt !== undefined)
+      .flatMap((card) => card.getAnimations({ subtree: true }).filter(isLoop).map((animation) => ({ card, animation, ready: animation.ready })));
+    for (const { card, animation, ready } of loops) {
       // --clock is -(built + phase): a loop's current time since the card was built puts it at now + phase.
-      for (const animation of card.getAnimations({ subtree: true })) {
-        if (animation.effect?.getComputedTiming().iterations !== Infinity) continue;
-        const at = (time) => (animation.currentTime = time - card.golemBuilt);
-        at(now);
-        // A loop that was paused starts at the next frame, which comes late after the window was hidden (130 ms measured): set it again once it runs.
-        animation.ready?.then(() => at(performance.now())).catch(() => {});
-      }
+      const at = (time) => (animation.currentTime = time - card.golemBuilt);
+      at(now);
+      // A loop that was paused starts at the next frame, which comes late after the window was hidden (130 ms measured): set it again once it runs.
+      ready?.then(() => at(performance.now())).catch(() => {});
     }
   }
 
@@ -398,5 +454,5 @@ const Golems = (() => {
     setInterval(turnAll, TURN_TICK_MS);
   }
 
-  return { start, rejoin, facing, observe, withGhosts, decorate, watchBoard, spark, merged, setMerges, stepVein, motionHeld, IDLE_MS, EFFECT_MS };
+  return { start, rejoin, facing, observe, withGhosts, decorate, settle, watchBoard, spark, merged, setMerges, stepVein, motionHeld, IDLE_MS, EFFECT_MS };
 })();

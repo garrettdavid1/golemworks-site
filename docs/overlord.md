@@ -125,7 +125,7 @@ Each thread gets only its own news. When the Overlord has news for several of yo
 
 When the Overlord starts a golem for something you asked in a thread, that golem's progress shows in the same thread, so you don't have to ask how it's going. You get one short line when it starts, when it opens a pull request (with its link), when the pull request is merged, when it is waiting on you or the Overlord or is blocked (with the reason; a wait on CI or another golem stays out), and when it is done (with what it did). Each line shows once; test runs and smaller steps stay out of it. A golem started for no thread posts nothing there.
 
-The Overlord fills this in for you. To pick the thread yourself, start the golem with `gw launch --thread <n>`, or file the task with `gw task add "<title>" --thread <n>`: a golem started on that task posts in that thread. The number is the one a thread's header shows. To turn the lines off, run `gw settings --golem-milestones off` (`on` turns them back on).
+The Overlord fills this in for you. To pick the thread yourself, start the golem with `gw launch --thread <n>`, or file the task with `gw task add "<title>" --thread <n>`: a golem started on that task posts in that thread. The number is the one a thread's header shows. To turn the lines off, clear **Post a line in Chat at each milestone** in Settings > Overlord, or run `gw settings --golem-milestones off` (`on` turns them back on).
 
 ### Thumbs-up
 
@@ -147,6 +147,7 @@ The Overlord is always on: Golemworks keeps one running for you. Settings > Over
 |---|---|
 | Name | What you call it |
 | Starts in | The folder it works in. A new install uses your documents folder, which Golemworks trusts for Claude Code, so the Overlord starts without asking. An install from before keeps your home folder until you set `orchestrator.startInDocuments` to true, or name another folder, in the config file |
+| Post a line in Chat at each milestone | Whether a golem started for one of your threads posts its progress there (on by default) |
 | Top projects to keep moving | How many of your highest-priority projects it keeps moving (3 by default) |
 | Ask me for decisions on the top projects | Whether it asks you again for a decision a top project waits on (on by default) and how often |
 | Quiet hours | When it does not ask. The row shows them; **Change quiet hours** opens them in Settings > General |

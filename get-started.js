@@ -23,8 +23,8 @@
     return { computer: true, platform: /Mac/.test(userAgent) ? "mac" : "windows" };
   }
 
-  /** The address the phone shows for the computer: this page's, never a token (the computer makes its own command). */
-  const addressOf = (loc) => `${loc.host}${loc.pathname}#start`;
+  /** The address the phone shows for the computer: this page's, never a token (the computer makes its own command). The one-address build, whose app is /app.html, has the short /start (scripts/app-manifest.js). */
+  const addressOf = (loc) => (loc.pathname === "/app.html" ? `${loc.host}/start` : `${loc.host}${loc.pathname}#start`);
 
   /** The steps for one kind of computer: a Mac has no Smart App Control. */
   const stepsFor = (platform) => STEPS.filter((s) => !s.only || s.only === platform);
@@ -189,8 +189,10 @@
 
   function pair(ctx) {
     const { h } = ctx;
-    const { workshops, pairing } = ctx.pair;
-    const paired = workshops?.length ? workshops : null;
+    const { workshops, pairing, added } = ctx.pair;
+    // Only a computer that used a code from here is this one: those paired before it leave the code on offer.
+    const paired = added?.length ? added : null;
+    const names = (list) => list.map((w) => w.name).join(", ");
     return [
       h("p", {}, "When Golemworks first opens, it walks you through setup: the license, a check for Claude Code and git, and your workspace folder. Then it asks for your phone."),
       h("ol", { class: "panel start-list" }, [
@@ -199,7 +201,7 @@
         item(h, "Finish setup", "Golemworks adds three starter flows and starts your Overlord."),
       ]),
       paired
-        ? h("div", { class: "panel stack" }, [h("p", { class: "start-done" }, `Paired: ${paired.map((w) => w.name).join(", ")}.`), h("p", { class: "note" }, "If it waits to be approved, Settings > Account is marked Needs you.")])
+        ? h("div", { class: "panel stack" }, [h("p", { class: "start-done" }, `Paired: ${names(paired)}.`), h("p", { class: "note" }, "If it waits to be approved, Settings > Account is marked Needs you.")])
         : pairing
           ? h("div", { class: "panel stack" }, [
             h("div", { class: "code", "aria-label": `Pairing code ${pairing.code.split("").join(" ")}` }, pairing.code),
@@ -207,7 +209,7 @@
             /^https:\/\/(hub\.)?golemworks\.app\/?$/.test(pairing.hub) ? null : h("div", { class: "note" }, `Hub address: ${pairing.hub}`),
             h("div", { class: "note" }, `Works once, until ${pairing.until}.`),
           ])
-          : h("div", { class: "panel stack" }, [h("p", { class: "note" }, "When the computer asks for a code, press this. It works once, for 10 minutes."), h("div", { class: "row" }, [h("button", { type: "button", class: "primary", onclick: ctx.pair.newCode }, "Get the code")])]),
+          : h("div", { class: "panel stack" }, [workshops?.length ? h("p", { class: "note" }, `Already paired: ${names(workshops)}. Another computer needs its own code.`) : null, h("p", { class: "note" }, "When the computer asks for a code, press this. It works once, for 10 minutes."), h("div", { class: "row" }, [h("button", { type: "button", class: "primary", onclick: ctx.pair.newCode }, "Get the code")])]),
     ];
   }
 
@@ -216,7 +218,7 @@
     return [
       h("p", {}, "Do this on the first day, so a lost phone does not lock you out. There is no password or email reset."),
       h("ol", { class: "panel start-list" }, [
-        item(h, "Another phone or tablet", "In Mobile, under Settings > Account > Passkeys, press \"Invite a device\" and open the link on the other device. The link works once."),
+        item(h, "Another phone or tablet", "In Mobile, under Settings > Account, press \"Invite a device\", choose \"Phone or tablet\" and open the link on the other device. The link works once."),
         item(h, "Your computer", "After pairing it, open Settings > Account in Golemworks. Press \"Add this computer\" if it is offered, then approve it in Mobile."),
       ]),
       h("div", { class: "row" }, [h("button", { type: "button", class: "small", onclick: () => ctx.open("#settings/account") }, "Open Settings > Account")]),

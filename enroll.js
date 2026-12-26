@@ -291,7 +291,7 @@
   }
 
   /** The page's part: runs sync on each account change and shows one sheet for whatever needs this phone. */
-  function mount({ api, h, showSheet, closeSheet, withFaceId, toast, skip = () => false, onReset = () => {}, sheetOpen = () => !document.getElementById("sheet")?.hidden, ownSheet = () => Boolean(document.querySelector("#sheet:not([hidden]) [data-enroll]")), enrollment: given = null, onView = () => {} }) {
+  function mount({ api, h, showSheet, closeSheet, withFaceId, toast, skip = () => false, onReset = () => {}, homeScreen = () => true, sheetOpen = () => !document.getElementById("sheet")?.hidden, ownSheet = () => Boolean(document.querySelector("#sheet:not([hidden]) [data-enroll]")), enrollment: given = null, onView = () => {} }) {
     // given: a ready enrollment (tests); the page makes its own from the phone's keys.
     let enrollment = given;
     let shown = "";
@@ -362,7 +362,7 @@
         return once("rekey", [title("Approve this device again"), h("p", {}, "Mobile here is signed in, but this device's key isn't here: an app on the Home Screen keeps its own storage, apart from Safari. Ask, then approve it in Mobile on another device."), row(h("button", { type: "button", onclick: closeSheet }, "Not now"), button("Ask for approval", () => enrollment.ask({ rekey: true }), { primary: true }))]);
       }
       if (view.canAsk) {
-        return once("ask", [title("Approve this device"), h("p", {}, "Mobile here needs approval from another device where you already use Mobile. Ask, then open Mobile there."), row(h("button", { type: "button", onclick: closeSheet }, "Not now"), button("Ask for approval", () => enrollment.ask(), { primary: true }))]);
+        return once("ask", [title("Approve this device"), h("p", {}, "Mobile here needs approval from another device where you already use Mobile. Ask, then open Mobile there."), homeScreen() ? null : h("p", { class: "note" }, HOME_SCREEN), row(h("button", { type: "button", onclick: closeSheet }, "Not now"), button("Ask for approval", () => enrollment.ask(), { primary: true }))].filter(Boolean));
       }
       if (own && PENDING.includes(own.state) && !view.handsOver) {
         if (view.approverChanged) return once(`changed-${own.id}`, [title("Another device answered"), h("p", {}, "The answer came from a different device than the one you compared codes with. Nothing was taken."), row(button("Start over", () => enrollment.reject(own.id).then(() => enrollment.ask()), { danger: true }))]);
@@ -419,8 +419,7 @@
       shown = "";
       closeSheet();
       acting += 1;
-      const running = run();
-      running
+      return run()
         .then((view) => (render(view || enrollment.view()), done && toast?.(done)))
         .catch((error) => toast?.(error.message, true))
         .finally(() => ((acting -= 1), refresh()));
@@ -479,8 +478,19 @@
         row(h("button", { type: "button", onclick: closeSheet }, "Cancel"), h("button", { type: "button", class: "danger", busy: { label: "Removing…", key: `device:${d.id}` }, onclick: removeNow }, "Remove")),
       ].filter(Boolean));
     }
+    /** The Fleet's Ask for approval. Pressed late, once this device was approved or has asked, it shows where that stands: another ask would replace the key it holds. */
+    function ask() {
+      const { canAsk, rekey } = enrollment?.view() || {};
+      if (!canAsk && !rekey) return reopen();
+      return act(() => enrollment.ask(rekey ? { rekey: true } : {}));
+    }
+    function reopen() {
+      shown = "";
+      return refresh();
+    }
+
     // view: Settings' steps and the banner read where enrollment stands; reopen: the banner's Continue shows the current step's sheet again.
-    return { refresh, panel, view: () => enrollment?.view() || null, reopen: () => ((shown = ""), refresh()) };
+    return { refresh, panel, view: () => enrollment?.view() || null, reopen, ask };
   }
 
   /** When a device was last seen, in a few words: just now, minutes, hours, then the date. */
@@ -508,6 +518,9 @@
     "Press Start over. What the hub keeps is cleared, and a task made only on Mobile is lost. Your computers keep theirs.",
     "Approve each computer again, checking that both codes match.",
   ];
+
+  // Shown on a browser page that is not approved: the Home Screen app keeps its own key.
+  const HOME_SCREEN = "Is Golemworks on your Home Screen already? Open it there instead: it is separate from this browser page, and may be approved.";
 
   // What Start over loses, plainly: only what this account's devices could read goes; tasks come back from a computer.
   const START_OVER = "Start over? Your hub forgets every device and what only they could read: the feed, history and messages it holds. Tasks come back from your computers once one is approved again; a task made only on Mobile is lost. Then approve each computer and Mobile device again, checking the code matches on both screens.";
@@ -555,15 +568,52 @@
     return held.backup ? "The hub still holds an older backup file." : null;
   }
 
-  /** The Fleet's line when no overlord shows because a computer is not approved yet (a required account takes nothing from it): what is left and where, so a tester does not read it as a failed pairing. feed: GET /api/feed; view: this phone's enrollment view, or null on the desktop. Null when no computer waits. */
-  function fleetNote(feed, view = null) {
+  /** What this device itself still needs before anything can show, for the Fleet: a title, the words and its button (ask: asks for approval; else shows the request again). Null once it holds the key. */
+  function ownNote(view) {
+    if (!view?.on || view.holdsKey || view.handsOver) return null;
+    if (view.rekey) {
+      const text = "You are signed in, but your golems stay hidden: the key that opens them isn't on this page. Ask, then open Golemworks on another device you use and tap Start.";
+      return { own: true, ask: true, title: "This device needs approving again", text };
+    }
+    if (view.canAsk) {
+      // With no approved device there is none to ask: this one is about to be the first.
+      if (!view.devices?.length) return null;
+      const text = "You are signed in, but your golems stay hidden until a device you already use approves this one. Ask, then open Golemworks there and tap Start.";
+      return { own: true, ask: true, title: "This device is not approved yet", text };
+    }
+    if (!PENDING.includes(view.mine?.state)) return null;
+    if (view.approverChanged) {
+      const text = "The answer came from a different device than the one you compared codes with. Nothing was taken. Show the request to start over.";
+      return { own: true, ask: false, title: "Another device answered", text };
+    }
+    return { own: true, ask: false, title: "This device is waiting for approval", text: `${nextStep(view)} Your golems show here once it is approved.` };
+  }
+
+  /** Where a request this device has made stands, as what to do next. */
+  function nextStep(view) {
+    if (view.confirmed) return "Tap They match in Mobile on your other device too.";
+    if (view.code) return "Check that this device and the other one show the same code.";
+    return "Open Golemworks on a device you already use and tap Start.";
+  }
+
+  /** The Fleet's note in a computer's browser, which never gets the key: "is starting" would never come true there. desktopMode: a phone or tablet that asks for desktop sites. */
+  function browserNote(desktopMode) {
+    const text = desktopMode
+      ? "It asks for desktop sites. Turn off Request Desktop Website (in Safari, the aA menu), then sign out in Settings > Account and sign in again."
+      : "They show in Mobile on a device you approved, and in the Golemworks app on your computer.";
+    return { own: true, browser: true, setUp: !desktopMode, title: "This browser can't show your golems", text };
+  }
+
+  /** The Fleet's line when no overlord shows because a computer is not approved yet (a required account takes nothing from it): what is left and where, so a tester does not read it as a failed pairing. feed: GET /api/feed; view: this phone's enrollment view, or null on the desktop. strict: a computer's browser; desktopMode: a tablet's or phone's that asks for desktop sites. What this device itself still needs comes first (ownNote). Null when nothing waits. */
+  function fleetNote(feed, view = null, { strict = false, desktopMode = false } = {}) {
     if (feed?.encryption?.state !== "required") return null;
-    if (view?.rekey) return { text: "This device's key isn't here, so nothing sealed can show: approve this device again from Mobile on another device.", phone: true };
+    const own = ownNote(view);
+    if (own) return own;
     const keyless = (feed.workshops || []).filter((w) => w.holdsKey === false);
     // Devices carry no workshop id, only its name: the computer mid-request first, then one that is online.
     const requested = (w) => (view?.waiting || []).find((d) => d.kind === "workshop" && d.name === w.name);
     const shop = keyless.find(requested) || keyless.find((w) => w.online) || keyless[0];
-    if (!shop) return null;
+    if (!shop) return strict ? browserNote(desktopMode) : null;
     const name = `"${shop.name}"`;
     const device = requested(shop);
     if (device?.state === "keyed") return { text: `${device.mineToConfirm ? "You tapped They match here. " : ""}To finish, click They match in Golemworks on ${name}: its overlord and golems show here after that.`, phone: false };
@@ -572,5 +622,5 @@
     return { text: `${name} isn't approved yet, so nothing from it shows here. Open Golemworks on that computer and approve it there (Settings > Account); Mobile then asks you to check the code.`, phone: false };
   }
 
-  return { create, mount, showCode, localMemo, status, seen, older, fleetNote, START_OVER };
+  return { create, mount, showCode, localMemo, status, seen, older, fleetNote, START_OVER, HOME_SCREEN };
 });

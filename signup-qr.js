@@ -61,7 +61,23 @@ const SignupQR = (() => {
     ].filter(Boolean);
   }
 
-  return { phoneBrowser, desktopMode, DESKTOP_MODE, modules, svg, trySvg, panel, QUIET };
+  /** The same screen for a link made with Invite a device: its account has a phone, so this computer may be what is being added. setUp leaves the invite unused and opens Set up your computer. A touch screen in desktop mode is no computer: it gets panel's words. */
+  function choice(h, link, shown, copy, setUp) {
+    if (desktopMode()) return panel(h, link, shown, copy);
+    const code = trySvg(link, "QR code of this link");
+    return [
+      h("h2", {}, "What are you adding?"),
+      h("p", {}, "This computer: set it up here. It doesn't need the link."),
+      h("button", { type: "button", class: "primary", onclick: setUp }, "Set up this computer"),
+      h("p", {}, [h("strong", {}, "A phone or tablet: "), code ? "point its camera at this code." : "copy the link below and open it there."]),
+      code ? h("div", { class: "qr-box" }, code) : null,
+      h("p", { class: "note" }, "Anyone with this link can use it, and it works once."),
+      shown,
+      h("button", { type: "button", class: "small", onclick: copy }, "Copy link"),
+    ].filter(Boolean);
+  }
+
+  return { phoneBrowser, desktopMode, DESKTOP_MODE, modules, svg, trySvg, panel, choice, QUIET };
 })();
 // A top-level const is no property of the page's global object, and the site's welcome.js reads it from there.
 if (typeof module === "object") module.exports = SignupQR;

@@ -19,6 +19,7 @@ Open Settings > Workspaces.
 |---|---|
 | Starts in | The folder its golems start in. Empty means the working directory for new golems |
 | Default flow | The flow chosen for a golem launched here with a task. With none set, "Standard task" is used |
+| Most golems working at once | The most golems that may work here at the same time. Empty means no limit |
 | Claude account | Shown when you have more than one. Its golems run on that account |
 | Launch defaults | Shown for reading only. They are set with `gw workspace` in your own terminal, or by the Overlord when you ask it |
 
@@ -36,11 +37,7 @@ Other pages hold more choices for a workspace:
 
 ## Limit how many golems are active
 
-Set a cap from a terminal:
-
-    gw workspace <name> --max 3
-
-Use `none` instead of the number to remove it. A golem counts while it is working, holds a heavy job slot or is still starting. Waiting golems do not count. A launch over the cap is refused. The Board shows each capped workspace under "Caps". See "The Board".
+In Settings > Workspaces, type a number in the workspace's **Most golems working at once**. Empty the box to remove the limit. From a terminal it is `gw workspace <name> --max 3`, with `none` instead of the number to remove it. A golem counts while it is working, holds a heavy job slot or is still starting. Waiting golems do not count. A launch over the cap is refused. The Board shows each capped workspace under "Caps". See "The Board".
 
 ## Set the workspace order
 

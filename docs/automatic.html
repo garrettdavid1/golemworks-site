@@ -66,7 +66,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>context-reset</code></td>
-<td>Compacts a golem's conversation once it passes 20% of its context window, when its turn ends. Applies to golems launched after you change it; <code>gw context-reset off --running</code> stops it in running golems too.</td>
+<td>Shortens a golem's conversation, or starts it fresh with notes, once it passes 20% of its context window, when its turn ends. The row under it picks which. Applies to golems launched after you change it; <strong>Use for running golems too</strong> changes the others (<code>gw context-reset default --running</code>).</td>
 <td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
@@ -78,7 +78,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>repo-nightly</code></td>
-<td>Runs the tests of each repo you chose with <code>gw nightly repo</code>, on this computer, and tells the Overlord the result. Once a night, one repo at a time, starting between 2:00 and 6:00 unless you set another hour. Nothing runs until you choose a repo.</td>
+<td>Runs the tests of each repo you turned on in its Profile tab on the Repos page (or with <code>gw nightly repo</code>), on this computer, and tells the Overlord the result. Once a night, one repo at a time, starting between 2:00 and 6:00 unless you set another hour. Nothing runs until you choose a repo.</td>
 <td>General</td>
 <td>On</td>
 </tr>
@@ -156,7 +156,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>pr-quality-judge</code></td>
-<td>Has Claude grade a golem's PR when it is reported ready and when it merges.</td>
+<td>Has Claude grade a golem's PR when it is reported ready and when it merges. In Golemworks' own repos it grades every new commit too and sends low grades to the PR's golem; switched off, a commit there without grades waits for your or the Overlord's acknowledgment to merge.</td>
 <td>Flows</td>
 <td>On</td>
 </tr>
@@ -408,7 +408,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 </tbody>
 </table></div>
-<h2>Switches on their own page</h2>
+<h2>Switches kept somewhere else</h2>
 <div class="table"><table>
 <thead>
 <tr>
@@ -421,7 +421,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>rules</code></td>
 <td>Built-in rules: close a golem whose task is verified done, send a golem back to review comments, merge reviewed PRs where you allowed it.</td>
-<td>The Rules page, or <code>gw rules off &lt;id&gt;</code></td>
+<td><code>gw rules off &lt;id&gt;</code>, or ask the Overlord</td>
 </tr>
 <tr>
 <td><code>routines</code></td>

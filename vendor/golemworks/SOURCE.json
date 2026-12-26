@@ -1,12 +1,15 @@
 {
-  "commit": "4d20753dc9c00c8afc868e09ebd952cb2c1bce66",
-  "branch": "golemworks-merged-today-list",
-  "copiedAt": "2026-12-16T16:10:15.053Z",
+  "commit": "6c1ea3e95a66845f29243b1c6aa24e5fb6eeb00f",
+  "branch": "main",
+  "copiedAt": "2026-12-26T11:20:34.325Z",
   "files": [
     "src/ui/golems.js",
     "src/ui/golems.css",
     "src/shared/merged-today.js",
     "src/shared/golem-path.js",
+    "src/shared/artifact-accounts.js",
+    "src/shared/stats-sums.js",
+    "src/shared/stats-pack.js",
     "src/shared/golem-art/golem-art.js",
     "src/shared/golem-art/golem-art.css",
     "assets/art/crystal-cluster.webp",

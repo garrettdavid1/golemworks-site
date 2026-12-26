@@ -19,9 +19,9 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `free-merged-modules` | Deletes node_modules in worktrees whose pull request GitHub shows as squash merged, after a golem is idle 30 minutes or parked 24 hours. A parked golem is told when it resumes. A worktree with newer commits, uncommitted changes or new files is left alone. Your code stays. | General | On |
 | `token-saving` | Launches golems on a cheaper model and effort, and nudges idle golems hourly. | General | Off |
 | `walkthroughs` | Golems publish a walkthrough page for each PR they open; PR states are read every 5 minutes. | General | On |
-| `context-reset` | Compacts a golem's conversation once it passes 20% of its context window, when its turn ends. Applies to golems launched after you change it; `gw context-reset off --running` stops it in running golems too. | AI accounts > Claude | On |
+| `context-reset` | Shortens a golem's conversation, or starts it fresh with notes, once it passes 20% of its context window, when its turn ends. The row under it picks which. Applies to golems launched after you change it; **Use for running golems too** changes the others (`gw context-reset default --running`). | AI accounts > Claude | On |
 | `remote-control` | Types /remote-control again when a golem's link drops, every 15 seconds. Only when your launch commands include it. | AI accounts > Claude | On |
-| `repo-nightly` | Runs the tests of each repo you chose with `gw nightly repo`, on this computer, and tells the Overlord the result. Once a night, one repo at a time, starting between 2:00 and 6:00 unless you set another hour. Nothing runs until you choose a repo. | General | On |
+| `repo-nightly` | Runs the tests of each repo you turned on in its Profile tab on the Repos page (or with `gw nightly repo`), on this computer, and tells the Overlord the result. Once a night, one repo at a time, starting between 2:00 and 6:00 unless you set another hour. Nothing runs until you choose a repo. | General | On |
 | `git-cleanup` | Packs the loose objects git leaves in a repo your golems have worktrees in, once there are over 5,000, so a fetch does not stop to do it. It deletes none of them. Once a night, after the nightly tests, when no full test run is going. Only on a computer where nightly tests are on. A repo where you turned git's own cleanup off (`gc.auto` 0 or `maintenance.auto` false) is left alone. | General | On |
 | `golem-marker` | Adds the golem's name to the PRs and comments it posts with gh, for the GitHub owners you list. | AI accounts > Claude | On |
 | `untasked-report` | Tells the Overlord about a golem that has run 30 minutes without a task. | Overlord | On |
@@ -34,7 +34,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `unnamed-wait-nudge` | Asks a flow golem that rested 30 minutes without saying what it waits on to name it. | Flows | On |
 | `token-breaker` | Reads flow golems' token spend and pauses one whose step passes its token ceiling with no progress; checked every 60 seconds. Off, it reads nothing, so `gw breaker` lists no spend. | Flows | Off |
 | `pr-quality-background` | Keeps mapped repos' repo maps current, reads merged PRs again 1, 7 and 30 days after they merge, and once a month checks its grades again on repos you tested them on. Uses Claude. | Flows | On |
-| `pr-quality-judge` | Has Claude grade a golem's PR when it is reported ready and when it merges. | Flows | On |
+| `pr-quality-judge` | Has Claude grade a golem's PR when it is reported ready and when it merges. In Golemworks' own repos it grades every new commit too and sends low grades to the PR's golem; switched off, a commit there without grades waits for your or the Overlord's acknowledgment to merge. | Flows | On |
 | `brief-footer` | Adds a short list of working rules and the launch's own details to the end of a golem's brief, once per brief. Each new launch with a brief. See "Writing a brief". | Flows | On |
 | `review-round` | Has one to four fresh reviewers read a golem's change before its pull request. Off, a flow step that asks for the review is skipped. Each reviewer uses tokens. When a golem reaches a flow step that runs the review skill, such as in Verified change. | Flows | On |
 | `lesson-capture` | Keeps the lessons golems save in an inbox on this computer, up to three when a golem finishes its work. It changes no memory or CLAUDE.md file. See "Memory and lessons". | General | On |
@@ -77,11 +77,11 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `auto-update` | Installs a new build and restarts golemd when no golem is busy; checks every 10 minutes. | golemd | On on Windows |
 | `resume-on-start` | Resumes the golems, shells and watches that were open when golemd stopped. Takes effect when golemd next starts. | golemd | On |
 
-## Switches on their own page
+## Switches kept somewhere else
 
 | What | What it does, and when | Where to turn it off |
 | --- | --- | --- |
-| `rules` | Built-in rules: close a golem whose task is verified done, send a golem back to review comments, merge reviewed PRs where you allowed it. | The Rules page, or `gw rules off <id>` |
+| `rules` | Built-in rules: close a golem whose task is verified done, send a golem back to review comments, merge reviewed PRs where you allowed it. | `gw rules off <id>`, or ask the Overlord |
 | `routines` | Starts each routine golem you made on its timetable. None ship turned on. | The Routines page, or `gw routine pause <name>` |
 | `account-failover` | At a Claude account's weekly limit, turns token saving on, asks you, or moves golems, as you set it. | Settings > AI accounts > Claude, or `gw account failover <name> off` |
 | `watch-rearm` | Starts a `gw watch` command again when it fails or is killed, up to 3 times in 30 minutes. | The Board, or `gw close <watch>` |

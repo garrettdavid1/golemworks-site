@@ -48,3 +48,5 @@ Zoom in answers to three keys by default (Ctrl+=, numpad + and Ctrl+Shift+=). A 
 ## Keys you cannot change
 
 Keys that act inside one place stay as they are: copy, paste and Shift+Enter in a golem's terminal, Ctrl+S and the other keys of the Artifacts editor, Ctrl+Enter to finish a note, and Alt+Up and Alt+Down to move a card on the Board.
+
+In a window you fill in, such as Launch Plain Terminal, Enter in a one-line field presses the main button, the same as clicking it. If something needed is missing, the window says so and stays open. In a longer box, such as the task in Launch Golem, Enter starts a new line. Esc or Cancel closes the window.

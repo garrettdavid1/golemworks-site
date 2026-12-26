@@ -25,7 +25,7 @@ Mobile then opens "Set up your computer". It walks you through the rest, one ste
 3. Pairing the computer with Mobile and approving it.
 4. Adding a second way in.
 
-To come back to it before a computer is paired, press "Set up your computer" on Fleet. It is also linked under Settings > Mobile > Install on a computer.
+To come back to it before a computer is paired, press "Set up your computer" on Fleet. To add another computer later, press "Add a computer" on Fleet or under Settings > Account.
 
 The same steps in this guide: on Windows, see "Install on Windows"; on a Mac, see "Install on a Mac".
 
@@ -45,10 +45,10 @@ Do this on the first day, so a lost phone does not lock you out.
 
 | To add | Do this |
 |---|---|
-| Another phone or tablet | In Mobile, under Settings > Account > Passkeys, press "Invite a device" and open the link on the other device. The link works once |
-| Your computer | After pairing it, open Settings > Account on the computer. Press "Add this computer" if it is offered, then approve it in Mobile |
+| Another phone or tablet | In Mobile, under Settings > Account, press "Invite a device", choose "Phone or tablet" and open the link on the other device. The link works once, for a day. Anyone who has it can use it, so don't share it |
+| A passkey on your computer | After pairing it, open Settings > Account on the computer. Press "Add this computer" if it is offered, then approve it in Mobile |
 
-A new device may also need approval before it can show your golems. Approve it from a device you already use, and check that both show the same code. See "Phone".
+A new device may also need approval before it can show your golems. Approve it from a device you already use, and check that both show the same code. See "Phone". If Golemworks is already on that phone's Home Screen, open it there instead of in the browser. Otherwise Fleet says "This device is not approved yet": press "Ask for approval".
 
 ## Signing in on the computer
 
@@ -86,7 +86,7 @@ If you still have another approved device:
 1. In Mobile, open Settings > Account > Your devices and press "Remove" beside the lost phone.
 2. Leave "Also remove the passkey it signs in with" checked and press "Remove". The lost phone is signed out and can't sign in with that passkey again.
 
-If another of your devices uses the same passkey, for example through a password manager, it is signed out too. Sign in there with another passkey. If it has none, press "Invite a device" under Settings > Account > Passkeys and open the link on it.
+If another of your devices uses the same passkey, for example through a password manager, it is signed out too. Sign in there with another passkey. If it has none, press "Invite a device" under Settings > Account, choose "Phone or tablet" and open the link on it.
 
 If your new phone uses the same passkey as the lost one, the lost phone has no line of its own. Sign in with another passkey and remove the shared one under "Passkeys". If you have no other phone or tablet that can approve this one, follow the steps for your only approved device below.
 

@@ -78,6 +78,7 @@ Golemworks also checks its own setup: when it starts, every 5 minutes, and whene
 | A pairing code is refused | A code works once, for 10 minutes. Get a new one |
 | Could not reach the hub while pairing | Check this computer's connection, then click Pair with Mobile again with the same code: if the hub took it, pairing finishes |
 | "The hub's answer did not say which workshop this computer is" | Nothing was paired. In Mobile, revoke the computer if it is listed (Settings > Mobile), get a new code and pair again |
+| "is not private to this user" while pairing | Golemworks pairs only when no other account can open that file, and something on this computer keeps giving one access. Set your security, backup or device management software to leave the folder in the message alone, get a new code and pair again |
 | Mobile lists the computer as Not connected yet, but the computer still asks you to pair | Click Pair with Mobile again with the same code. If that is refused, revoke the computer in Mobile (Settings > Mobile), get a new code and pair again |
 
 ## More help

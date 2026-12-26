@@ -79,6 +79,7 @@
   let quietSeenFailedAt = 0; // a thread's read mark last failed (a golemd from before Mobile's mark): not tried again for SEEN_RETRY_MS
   const SEEN_RETRY_MS = 10 * 60e3;
   let sheetFocus = null; // the said id a push opened the sheet on: shown even when older than the last five
+  let pairedNow = null; // the workshops that used the last code made here, for Set up your computer
   let pairing = null; // { code, expiresAt, before } shown on Settings; before: the workshop ids when it was made
   let workshops = null; // with createdAt, for Workshops list
   let link = null; // the workshop link: on, and each workshop's work limits (GET /api/link)
@@ -1621,9 +1622,40 @@
     return all.filter((g) => (!filters.workshop || g.workshopId === filters.workshop) && (!filters.workspace || g.workspace === filters.workspace) && g.type !== "overlord");
   }
 
-  /** The Overlords group with none to show: a computer not approved yet says what is left and where (Enroll.fleetNote), with a way back to this phone's step; else the Overlord, always on, is starting. */
+  const onHomeScreen = () => Boolean(window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true);
+
+  /** What keeps the Fleet empty until someone approves something (Enroll.fleetNote), or null. */
+  function approvalNote() {
+    if (typeof Enroll === "undefined") return null;
+    const strict = Boolean(me?.strict) && !DESKTOP;
+    const desktopMode = typeof SignupQR !== "undefined" && SignupQR.desktopMode();
+    return Enroll.fleetNote(feed, enroll?.view() || null, { strict, desktopMode });
+  }
+
+  /** The one thing to press for that note (Enroll.fleetNote), or null. */
+  function approvalButton(note) {
+    const primary = (label, onclick, busy) => h("button", { type: "button", class: "small primary", busy, onclick }, label);
+    if (note.setUp) return primary("Set up this computer", () => (location.hash = "#start"));
+    if (note.browser) return null;
+    if (note.ask) return primary("Ask for approval", () => enroll.ask(), "Asking…");
+    return primary("Show the request", () => enroll.reopen());
+  }
+
+  /** The whole Fleet of a signed-in device not approved yet: the note, its button, and the Home Screen app, which may be approved already (a browser page cannot tell). */
+  function notApproved(note) {
+    const button = approvalButton(note);
+    const card = h("div", { class: "card attention", "data-approval": "own" }, [
+      h("strong", {}, note.title),
+      h("p", {}, note.text),
+      button ? h("div", { class: "row" }, [button]) : null,
+    ]);
+    if (note.browser || onHomeScreen()) return [card];
+    return [card, h("div", { class: "panel stack" }, [h("div", { class: "note" }, Enroll.HOME_SCREEN)])];
+  }
+
+  /** The Overlords group with none to show: a computer not approved yet says what is left and where, with a way back to this phone's step; else the Overlord, always on, is starting. */
   function noOverlord() {
-    const said = typeof Enroll !== "undefined" ? Enroll.fleetNote(feed, enroll?.view() || null) : null;
+    const said = approvalNote();
     const shop = (feed?.workshops || []).find((w) => w.online) || feed?.workshops?.[0];
     if (!said) return [h("p", { class: "note" }, `The Overlord on ${shop?.name || "your computer"} is starting. It shows here when it is up.`)];
     const card = h("div", { class: "card attention", "data-approval": true }, [h("p", {}, said.text)]);
@@ -1695,6 +1727,12 @@
     // A golem that just closed stays in its place a moment as it crumbles (Golems.withGhosts).
     const shown = hasGolems() ? Golems.withGhosts(golems) : golems.map((pane) => ({ pane, ghost: false }));
     const board = h("div", { class: "cards", id: "board" });
+    // Nothing sealed opens on a device not approved yet: Start here and "No golems" would be untrue.
+    const blocked = rows.length || golems.length ? null : approvalNote();
+    if (blocked?.own) {
+      board.append(...notApproved(blocked));
+      return board;
+    }
     const start = startHereRow(rows);
     if (start) board.append(start);
     board.append(h("h2", { class: `group${asking ? " needs" : ""}` }, asking ? `Overlords · ${asking} need${asking === 1 ? "s" : ""} you` : "Overlords"));
@@ -1925,8 +1963,10 @@
   /** Each workshop's usage bars as its desktop draws them: weekly (and the 5-hour window when shown there), disk and memory. */
   function usageBlock() {
     const shops = shopsShown().filter((w) => w.usage);
-    if (!shops.length) return [];
-    return [h("h2", { class: "group" }, "Usage"), h("div", { class: "usage-shops" }, shops.map(usageShop))];
+    // Beside the computers there are already; a refunded license installs nothing.
+    const add = downloads?.refunded ? null : h("a", { class: "button small", href: "#start" }, "Add a computer");
+    if (!shops.length) return add ? [h("div", { class: "row" }, [add])] : [];
+    return [h("div", { class: "group-row" }, [h("h2", { class: "group" }, "Usage"), add]), h("div", { class: "usage-shops" }, shops.map(usageShop))];
   }
 
   /** Whether a plan window has reset since its reading: its percent says nothing about now. */
@@ -3896,7 +3936,7 @@
     { id: "overlord", name: "Overlord", parts: ["overlords", "link"] },
     { id: "mobile", name: "Mobile", parts: ["workshops", "install"] },
     { id: "voice", name: "Voice", parts: ["voice"] },
-    { id: "account", name: "Account", parts: ["encryption", "device", "services", "requests"] },
+    { id: "account", name: "Account", parts: ["encryption", "add", "device", "services", "requests"] },
     { id: "changelog", name: "Changelog", parts: ["changelog"] },
     { id: "report", name: "Send feedback", parts: ["requests"] },
   ];
@@ -3920,6 +3960,8 @@
     if (part === "install") return !DESKTOP && (downloads?.installable.windows || downloads?.installable.mac) ? [h("h2", { class: "group", id: "install", "data-tour": "install" }, "Install on a computer"), installPanel()] : [];
     if (part === "link") return link && link.workshops.length > 1 ? group("Workshop link", linkPanel()) : [];
     if (part === "voice") return voices ? [h("div", { class: "panel stack" }, [voiceRow()])] : [];
+    // Invite links come from the phone (on a computer a golem could read one), and the desktop app is on its computer already.
+    if (part === "add") return DESKTOP ? [] : group("Add a device", addDevicePanel());
     if (part === "device") return group("Passkeys", phonePanel());
     if (part === "services") return services?.length ? group("Services", servicesPanel()) : [];
     // The operator's Admin: every account, ban and unban, and the log of them (README "Banning an account").
@@ -4369,7 +4411,7 @@
       },
       address: GetStarted.addressOf(location),
       install: { loaded: Boolean(downloads), retry: () => refreshLists().then(render), refunded: Boolean(downloads?.refunded), installable: downloads?.installable, command: shownInstallCommand(), show: newInstallCommand, copy: copyCommand, page: `${HUB || location.origin}/download`, here: startHere, showHere: () => ((startHere = true), render()) },
-      pair: { workshops, pairing: live && { code: live.code, hub: HUB || location.origin, until: new Date(live.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) }, newCode },
+      pair: { workshops, added: pairedNow, pairing: live && { code: live.code, hub: HUB || location.origin, until: new Date(live.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) }, newCode },
       go: (key) => (location.hash = `#start/${key}`),
       open: (hash) => (location.hash = hash),
       finish: () => (location.hash = "#fleet"),
@@ -4899,6 +4941,7 @@
   async function newCode() {
     try {
       const before = (workshops || []).map((w) => w.id);
+      pairedNow = null;
       pairing = { ...(await withFaceId(() => api("POST", "/api/pairing-codes"))), before };
     } catch (error) {
       toast(error.message, true);
@@ -4924,7 +4967,11 @@
       operatorActs = operator ? await openerOrNull() : null;
       if (operator && pendingAdminAsk) setTimeout(() => pendingAdminAsk && openAdminAsk(pendingAdminAsk));
       // A code works once: a workshop that was not there when it was made used it, so the card goes back to Pair a workshop.
-      if (pairing && workshops?.some((w) => !pairing.before.includes(w.id))) pairing = null;
+      const addedByCode = pairing ? (workshops || []).filter((workshop) => !pairing.before.includes(workshop.id)) : [];
+      if (addedByCode.length) {
+        pairing = null;
+        pairedNow = screen === "start" ? addedByCode : null;
+      }
     } finally {
       listsLoaded = true;
     }
@@ -4958,6 +5005,20 @@
     return h("div", { class: "row" }, [h("div", { class: "grow" }, [h("span", { class: "rank-name" }, "Text size")]), size]);
   }
 
+  /** Settings > Account > Add a device: a computer goes to Set up your computer, a phone or tablet gets an invite link, which the hub makes for a phone's session only. */
+  function addDevicePanel() {
+    const panel = h("div", { class: "panel stack" });
+    panel.append(h("div", { class: "row" }, [
+      downloads?.refunded ? null : h("button", { type: "button", class: "small primary", onclick: () => (location.hash = "#start") }, "Add a computer"),
+      me?.strict ? null : h("button", { type: "button", class: "small", onclick: askWhatToAdd }, "Invite a device"),
+    ]));
+    if (invite && Date.parse(invite.expiresAt) > Date.now()) {
+      panel.append(linkRow(invite, `Invite link for a phone or tablet${invite.copied ? ", copied" : ""}: one use, until ${new Date(invite.expiresAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}`, "Invite link copied."));
+    }
+    panel.append(h("div", { class: "note" }, me?.strict ? "To add a phone or tablet, press Invite a device in Mobile on one you already use." : "An invite is a link for another phone or tablet. A computer needs none."));
+    return panel;
+  }
+
   function phonePanel() {
     const panel = h("div", { class: "panel stack" });
     // The phone has Theme under General; the desktop app's one page keeps it here.
@@ -4978,11 +5039,7 @@
       if (unclaimed) panel.append(h("p", { class: "note" }, `No approved device: nothing in Your devices uses that passkey, but it can still sign in. Remove any you don't know or no longer need.${passkeys.some((p) => p.desktop && p.approved === false) ? " A computer's own passkey is always marked." : ""}`));
       if (signing > 1 && passkeys.some((p) => p.here)) panel.append(h("p", { class: "note" }, "To remove the passkey you signed in here with, sign in with another passkey and remove it there."));
     }
-    if (invite && Date.parse(invite.expiresAt) > Date.now()) {
-      panel.append(linkRow(invite, `Invite link for another device${invite.copied ? ", copied" : ""}: one use, until ${new Date(invite.expiresAt).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}`, "Invite link copied."));
-    }
-    // Invite links come from the phone: on a computer a golem could read one.
-    panel.append(h("div", { class: "row" }, [h("button", { type: "button", class: "small", busy: "Adding…", onclick: () => registerPasskey() }, "Add a passkey"), DESKTOP ? null : h("button", { type: "button", class: "small", busy: "Making an invite…", onclick: newInvite }, "Invite a device"), h("button", { type: "button", class: "small", busy: "Signing out…", onclick: signOut }, "Sign out")]));
+    panel.append(h("div", { class: "row" }, [h("button", { type: "button", class: "small", busy: "Adding…", onclick: () => registerPasskey() }, "Add a passkey"), h("button", { type: "button", class: "small", busy: "Signing out…", onclick: signOut }, "Sign out")]));
     // The hub's own account cannot go; on a computer a golem could press it.
     if (me && !me.operator && !DESKTOP) panel.append(h("div", { class: "row" }, [h("button", { type: "button", class: "small danger", busy: "Deleting…", onclick: deleteOwnAccount }, "Delete account")]));
     // An invited account is told what the hub's operator sees of it, as on its sign-up page.
@@ -5156,10 +5213,28 @@
     }
   }
 
-  /** A one-day, one-use link that lets another phone add its own passkey. */
+  /** Invite a device: asks which kind before any link is made, since a computer is added by setting it up. */
+  function askWhatToAdd() {
+    const pick = (run) => () => {
+      closeSheet();
+      run();
+    };
+    showSheet([
+      h("h2", { id: "sheet-title" }, "Invite a device"),
+      h("p", {}, "What do you want to add?"),
+      h("button", { type: "button", class: "primary", onclick: pick(newInvite) }, "Phone or tablet"),
+      h("p", { class: "note" }, "Makes a link to open on it. The link works once, for a day."),
+      h("button", { type: "button", onclick: pick(() => (location.hash = "#start")) }, "Computer"),
+      h("p", { class: "note" }, "Opens Set up your computer. No link needed."),
+    ]);
+  }
+
+  /** A one-day, one-use link that lets another phone add its own passkey. Marked as this account's (forDevice): a buyer's first link is an invite too, and has no account to add a computer to. */
   async function newInvite() {
     try {
-      const { url, expiresAt } = await withFaceId(() => api("POST", "/api/passkey-invites"));
+      const made = await withFaceId(() => api("POST", "/api/passkey-invites"));
+      const { expiresAt } = made;
+      const url = `${made.url}&for=device`;
       const copied = await tryCopy(url); // refused on iOS once the tap is spent, as in newSignup
       invite = { url, expiresAt, copied };
       toast(copied ? "Invite link copied." : "Invite link made: tap Copy next to it.");
@@ -5290,6 +5365,9 @@
     if (params.get("setup")) return { setupToken: params.get("setup") };
     return null;
   }
+
+  /** Whether the invite in the address was made with Invite a device (newInvite). */
+  const forDevice = () => new URLSearchParams(location.hash.replace(/^#/, "")).get("for") === "device";
 
   function deviceName() {
     const ua = navigator.userAgent;
@@ -5483,6 +5561,7 @@
       grant?.signup ? h("p", { class: "note", id: "operator-sees" }, OPERATOR_SEES) : null,
       handoff && !grant ? h("p", { class: "note", id: "handoff-waiting" }, "The Golemworks app on this computer is waiting: sign in here, then sign it in.") : null,
       button,
+      grant?.invite && !DESKTOP && forDevice() ? h("p", { class: "note", id: "already-here" }, "Is Golemworks on your Home Screen already? You don't need this link: open it there. To add a computer, press Add a computer there.") : null,
       // A Mac's app has no passkey of its own (golemworks sign-in-gate.js): Add this computer would wait on Touch ID forever there (G-1469), so Sign in with your browser is its way in.
       DESKTOP && !grant && !MAC ? h("button", { type: "button", onclick: addComputer }, "Add this computer") : null,
       h("p", { class: "note signin-waiting", role: "status", hidden: true }, `Waiting for ${CHECK}…`),
@@ -5496,7 +5575,13 @@
   function toPhoneView() {
     const link = location.href;
     const shown = h("span", { class: "invite-url", id: "qr-link" }, link);
-    main.replaceChildren(h("div", { class: "signin qr-signup" }, SignupQR.panel(h, link, shown, () => copyLink(link, shown, "Link copied", "Could not copy. The link is selected: copy it from there."))));
+    const copy = () => copyLink(link, shown, "Link copied", "Could not copy. The link is selected: copy it from there.");
+    // The invite goes from the address unused: this computer signs in to set itself up.
+    const setUp = () => {
+      history.replaceState(null, "", `${location.pathname}${location.search}#start`);
+      return start();
+    };
+    main.replaceChildren(h("div", { class: "signin qr-signup" }, linkGrant()?.invite && forDevice() ? SignupQR.choice(h, link, shown, copy, setUp) : SignupQR.panel(h, link, shown, copy)));
   }
 
   /** The desktop app on this computer asked to sign in through this browser: one press, with its own passkey check, sends it a one-time grant on its loopback port, which only the app (holding the PKCE verifier) can spend. */
@@ -6386,7 +6471,10 @@
     // Send feedback always opens on Bug, whatever kind was picked on Account before.
     if (DESKTOP_REPORT || (settingsPage === "report" && was !== "report")) requestForm?.bug();
     if (screen === "start") startStep = GetStarted.STEPS.some((s) => s.key === sub) ? sub : GetStarted.STEPS[0].key;
-    else startHere = false;
+    else {
+      startHere = false;
+      pairedNow = null;
+    }
     // The desktop's Send to phone: its action opens once the list is loaded.
     const asked = screen === "admin" ? adminAskOf(params) : null;
     if (screen === "overlords" || screen === "start" || screen === "admin") refreshLists().then(() => (render(), asked && openAdminAsk(asked)));
@@ -6457,7 +6545,7 @@
     tabs.hidden = DESKTOP;
     route();
     // This phone's encryption keys (public/enroll.js); the desktop's Account view enrolls nothing.
-    if (!DESKTOP && typeof Enroll !== "undefined") enroll ||= Enroll.mount({ api, h, showSheet, closeSheet, withFaceId, toast, skip: () => Boolean(me?.strict), onReset: () => taskReader?.reset(myAccount()), onView: () => screen === "fleet" && feed && !overlordRows().length && quietRender() });
+    if (!DESKTOP && typeof Enroll !== "undefined") enroll ||= Enroll.mount({ homeScreen: onHomeScreen, api, h, showSheet, closeSheet, withFaceId, toast, skip: () => Boolean(me?.strict), onReset: () => taskReader?.reset(myAccount()), onView: () => screen === "fleet" && feed && !overlordRows().length && quietRender() });
     enroll?.refresh();
     if (!DESKTOP) syncPush().then(() => screen === "overlords" && render());
     listen();

@@ -16,9 +16,9 @@ Fleet starts with a "Start here" row: "Tell Overlord what you want done." and Op
 
 ## Get Golemworks onto a computer
 
-"Set up your computer" walks you from a new account to a paired, approved computer: what the computer needs, the install command, pairing and a second way in. It opens after you create your account, and "Set up your computer" on Fleet brings it back until a computer is paired.
+"Set up your computer" walks you from a new account to a paired, approved computer: what the computer needs, the install command, pairing and a second way in. It opens after you create your account, and "Set up your computer" on Fleet brings it back until a computer is paired. To add another one later, press "Add a computer" on Fleet or under Settings > Account: each computer gets its own pairing code.
 
-Settings > Mobile > Install on a computer also gives a command to run there, and links the download page with the builds and a setup guide. On the computer, sign in to Mobile in its browser first, then open that page.
+On the computer, open the address Mobile shows (golemworks.app/start) in a browser and sign in: the same steps show there, with each line ready to copy. Settings > Mobile > Install on a computer also gives the install command, and links the download page with the builds.
 
 ## Pair
 
