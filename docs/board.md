@@ -22,6 +22,7 @@ Two small tags show the model the golem runs (such as "Opus 5.6") and its effort
 | Idle | It is waiting for input |
 | Listening | Your Overlord is waiting for your next message |
 | Needs you | It needs your answer or approval |
+| Usage limit | It reached a Claude usage limit. Its card says which limit, on which account, and when it resets. It goes on by itself at the reset |
 | Waiting | It is waiting on something it named |
 | Queued for a heavy slot | It is waiting for a slot to run a full test suite or a build |
 | Queued for a light slot | It is waiting for a slot to run a short test. A short test also uses a heavy slot when one is idle |

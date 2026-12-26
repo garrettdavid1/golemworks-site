@@ -2,6 +2,14 @@
 
 Golems use your own Claude plan or API key. Many golems working at once reach plan limits sooner, and work then pauses until the limit resets.
 
+## When a golem reaches a limit
+
+A golem at a usage limit shows **Usage limit** on the Board. Its card, Waiting on you and Mobile say, for example, "Usage limit reached on Main: resets 11:10am, continues on its own". When it is your Overlord, Chat shows the same line above the message box. There is nothing to answer: the golem goes on by itself when the limit resets. Messages you or golems send it meanwhile, in Chat too, wait until then.
+
+If usage comes back sooner (say you moved to another account), press **Resume now** in Chat or on Mobile, or run `gw resume <golem> --limit`. That ends Claude's wait and sends the golem the messages queued for it, or a line telling it to carry on. Resume now never buys usage credits or picks an upgrade.
+
+A `gw say` to a golem at its limit waits in its queue, and `gw say` tells you so. It goes in when the golem continues at the reset, or when you press Resume now.
+
 ## Usage meters
 
 The bottom of the sidebar shows bars for your plan and your computer.
