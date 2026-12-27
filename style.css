@@ -468,6 +468,8 @@ button.routine-name { background: none; border: 0; padding: 0; color: inherit; f
 .send-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--blocked); border-radius: 12px; color: var(--blocked); font-size: 0.875rem; }
 .send-error[hidden] { display: none; }
 .send-error > span { flex: 1; min-width: 12ch; overflow-wrap: anywhere; }
+/* Beside Ask for approval the words take a line of their own. */
+.send-error > span:has(+ .primary) { min-width: 100%; }
 .bubble-held { margin-top: 4px; font-size: 0.8125rem; color: var(--muted); }
 .bubble-held.failed { color: var(--blocked); }
 .send-actions { display: flex; gap: 8px; margin-top: 6px; }

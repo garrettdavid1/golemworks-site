@@ -6,9 +6,12 @@
 })(typeof self !== "undefined" ? self : this, () => {
   const NOT_OPENED = "(a message this device cannot open)";
   const NOT_SEALED = "(not verified: the hub could have written this)";
+  const NOT_APPROVED = "This device can't send until it is approved. Approve it from another device.";
+  /** The refusal of a device with no account key in an account with encryption on. */
+  const notApproved = () => Object.assign(new Error(NOT_APPROVED), { code: "no-key" });
 
-  /** One phone's sealing without the page: E GolemworksE2E after init(), store its phoneKeyStore(), account() GET /api/devices, memo the account id it sealed for. */
-  function create({ E, store, account, memo = memoryMemo(), now = () => Date.now(), uuid = () => crypto.randomUUID() }) {
+  /** One phone's sealing without the page. account() is GET /api/devices; shown() is the account id on the page, not compared when left out. */
+  function create({ E, store, account, shown = null, memo = memoryMemo(), now = () => Date.now(), uuid = () => crypto.randomUUID() }) {
     let keys = null;
     let accountId = null;
     const newest = () => {
@@ -17,18 +20,38 @@
     };
     const where = (workshopId, kind, id) => ({ accountId, workshopId, kind, id: String(id) });
 
-    /** null only while this phone holds no account key; once it does it always seals, whatever the hub says, or throws. */
+    /** Null only for an account with encryption off. With it on, a phone that holds the account key always seals, whatever the hub says, and one that holds none throws. */
     async function sealing() {
       keys = await store.load();
-      if (!newest()) return null;
       const info = await account();
       const known = memo.get("account");
+      if (!newest()) return withoutKey(info, known);
       // The account this key was first used for: a hub that names another (or none) gets no plain act and no seal for it.
       if (known && info?.accountId && info.accountId !== known) throw new Error("the hub names a different account than this device's key belongs to; nothing was sent");
       accountId = known || info?.accountId;
       if (!accountId) throw new Error("the hub did not say which account this is; nothing was sent");
       if (!known) memo.set("account", accountId);
+      markEncrypted(memo, [accountId]);
       return api;
+    }
+
+    /** No key here: null where encryption is off, else the refusal. info: GET /api/devices; keyAccountId: the account a key was first used for here, if any. */
+    function withoutKey(info, keyAccountId) {
+      const accountInList = info?.accountId;
+      if (!accountInList) throw new Error("the hub did not say which account this is; nothing was sent");
+      if (info.on) markEncrypted(memo, [accountInList]);
+
+      // Encryption never goes off again, so one sign from before outweighs the hub's "off" now.
+      const listSaysOff = info.on === false;
+      const keyWasUsedHere = keyAccountId === accountInList;
+      const seenOnBefore = wasEncrypted(memo, accountInList);
+      if (!listSaysOff || keyWasUsedHere || seenOnBefore) throw notApproved();
+
+      // Two answers that name two accounts: the "off" may be another account's (or a lie), so it lets nothing out.
+      const accountOnPage = shown ? shown() : accountInList;
+      if (!accountOnPage) throw new Error("the hub did not say which account this is; nothing was sent");
+      if (accountOnPage !== accountInList) throw new Error("the hub names two different accounts; nothing was sent. Try again in a moment");
+      return null;
     }
 
     /** An act for a workshop, sealed with this phone's clock as its seq (golemd refuses an old or repeated one). */
@@ -172,23 +195,38 @@
     return sealed(seen ? "quiet-seen" : "quiet-archive", { parent, seq });
   }
 
+  /** Remembers that encryption was seen on, for an account or a computer, by id. Never taken back: an account's encryption does not go off again. */
+  function markEncrypted(memo, ids) {
+    for (const id of ids) {
+      if (id && !wasEncrypted(memo, id)) memo.set(`encrypted:${id}`, "1");
+    }
+  }
+
+  const wasEncrypted = (memo, id) => Boolean(id && memo.get(`encrypted:${id}`));
+
   function memoryMemo() {
     const map = new Map();
     return { get: (k) => map.get(k) ?? null, set: (k, v) => map.set(k, v) };
   }
 
+  // A copy of each storage's memo, held until the page closes: a full or blocked storage keeps nothing.
+  const memoryCopies = new WeakMap();
+
   /** The page's memo: localStorage, so the account a key was first used for outlives a reload. */
   function localMemo(storage) {
     const key = (k) => `golemworks-acts:${k}`;
+    if (!memoryCopies.has(storage)) memoryCopies.set(storage, new Map());
+    const memoryCopy = memoryCopies.get(storage);
     return {
       get: (k) => {
         try {
-          return storage.getItem(key(k));
+          return storage.getItem(key(k)) ?? memoryCopy.get(k) ?? null;
         } catch {
-          return null;
+          return memoryCopy.get(k) ?? null;
         }
       },
       set: (k, v) => {
+        memoryCopy.set(k, v);
         try {
           storage.setItem(key(k), v);
         } catch {}
@@ -196,5 +234,5 @@
     };
   }
 
-  return { create, openThread, localMemo, plainFor, projectMove, workspaceMove, taskStart, priorityApply, priorityAsk, queueAct, threadsMove };
+  return { create, notApproved, NOT_APPROVED, markEncrypted, wasEncrypted, openThread, localMemo, plainFor, projectMove, workspaceMove, taskStart, priorityApply, priorityAsk, queueAct, threadsMove };
 });

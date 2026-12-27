@@ -195,11 +195,18 @@
       // A whole menu's card also shows any one question's answer that did not go.
       const held = (feed?.unsent || []).filter((u) => u.state === "failed" && u.askId && (unsentKey(u) === key || `${u.workshopId}:${u.askId}` === key));
       return [
-        own ? h("div", { class: "send-error", role: "alert" }, [h("span", {}, own), h("button", { type: "button", class: "small", onclick: () => clearError(key) }, "Dismiss")]) : null,
+        own ? h("div", { class: "send-error", role: "alert" }, [h("span", {}, own), askApproval(own), h("button", { type: "button", class: "small", onclick: () => clearError(key) }, "Dismiss")]) : null,
         ...held.map((u) => h("div", { class: "send-error", role: "alert" }, [h("span", {}, failedNote(u.error)), ...failedActions(u)])),
       ];
     });
     slot.replaceChildren(...rows.filter(Boolean));
+  }
+
+  /** Ask for approval beside a send refused for want of the account key (or Show the request, once asked); null for any other error. */
+  function askApproval(error) {
+    if (typeof Acts === "undefined" || typeof Enroll === "undefined" || !error.includes(Acts.NOT_APPROVED)) return null;
+    const note = Enroll.ownNote(enroll?.view());
+    return note ? approvalButton(note) : null;
   }
 
   /** The inline row where an error for these keys shows: above the message box or inside the card, never over either. */
@@ -438,10 +445,64 @@
   // Once this phone holds the account key, answers, messages and files go sealed for their workshop, and replies, relays and the log open here.
   let actsMade = null;
   async function sealer() {
-    if (typeof Acts === "undefined" || typeof GolemworksE2E === "undefined") return null;
-    actsMade ||= GolemworksE2E.init().then((E) => Acts.create({ E, store: E.phoneKeyStore(), account: () => api("GET", "/api/devices"), memo: Acts.localMemo(localStorage) }));
-    // Null only while this device holds no account key; after that a send seals or fails, never goes plain.
-    return (await actsMade).sealing();
+    // Without them nothing here can tell whether encryption is on.
+    if (typeof Acts === "undefined" || typeof GolemworksE2E === "undefined") throw new Error("Mobile did not load completely, so it can't send. Reload it");
+    noteEncryption();
+    actsMade ||= GolemworksE2E.init().then((E) => Acts.create({ E, store: E.phoneKeyStore(), account: () => api("GET", "/api/devices"), shown: accountShown, memo: actsMemo() }));
+    // Null only in an account with encryption off; with it on a send seals or fails, never goes plain.
+    const acts = await (await actsMade).sealing().catch((error) => {
+      throw error.code === "no-key" ? cannotSend() : error;
+    });
+    // Again: the enrollment may have turned on while the hub's answer was on its way.
+    noteEncryption();
+    if (!acts && accountEncrypted()) throw cannotSend();
+    return acts;
+  }
+
+  const actsMemo = () => Acts.localMemo(localStorage);
+  /** The account this page shows; before a first feed, the one signed in. */
+  const accountShown = () => feed?.accountId || me?.account || null;
+
+  /** The feed says encryption is on: in the account's state, or by a computer whose summary comes sealed. */
+  function feedEncrypted() {
+    const state = feed?.encryption?.state || "off";
+    if (state !== "off") return true;
+    return Boolean(feed?.workshops?.some((w) => sealedWorkshop(w.id)));
+  }
+
+  /** The account id this phone's devices list says is encrypted, or null. */
+  function enrolledIn() {
+    const view = enroll?.view();
+    return view?.on ? view.accountId : null;
+  }
+
+  const feedWorkshopIds = () => (feed?.workshops || []).map((w) => w.id);
+
+  /** Whether the account the page shows has encryption on, by the feed or by what this browser noted before (noteEncryption) of the account or its computers. */
+  function accountEncrypted() {
+    if (feedEncrypted()) return true;
+    const ids = [accountShown(), ...feedWorkshopIds()];
+    return ids.some((id) => Acts.wasEncrypted(actsMemo(), id));
+  }
+
+  /** Remembers what is encrypted, so a later "off" from the hub counts for nothing. Runs on every feed, every step of the phone's enrollment and every send. */
+  function noteEncryption() {
+    if (typeof Acts === "undefined") return;
+    Acts.markEncrypted(actsMemo(), [enrolledIn()]);
+    if (feed && accountEncrypted()) Acts.markEncrypted(actsMemo(), [feed.accountId, ...feedWorkshopIds()]);
+  }
+
+  /** The refusal of a send with no key here. A computer's browser is never given the key, so it is not told to get approved. */
+  function cannotSend() {
+    const computersBrowser = me?.strict && typeof Enroll !== "undefined";
+    if (!computersBrowser) return Acts.notApproved();
+    const asksForDesktopSites = typeof SignupQR !== "undefined" && SignupQR.desktopMode();
+    return Object.assign(new Error(Enroll.cannotSend(asksForDesktopSites)), { code: "no-key" });
+  }
+
+  /** Before each later step of a plain send (the next file, the words after them, the send after Face ID): refuses once encryption came on meanwhile. */
+  async function stillPlain(workshopId) {
+    if (await sealerFor(workshopId)) throw new Error("Encryption was turned on while this was being sent. Send it again");
   }
 
   /** The sealer for showing what the hub keeps: none when it cannot be had, so sealed items show as unopened. */
@@ -450,7 +511,11 @@
   /** The sealer for an act to one workshop: none for a workshop that holds no account key yet (Acts.plainFor), else as sealer(). */
   async function sealerFor(workshopId) {
     const acts = await sealer();
-    if (!acts) return null;
+    if (!acts) {
+      // The feed may no longer list it, or list it under another account.
+      if (Acts.wasEncrypted(actsMemo(), workshopId)) throw cannotSend();
+      return null;
+    }
     const everSealed = Boolean((sealed && sealed.wasSealed(workshopId)) || taskReader?.sticky(acts.accountId()));
     return Acts.plainFor(feed, workshopId, { everSealed }) ? null : acts;
   }
@@ -466,9 +531,12 @@
   /** Uploads what is not up yet, one file at a time (sealed: encrypted here first); returns every id for the send. Runs inside withFaceId, after the check. */
   async function uploadAttached(key, workshopId, acts = null) {
     const list = attached.get(key) || [];
+    let hasSent = false;
     for (const a of list) {
       // An upload made before this phone could seal goes up again, sealed.
       if (a.id && (!acts || a.ref)) continue;
+      if (hasSent && !acts) await stillPlain(workshopId);
+      hasSent = true;
       const sealedFile = acts ? acts.sealFile(workshopId, new Uint8Array(await a.file.arrayBuffer())) : null;
       const response = await fetch(`${HUB}/api/attachments/${encodeURIComponent(workshopId)}`, {
         method: "POST",
@@ -481,6 +549,7 @@
       a.id = data.id;
       a.ref = sealedFile?.ref || null;
     }
+    if (hasSent && !acts) await stillPlain(workshopId);
     return list.map((a) => a.id);
   }
 
@@ -732,6 +801,7 @@
       feed = next;
       pruneAskMarks();
       markAnswered();
+      noteEncryption();
       // Another tab can sign someone else in here, and every poll then answers for them: what the page holds and Send feedback change hands with it.
       if (me?.signedIn && next.accountId && holdFor(next.accountId)) {
         enroll?.refresh();
@@ -1887,7 +1957,10 @@
         const id = acts?.uuid();
         const said = { routineId: r.id, action, pausedAt: r.pausedAt || null };
         const body = acts ? { id, sealed: acts.seal(w.id, "routine", id, said) } : said;
-        const out = await withFaceId(() => api("POST", `/api/workshops/${encodeURIComponent(w.id)}/routine`, body));
+        const out = await withFaceId(async () => {
+          if (!acts) await stillPlain(w.id);
+          return api("POST", `/api/workshops/${encodeURIComponent(w.id)}/routine`, body);
+        });
         toast(out.unconfirmed ? "Sent; the workshop has not confirmed it yet" : `${label}: ${r.name}`);
       } catch (error) {
         sayError(key, error.message);
@@ -6045,6 +6118,7 @@
       item.url ? h("a", { class: "waiting-link", href: item.url, target: "_blank", rel: "noopener noreferrer" }, "Open the PR") : null,
       approval ? h("div", { class: `waiting-approved${approvedHere ? "" : " stale"}` }, `Approved by ${approval.by}, ${ago(approval.at)}, at ${approval.head.slice(0, 12)}${approvedHere ? "" : `. New commits since: the head is now ${item.head.slice(0, 12)}`}`) : null,
       meta ? h("div", { class: "card-meta" }, meta) : null,
+      item.postId ? errorSlot(postKey(item)) : null,
       actions.length ? h("div", { class: "row waiting-actions" }, actions) : null,
     ]);
   }
@@ -6061,7 +6135,11 @@
     loadWaiting();
   }
 
-  async function answerPost(item, body) {
+  const postKey = (item) => `waiting-answer:${item.workshopId || ""}:${item.postId}`;
+
+  /** sheetNode: the reply sheet's box, which stays open with its words until they are sent. */
+  async function answerPost(item, body, sheetNode = null) {
+    clearError(postKey(item));
     // Face ID before any await, so Safari opens the passkey sheet from this tap.
     const sent = withFaceId(async () => {
       const acts = await sealerFor(item.workshopId);
@@ -6069,23 +6147,36 @@
       const payload = acts ? { id, sealed: acts.seal(item.workshopId, "waiting", id, { postId: item.postId, ...body }) } : body;
       return api("POST", `/api/waiting/${encodeURIComponent(item.workshopId)}/${item.postId}/answer`, payload);
     });
-    closeSheet();
     try {
       await sent;
+      drafts.delete(postKey(item));
+      if (sheetNode?.isConnected) closeSheet();
       toast(body.decision === "dismiss" ? "Dismissed" : body.decision === "approve" ? `Approved: your OK to merge went to ${item.golem || "its golem"}` : `Sent to ${item.golem || "its overlord"}`);
     } catch (error) {
-      toast(error.message, true);
+      if (sheetNode) drafts.set(postKey(item), { option: null, text: sheetNode.value });
+      sayError(postKey(item), error.message);
     }
     loadWaiting();
   }
 
   function replyPost(item) {
-    const box = h("textarea", { rows: "4", maxlength: "2000", "aria-label": "Your answer" });
+    const key = postKey(item);
+    // Words that did not go stay for the next Reply: Ask for approval takes this sheet's place. Cancel drops them.
+    const updateKeptWords = () => {
+      if (drafts.has(key)) drafts.set(key, { option: null, text: box.value });
+    };
+    const cancel = () => {
+      drafts.delete(key);
+      closeSheet();
+    };
+    const box = h("textarea", { rows: "4", maxlength: "2000", "aria-label": "Your answer", oninput: updateKeptWords });
+    box.value = drafts.get(key)?.text || "";
     const body = showSheet([
       h("h2", { id: "sheet-title" }, item.title),
       h("p", {}, item.ask),
       box,
-      h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: closeSheet }, "Cancel"), h("button", { type: "button", class: "primary", busy: { label: "Sending…", key: `waiting:${item.workshopId || ""}:${item.id}:text` }, onclick: () => box.value.trim() && answerPost(item, { text: box.value.trim() }) }, "Send")]),
+      errorSlot(key),
+      h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: cancel }, "Cancel"), h("button", { type: "button", class: "primary", busy: { label: "Sending…", key: `waiting:${item.workshopId || ""}:${item.id}:text` }, onclick: () => box.value.trim() && answerPost(item, { text: box.value.trim() }, box) }, "Send")]),
     ]);
     body.querySelector("textarea")?.focus({ preventScroll: true });
   }
@@ -6121,7 +6212,7 @@
     try {
       acts = await sealer();
     } catch (error) {
-      if (got?.sealed) return { tasks: [], workshops: got.workshops || [], sealed: true, problem: `Tasks did not open here: ${error.message}` };
+      if (got?.sealed && error.code !== "no-key") return { tasks: [], workshops: got.workshops || [], sealed: true, problem: `Tasks did not open here: ${error.message}` };
     }
     return taskReader ? taskReader.view(got, { acts }) : got;
   }
@@ -6254,6 +6345,15 @@
 
   /** The sheet for a new task (task null) or an existing one: every field, Save, and Start golem when a workshop can. */
   function editTask(task) {
+    const account = holder.account;
+    // What did not save stays for the next time this form opens: Ask for approval takes this sheet's place. Cancel drops it.
+    const key = `task-form:${account || ""}:${task?.id || "new"}`;
+    const unsavedFields = drafts.get(key)?.fields;
+    const startValues = { ...task, ...unsavedFields };
+    const cancel = () => {
+      drafts.delete(key);
+      closeSheet();
+    };
     const field = (label, input) => h("label", { class: "task-field" }, [label, input]);
     const pick = (name, values, current) => {
       const node = h("select", { name }, values.map(([value, text]) => h("option", { value }, text)));
@@ -6263,20 +6363,20 @@
     // Why a save failed stays above Save until the next try, with everything typed kept.
     const problem = h("div", { class: "send-error", role: "alert", hidden: true });
     const form = h("form", { class: "task-form" }, [
-      field("Title", h("input", { name: "title", value: task?.title || "", required: true, maxlength: "200" })),
-      field("Workspace", h("input", { name: "workspace", value: task?.workspace || taskFilters.workspace || "", list: "task-workspaces" })),
+      field("Title", h("input", { name: "title", value: startValues.title || "", required: true, maxlength: "200" })),
+      field("Workspace", h("input", { name: "workspace", value: startValues.workspace || taskFilters.workspace || "", list: "task-workspaces" })),
       h("datalist", { id: "task-workspaces" }, [...new Set([...(tasks?.workshops || []).flatMap(workspacesOf),...(tasks?.tasks || []).map((t) => t.workspace).filter(Boolean)])].map((w) => h("option", { value: w }))),
-      field("Priority", pick("priority", Object.entries(PRIORITY_TEXT), task?.priority || "normal")),
-      field("Due", h("input", { name: "due", type: "date", value: task?.due || "" })),
-      task ? field("Status", pick("status", Object.entries(STATUS_TEXT), task.status)) : null,
-      field("Waiting on", h("input", { name: "person", value: task?.waitingOn?.person || "", placeholder: "nobody" })),
-      field("Follow up", h("input", { name: "followUp", type: "date", value: task?.waitingOn?.followUp || "" })),
-      field("Notes", h("textarea", { name: "notes", rows: "6" }, task?.notes || "")),
+      field("Priority", pick("priority", Object.entries(PRIORITY_TEXT), startValues.priority || "normal")),
+      field("Due", h("input", { name: "due", type: "date", value: startValues.due || "" })),
+      task ? field("Status", pick("status", Object.entries(STATUS_TEXT), startValues.status)) : null,
+      field("Waiting on", h("input", { name: "person", value: startValues.waitingOn?.person || "", placeholder: "nobody" })),
+      field("Follow up", h("input", { name: "followUp", type: "date", value: startValues.waitingOn?.followUp || "" })),
+      field("Notes", h("textarea", { name: "notes", rows: "6" }, startValues.notes || "")),
       problem,
-      h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: closeSheet }, "Cancel"), h("button", { type: "submit", class: "primary" }, task ? "Save" : "Add")]),
+      h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: cancel }, "Cancel"), h("button", { type: "submit", class: "primary" }, task ? "Save" : "Add")]),
     ]);
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
+    /** What the form says: every field of a new task, only the changed ones of an existing one. */
+    function fieldsToSave() {
       const f = new FormData(form);
       const value = (name) => String(f.get(name) || "").trim();
       const fields = { title: value("title"), workspace: value("workspace") || null, priority: value("priority"), due: value("due") || null, notes: String(f.get("notes") || "") || null };
@@ -6287,16 +6387,35 @@
         if (fields.status === "waiting" && !fields.waitingOn && task.status === "waiting") fields.status = "todo"; // the person cleared
       } else if (fields.waitingOn) fields.status = "waiting";
       // An edit sends only what changed, so a save never reopens, re-closes or overwrites what it did not touch.
-      const set = task ? Object.fromEntries(Object.entries(fields).filter(([k, v]) => JSON.stringify(v ?? null) !== JSON.stringify(task[k] ?? null))) : null;
-      if (task && !Object.keys(set).length) return closeSheet();
+      if (!task) return fields;
+      const changed = ([name, now]) => JSON.stringify(now ?? null) !== JSON.stringify(task[name] ?? null);
+      return Object.fromEntries(Object.entries(fields).filter(changed));
+    }
+    const keepUnsaved = () => {
+      const fields = fieldsToSave();
+      // A draft counts as unsent words (buildBusy) only while its text is not empty.
+      const text = fields.title || (Object.keys(fields).length ? "changed" : "");
+      drafts.set(key, { option: null, text, fields });
+    };
+    form.addEventListener("input", () => {
+      if (drafts.has(key)) keepUnsaved();
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const set = fieldsToSave();
+      if (task && !Object.keys(set).length) return cancel();
       problem.hidden = true;
       try {
-        await saveTask(task?.id || null, task ? { set } : { create: fields });
+        if (holder.account !== account) throw new Error("Another account signed in here since this form opened, so nothing was saved. Close it and start again");
+        await saveTask(task?.id || null, task ? { set } : { create: set });
+        drafts.delete(key);
         closeSheet();
         toast(task ? "Saved" : "Added");
       } catch (error) {
+        keepUnsaved();
         // fetch's own failure: nothing reached the hub.
-        problem.textContent = error instanceof TypeError ? "Not saved: can't reach Golemworks. Check the connection, then save again." : error.message;
+        const why = error instanceof TypeError ? "Not saved: can't reach Golemworks. Check the connection, then save again." : error.message;
+        problem.replaceChildren(...[h("span", {}, why), askApproval(why)].filter(Boolean));
         problem.hidden = false;
       }
       loadTasks();
@@ -6314,10 +6433,14 @@
   async function startTask(task) {
     const shop = starters(task)[0]?.id || null;
     let body = null;
+    let acts = null;
     // Face ID before any await. Sealed, the hub cannot read or word the start; built once, since a passkey check covers this exact body.
     const sent = withFaceId(async () => {
+      // No computer to seal for: with no key here it is still refused once encryption is on.
+      if (!shop) await sealer();
+      else if (body && !acts) await stillPlain(shop);
       if (!body) {
-        const acts = shop ? await sealerFor(shop) : null;
+        acts = shop ? await sealerFor(shop) : null;
         body = acts ? Acts.taskStart(acts, shop, task) : tasksSealed() ? { workshopId: shop } : {};
       }
       return api("POST", `/api/tasks/${encodeURIComponent(task.id)}/start`, body);
@@ -6659,7 +6782,7 @@
     tabs.hidden = DESKTOP;
     route();
     // This phone's encryption keys (public/enroll.js); the desktop's Account view enrolls nothing.
-    if (!DESKTOP && typeof Enroll !== "undefined") enroll ||= Enroll.mount({ homeScreen: onHomeScreen, api, h, showSheet, closeSheet, withFaceId, toast, skip: () => Boolean(me?.strict), onReset: () => taskReader?.reset(myAccount()), onView: () => screen === "fleet" && feed && !overlordRows().length && quietRender() });
+    if (!DESKTOP && typeof Enroll !== "undefined") enroll ||= Enroll.mount({ homeScreen: onHomeScreen, api, h, showSheet, closeSheet, withFaceId, toast, skip: () => Boolean(me?.strict), onReset: () => taskReader?.reset(myAccount()), onView: () => (noteEncryption(), screen === "fleet" && feed && !overlordRows().length && quietRender()) });
     enroll?.refresh();
     if (!DESKTOP) syncPush().then(() => screen === "overlords" && render());
     listen();

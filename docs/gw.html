@@ -157,6 +157,8 @@
 <p>Give each pull request as its number or its link, never a run number. A golem's watch started from its starting folder looks the number up in the golem's own worktree.</p>
 <p>The background watch survives a restart of the app and slows down by itself when GitHub asks it to.</p>
 <p>When a watch ends, the message about it shows only its last lines. <code>gw watch output &lt;name&gt;</code> prints all of it, for 7 days after it ends.</p>
+<p>A watch whose command fails is started again, up to 3 times in 30 minutes, so a dropped connection does not end it. The golem it is for, or the Overlord when it is for none, is told at each restart if it is running then. The message at the end names every earlier run that failed, with its exit code and last line (the newest 20, and how many came before them). <code>gw watch output &lt;name&gt; &lt;run&gt;</code> prints all of one failed run, such as <code>gw watch output tests 1</code>, for 7 days after that run.</p>
+<p><code>gw watch list</code> shows the open watches: whom each is for, since when, how many times it has run and its last exit code. A golem sees its own first.</p>
 <p>A golem that has to check something later rests in between with <code>gw watch &lt;name&gt; --for self --wake -- gw sleep --until &lt;HH:MM&gt;</code>, then <code>gw park self</code>: Golemworks starts it again at that time. <code>gw sleep &lt;minutes&gt;</code> waits that many minutes instead.</p>
 <h2>Wait on reviewers</h2>
 <div class="table"><table>

@@ -58,6 +58,10 @@ The background watch survives a restart of the app and slows down by itself when
 
 When a watch ends, the message about it shows only its last lines. `gw watch output <name>` prints all of it, for 7 days after it ends.
 
+A watch whose command fails is started again, up to 3 times in 30 minutes, so a dropped connection does not end it. The golem it is for, or the Overlord when it is for none, is told at each restart if it is running then. The message at the end names every earlier run that failed, with its exit code and last line (the newest 20, and how many came before them). `gw watch output <name> <run>` prints all of one failed run, such as `gw watch output tests 1`, for 7 days after that run.
+
+`gw watch list` shows the open watches: whom each is for, since when, how many times it has run and its last exit code. A golem sees its own first.
+
 A golem that has to check something later rests in between with `gw watch <name> --for self --wake -- gw sleep --until <HH:MM>`, then `gw park self`: Golemworks starts it again at that time. `gw sleep <minutes>` waits that many minutes instead.
 
 ## Wait on reviewers

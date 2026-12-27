@@ -291,7 +291,7 @@
   }
 
   /** The page's part: runs sync on each account change and shows one sheet for whatever needs this phone. */
-  function mount({ api, h, showSheet, closeSheet, withFaceId, toast, skip = () => false, onReset = () => {}, homeScreen = () => true, sheetOpen = () => !document.getElementById("sheet")?.hidden, ownSheet = () => Boolean(document.querySelector("#sheet:not([hidden]) [data-enroll]")), enrollment: given = null, onView = () => {} }) {
+  function mount({ api, h, showSheet, closeSheet, withFaceId, toast, skip = () => false, onReset = () => {}, homeScreen = () => true, sheetOpen = () => !document.getElementById("sheet")?.hidden, ownSheet = () => Boolean(document.querySelector("#sheet:not([hidden]) [data-enroll]")), sheetTitle = () => document.querySelector("#sheet:not([hidden]) #sheet-title")?.textContent ?? null, enrollment: given = null, onView = () => {} }) {
     // given: a ready enrollment (tests); the page makes its own from the phone's keys.
     let enrollment = given;
     let shown = "";
@@ -335,13 +335,21 @@
         lastError = error.message;
       } finally {
         running = false;
+        replaces = null;
       }
     }
 
-    // A step's sheet shows once: closed by the person, it stays closed until the step changes (or the page reloads). It never covers another sheet; the next account change tries again.
+    // The title of the sheet Show the request was pressed in. A title, because a golem's chat draws its sheet anew on each change.
+    let replaces = null;
+
+    // A step's sheet, once closed, stays closed until the step changes, and it covers no other sheet but the one its button was pressed in.
     function once(key, children) {
       if (shown === key) return;
-      if (sheetOpen() && !ownSheet()) return;
+      if (sheetOpen() && !ownSheet()) {
+        const pressedInThisSheet = replaces !== null && replaces === sheetTitle();
+        if (!pressedInThisSheet) return;
+        closeSheet();
+      }
       shown = key;
       showSheet(children);
     }
@@ -486,10 +494,11 @@
     }
     function reopen() {
       shown = "";
+      replaces = sheetTitle();
       return refresh();
     }
 
-    // view: Settings' steps and the banner read where enrollment stands; reopen: the banner's Continue shows the current step's sheet again.
+    // view: Settings' steps and the banner read where enrollment stands; reopen: the banner's Continue, or Show the request in another sheet, shows the current step's sheet again.
     return { refresh, panel, view: () => enrollment?.view() || null, reopen, ask };
   }
 
@@ -604,6 +613,12 @@
     return { own: true, browser: true, setUp: !desktopMode, title: "This browser can't show your golems", text };
   }
 
+  /** Why a computer's browser sends nothing in an encrypted account, and where it can be sent from. */
+  function cannotSend(desktopMode) {
+    if (desktopMode) return "This browser asks for desktop sites, so it can't send. Turn off Request Desktop Website (in Safari, the aA menu), then sign out in Settings > Account and sign in again.";
+    return "This browser can't send to an encrypted account. Use Mobile on a device you approved, or the Golemworks app on your computer.";
+  }
+
   /** The Fleet's line when no overlord shows because a computer is not approved yet (a required account takes nothing from it): what is left and where, so a tester does not read it as a failed pairing. feed: GET /api/feed; view: this phone's enrollment view, or null on the desktop. strict: a computer's browser; desktopMode: a tablet's or phone's that asks for desktop sites. What this device itself still needs comes first (ownNote). Null when nothing waits. */
   function fleetNote(feed, view = null, { strict = false, desktopMode = false } = {}) {
     if (feed?.encryption?.state !== "required") return null;
@@ -622,5 +637,5 @@
     return { text: `${name} isn't approved yet, so nothing from it shows here. Open Golemworks on that computer and approve it there (Settings > Account); Mobile then asks you to check the code.`, phone: false };
   }
 
-  return { create, mount, showCode, localMemo, status, seen, older, fleetNote, START_OVER, HOME_SCREEN };
+  return { create, mount, showCode, localMemo, status, seen, older, ownNote, cannotSend, fleetNote, START_OVER, HOME_SCREEN };
 });
