@@ -15,6 +15,7 @@ When a golem's pull request has passed its checks and the golem is only waiting 
 | The Overlord | Nothing else stands in the way | After 60 minutes the Overlord gets one message about it |
 | You | It is on Waiting on you without your OK, or the golem says it is waiting for you | Nothing is sent |
 | A teammate | GitHub is still waiting for their review, or the golem names them | Nothing is sent |
+| Another pull request | Its **Merge after** line names one that is not merged yet (see PR quality) | Nothing is sent; the 60 minutes start once that one is merged |
 
 When a golem reports a pull request ready with the commit it checked (`ready: gw:638 ... at 1a2b3c4d`), Golemworks remembers that commit. A merge of that pull request is then refused if new commits were pushed since, so a fix pushed a minute before the merge is never merged unchecked; the golem checks the new commit and reports ready again. To turn this check off, set `merge.headCheck` to false in Golemworks' `config.json`; it applies at once, with no restart.
 

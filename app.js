@@ -94,12 +94,13 @@
   let signupLink = null; // { id, url, expiresAt, copied }: copied true once the clipboard took it; the last sign-up link made here, shown until it expires or is revoked
   let downloads = null; // { installable: { windows, mac }, commands, codeUntil }: install commands (GET /api/downloads), never their tokens; codeUntil: when the unused install code ends
   let installCommand = null; // { id, windows, mac, expiresAt }: the last install command shown here, until it expires or is revoked
-  let installCode = null; // { account, code, expiresAt }: the install code this phone shows for the computer to type
+  let installCode = null; // { code, expiresAt }: the install code this phone shows for the computer to type
   let starter = null; // { step, windows, mac, expiresAt, installable }: what a typed install code gave this signed-out computer, kept only here
   let listsLoaded = false; // refreshLists has answered once: Set up your computer waits for it, not for downloads it may never get
   let startStep = "need"; // Set up your computer's step (#start/<key>, public/get-started.js)
   let startHere = false; // a phone chose to see the install command itself instead of opening the walkthrough on the computer
   let invite = null; // { url, expiresAt, copied }: copied true once the clipboard took it; the last invite link made here, shown until it expires
+  let holder = { account: null }; // whose the codes, links and lists above are; a new object at each change (holdFor), so A, then B, then A again is no longer the first A
   let toastTimer = null;
   let golemsStarted = false;
   let heldRow = null; // the row being dragged to a new rank; a redraw that takes it off the page ends the hold
@@ -702,15 +703,40 @@
 
   // ---------- data ----------
 
+  /** The codes, links and lists this page holds are one account's: signing out, or another account signing in here, drops them all. True when it did. */
+  function holdFor(account) {
+    if (account === holder.account) return false;
+    holder = { account };
+    pairing = pairedNow = invite = signupLink = installCode = installCommand = null;
+    workshops = passkeys = link = services = operator = operatorActs = downloads = null;
+    listsLoaded = startHere = false;
+    return true;
+  }
+
+  /** What ask() answers. One that comes after the account changed is refused: nothing here may keep it. */
+  async function forHolder(ask) {
+    const asker = holder;
+    const answer = await ask();
+    if (asker !== holder) throw new Error("This page changed accounts. Try again.");
+    return answer;
+  }
+
   async function load() {
+    const asker = holder;
     try {
       const next = await opened("feed", await api("GET", "/api/feed"));
+      // Asked for before the account changed: it may be the last account's, and the next poll answers for this one.
+      if (asker !== holder) return;
       // Launch, done and close motions come from comparing the fleet before and after, as on the desktop Board.
       if (hasGolems()) Golems.observe(allPanes(feed), allPanes(next), { wasLoaded: Boolean(feed), onBoard: () => true, order: (panes) => panes });
       feed = next;
       pruneAskMarks();
       markAnswered();
-      // Another tab can sign someone else in here, and every poll then answers for them: Send feedback changes hands with it.
+      // Another tab can sign someone else in here, and every poll then answers for them: what the page holds and Send feedback change hands with it.
+      if (me?.signedIn && next.accountId && holdFor(next.accountId)) {
+        enroll?.refresh();
+        if (["overlords", "start", "admin"].includes(screen)) refreshLists().then(render);
+      }
       if (me?.signedIn && next.accountId && requestForm?.belongsTo(next.accountId) && onReport()) {
         render();
         if (me.requests) requestForm.load();
@@ -4430,7 +4456,7 @@
 
   async function newInstallCommand() {
     try {
-      const made = await api("POST", "/api/downloads");
+      const made = await forHolder(() => api("POST", "/api/downloads"));
       installCommand = { id: made.id, windows: made.windows, mac: made.mac, expiresAt: made.expiresAt };
       downloads = { installable: made.installable, commands: made.commands, codeUntil: made.codeUntil };
     } catch (error) {
@@ -4441,8 +4467,8 @@
 
   async function newInstallCode() {
     try {
-      const made = await api("POST", "/api/downloads/code");
-      installCode = { account: me?.account, code: made.code, expiresAt: made.expiresAt };
+      const made = await forHolder(() => api("POST", "/api/downloads/code"));
+      installCode = { code: made.code, expiresAt: made.expiresAt };
       downloads = { installable: made.installable, commands: made.commands, codeUntil: made.codeUntil };
     } catch (error) {
       toast(error.message, true);
@@ -4450,9 +4476,9 @@
     render();
   }
 
-  /** This phone's install code while it works, or that a computer used it; nothing to another account that signs in here. Another device's newer code ends this one too: a new code is offered then. A list that did not load says nothing: the code stays. */
+  /** This phone's install code while it works, or that a computer used it. Another device's newer code ends this one too: a new code is offered then. A list that did not load says nothing: the code stays. */
   function shownInstallCode() {
-    if (!installCode || installCode.account !== me?.account || Date.parse(installCode.expiresAt) <= Date.now()) return { code: null, codeUsed: false };
+    if (!installCode || Date.parse(installCode.expiresAt) <= Date.now()) return { code: null, codeUsed: false };
     if (!downloads || downloads.codeUntil === installCode.expiresAt) return { code: { code: installCode.code, until: clockTime(installCode.expiresAt) }, codeUsed: false };
     return { code: null, codeUsed: !downloads.codeUntil };
   }
@@ -4537,7 +4563,7 @@
   async function revokeInstall(c) {
     if (!confirm("Revoke this install command? It downloads nothing after this.")) return;
     try {
-      downloads = await api("DELETE", `/api/downloads/${encodeURIComponent(c.id)}`);
+      downloads = await forHolder(() => api("DELETE", `/api/downloads/${encodeURIComponent(c.id)}`));
       if (installCommand?.id === c.id) installCommand = null;
       toast("Install command revoked.");
     } catch (error) {
@@ -4824,10 +4850,10 @@
     const acts = clean ? operatorActs : null;
     if (clean && !acts) throw new Error("This device doesn't hold the account key yet.");
     const linkId = crypto.randomUUID();
-    const { id, url, expiresAt } = await withFaceId(() => api("POST", "/api/signup-invites", clean ? { id: linkId, sealedLabel: Invites.sealLink(acts, linkId, clean) } : {}));
+    const { id, url, expiresAt } = await forHolder(() => withFaceId(() => api("POST", "/api/signup-invites", clean ? { id: linkId, sealedLabel: Invites.sealLink(acts, linkId, clean) } : {})));
     closeSheet();
     // After the request (and any Face ID check) the tap is spent: iOS refuses this write, so the link's own Copy button does it.
-    const copied = await tryCopy(url);
+    const copied = await forHolder(() => tryCopy(url));
     signupLink = { id, url, expiresAt, copied, name: clean?.name || null };
     toast(copied ? "Sign-up link copied." : "Sign-up link made: tap Copy next to it.");
     await refreshLists();
@@ -4880,7 +4906,7 @@
   async function setLink(on) {
     try {
       // On takes a fresh Face ID; off goes at once, whatever the phone's Face ID.
-      link = on ? await withFaceId(() => api("PUT", "/api/link", { on: true })) : await api("PUT", "/api/link", { on: false });
+      link = await forHolder(() => (on ? withFaceId(() => api("PUT", "/api/link", { on: true })) : api("PUT", "/api/link", { on: false })));
       toast(on ? "Workshop link on." : "Workshop link off: nothing more crosses, and what waited is dropped.");
     } catch (error) {
       toast(error.message, true);
@@ -4891,7 +4917,7 @@
   async function setWorkLimits(w, limited) {
     if (!limited && !confirm(`Lift the work limits for ${w.name}? Messages to and from it are then checked only for pairing codes, unless the other workshop keeps its limits.`)) return;
     try {
-      link = limited ? await api("PUT", `/api/link/limits/${w.id}`, { limited: true }) : await withFaceId(() => api("PUT", `/api/link/limits/${w.id}`, { limited: false }));
+      link = await forHolder(() => (limited ? api("PUT", `/api/link/limits/${w.id}`, { limited: true }) : withFaceId(() => api("PUT", `/api/link/limits/${w.id}`, { limited: false }))));
     } catch (error) {
       toast(error.message, true);
     }
@@ -5008,7 +5034,7 @@
     try {
       const before = (workshops || []).map((w) => w.id);
       pairedNow = null;
-      pairing = { ...(await withFaceId(() => api("POST", "/api/pairing-codes"))), before };
+      pairing = { ...(await forHolder(() => withFaceId(() => api("POST", "/api/pairing-codes")))), before };
     } catch (error) {
       toast(error.message, true);
     }
@@ -5028,9 +5054,13 @@
   }
 
   async function refreshLists() {
+    const asker = holder;
     try {
-      [workshops, passkeys, link, services, operator, downloads] = await Promise.all([api("GET", "/api/workshops").catch(() => null), api("GET", "/api/passkeys").catch(() => null), api("GET", "/api/link").catch(() => null), api("GET", "/api/services").catch(() => null), me?.operator ? api("GET", `/api/operator?zone=${timeZone()}`).catch(() => null) : null, DESKTOP ? null : api("GET", "/api/downloads").catch(() => null)]);
-      operatorActs = operator ? await openerOrNull() : null;
+      const lists = await Promise.all([api("GET", "/api/workshops").catch(() => null), api("GET", "/api/passkeys").catch(() => null), api("GET", "/api/link").catch(() => null), api("GET", "/api/services").catch(() => null), me?.operator ? api("GET", `/api/operator?zone=${timeZone()}`).catch(() => null) : null, DESKTOP ? null : api("GET", "/api/downloads").catch(() => null)]);
+      const acts = lists[4] ? await openerOrNull() : null;
+      if (asker !== holder) return;
+      [workshops, passkeys, link, services, operator, downloads] = lists;
+      operatorActs = acts;
       if (operator && pendingAdminAsk) setTimeout(() => pendingAdminAsk && openAdminAsk(pendingAdminAsk));
       // A code works once: a workshop that was not there when it was made used it, so the card goes back to Pair a workshop.
       const addedByCode = pairing ? (workshops || []).filter((workshop) => !pairing.before.includes(workshop.id)) : [];
@@ -5039,7 +5069,7 @@
         pairedNow = screen === "start" ? addedByCode : null;
       }
     } finally {
-      listsLoaded = true;
+      listsLoaded ||= asker === holder;
     }
   }
 
@@ -5119,7 +5149,8 @@
     const said = typeof Enroll !== "undefined" ? Enroll.status(feed?.encryption, { phone: !DESKTOP && Boolean(enroll) }) : null;
     // Encryption devices are the phone's (public/enroll.js): remove a lost one, or reset when all are lost.
     const required = feed?.encryption?.state === "required";
-    const devices = !DESKTOP ? enroll?.panel(() => refreshLists().then(render), { label: !required }) : null;
+    // Another account's, from before it signed in here, wait for this one's own answer.
+    const devices = !DESKTOP && enroll?.view()?.accountId === holder.account ? enroll.panel(() => refreshLists().then(render), { label: !required }) : null;
     // Required: only the devices list; Require, Stop requiring, Delete and the steps are for an older account not yet required.
     if (required) {
       // Copies the hub held from before encryption stay deletable, in plain words (a phone's own passkey and Face ID, as before).
@@ -5298,10 +5329,10 @@
   /** A one-day, one-use link that lets another phone add its own passkey. Marked as this account's (forDevice): a buyer's first link is an invite too, and has no account to add a computer to. */
   async function newInvite() {
     try {
-      const made = await withFaceId(() => api("POST", "/api/passkey-invites"));
+      const made = await forHolder(() => withFaceId(() => api("POST", "/api/passkey-invites")));
       const { expiresAt } = made;
       const url = `${made.url}&for=device`;
-      const copied = await tryCopy(url); // refused on iOS once the tap is spent, as in newSignup
+      const copied = await forHolder(() => tryCopy(url)); // refused on iOS once the tap is spent, as in newSignup
       invite = { url, expiresAt, copied };
       toast(copied ? "Invite link copied." : "Invite link made: tap Copy next to it.");
     } catch (error) {
@@ -5607,6 +5638,13 @@
 
   const passkeyWaiting = () => h("p", { class: "note signin-waiting", role: "status", hidden: true }, `Waiting for ${CHECK}…`);
 
+  /** Before a link is used in a browser with a signed-in account: what continuing could cost, and how to avoid it. */
+  const signedInHere = () => h("div", { class: "signed-in-here", id: "signed-in-here" }, [
+    h("p", { class: "signed-in-here-title" }, "This browser is already signed in to a Golemworks account"),
+    h("p", {}, "If you continue, this device could lose its approval for that account."),
+    h("p", {}, "To avoid this, open the link in a different browser or on another device. Opening this page didn't use up the link."),
+  ]);
+
   function signInView() {
     if (typeof Tour !== "undefined") Tour.stop();
     tabs.hidden = true;
@@ -5632,6 +5670,7 @@
         : grant ? "Set up this device: it saves a passkey that signs you in from now on." : "See your golems, and what they need from you.")),
       grant?.signup ? h("p", { class: "note", id: "operator-sees" }, OPERATOR_SEES) : null,
       handoff && !grant ? h("p", { class: "note", id: "handoff-waiting" }, "The Golemworks app on this computer is waiting: sign in here, then sign it in.") : null,
+      (grant?.invite || grant?.signup) && me?.signedIn && !DESKTOP ? signedInHere() : null,
       button,
       grant?.invite && !DESKTOP && forDevice() ? h("p", { class: "note", id: "already-here" }, "Is Golemworks on your Home Screen already? You don't need this link: open it there. To add a computer, press Add a computer there.") : null,
       // A Mac's app has no passkey of its own (golemworks sign-in-gate.js): Add this computer would wait on Touch ID forever there (G-1469), so Sign in with your browser is its way in.
@@ -6586,6 +6625,7 @@
     }
     // A failed read counts as signed out: it also ends on Sign in, where someone else may be next. Another tab can switch accounts without one.
     requestForm?.belongsTo(me?.signedIn ? me.account : null);
+    holdFor(me?.signedIn ? me.account : null);
     // A browser signed in here before (set below on every start): it already knows Mobile, so the welcome waits for Settings.
     let knownDevice = true;
     try {

@@ -27,6 +27,7 @@ Two small tags show the model the golem runs (such as "Opus 5.6") and its effort
 | Queued for a heavy slot | It is waiting for a slot to run a full test suite or a build |
 | Queued for a light slot | It is waiting for a slot to run a short test. A short test also uses a heavy slot when one is idle |
 | Done | Its task is finished |
+| Resuming | It is starting again. "Not started yet" on its card says what it waits for: your computer has not said whether its last session still runs, and a second one must not start beside it. It starts by itself |
 | Parked | Stopped on purpose until you press "Resume" |
 | Exited | Its session ended |
 

@@ -10,10 +10,12 @@ Open Golemworks. It starts golemd if it is not running. To have golemd start whe
 
 | Command | What it does |
 |---|---|
-| `gw stop` | Stops golemd and ends your golems' sessions. They resume when golemd next starts |
+| `gw stop` | Stops golemd. Golems the broker keeps go on running; the others end, and resume when golemd next starts |
 | `gw stop --all` | Stops golemd and the golems |
 
 Check with `gw status`.
+
+Golemd stays stopped until you open Golemworks or run a `gw` command in your own terminal. A golem that is still running does not start it: its `gw` commands end with a message saying Golemworks was stopped on purpose.
 
 When a golem resumes or moves to another account, it gets one message listing the `gw slot run` jobs its old session had: which are gone, with their commands, and which still run. It names up to 10 and counts the rest. Golemworks never restarts them; the golem queues again what it still needs. Values a command sets in its environment are hidden.
 
@@ -26,6 +28,14 @@ In the app, open Settings > golemd and press "Restart golemd". It shows what eac
 If golemd has frozen and answers nothing, `gw restart --force` ends it and starts a fresh one (see Troubleshooting).
 
 Restart it when it seems stuck, or when the app says an update is ready. Read the list in the restart window before you confirm. If it offers "Wait for quiet, then restart", choose that. "Restart now" cuts off work in progress.
+
+### Restart with clean settings
+
+golemd picks up settings such as PATH and saved keys from the program that started it, and keeps them through an ordinary restart. "Restart with clean settings", next to "Restart golemd", drops them: golemd starts again with the settings Windows keeps for you. Use it when golemd still has an old PATH, or a key you removed. A key you set only in a terminal is not there afterwards.
+
+It works in the Golemworks app only. It shows what each golem is doing, then asks once more. golemd waits up to 5 minutes for turns the restart would cut, and golems keep running where they can. Afterwards the window says whether the settings are clean. If Windows does not start golemd within half a minute, Golemworks starts it the ordinary way and tells you.
+
+On a Mac there is no button: open a new Terminal window and run `gw restart`. Settings shows the command with a Copy button. To turn the button off, set `"restart": { "clean": false }` in config.json and restart golemd.
 
 ## What the app tells you
 

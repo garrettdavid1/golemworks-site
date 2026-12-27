@@ -44,6 +44,11 @@
 <td>GitHub is still waiting for their review, or the golem names them</td>
 <td>Nothing is sent</td>
 </tr>
+<tr>
+<td>Another pull request</td>
+<td>Its <strong>Merge after</strong> line names one that is not merged yet (see PR quality)</td>
+<td>Nothing is sent; the 60 minutes start once that one is merged</td>
+</tr>
 </tbody>
 </table></div>
 <p>When a golem reports a pull request ready with the commit it checked (<code>ready: gw:638 ... at 1a2b3c4d</code>), Golemworks remembers that commit. A merge of that pull request is then refused if new commits were pushed since, so a fix pushed a minute before the merge is never merged unchecked; the golem checks the new commit and reports ready again. To turn this check off, set <code>merge.headCheck</code> to false in Golemworks' <code>config.json</code>; it applies at once, with no restart.</p>

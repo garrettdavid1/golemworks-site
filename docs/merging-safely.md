@@ -28,3 +28,4 @@ A run passes when its command exits with 0 and its output says how many tests ra
 
 - One repo: clear the box on its Profile tab, or `gw nightly repo acme/shop off`. Its command and branch are kept for the next time you turn it on. `remove` forgets them.
 - Every repo at once: **Settings > General > Run your repos' tests at night**, or `gw settings repo-nightly off`. Turn it back on the same way, with `on`.
+- If Golemworks could not read its saved state at a start, no repo's tests run until you answer **Settings > General > Confirm your settings**.

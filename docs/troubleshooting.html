@@ -36,6 +36,10 @@
 <td>Settings &gt; golemd &gt; &quot;Restart golemd&quot;</td>
 </tr>
 <tr>
+<td>golemd still uses an old PATH, or a key you removed</td>
+<td>On Windows, Settings &gt; golemd &gt; &quot;Restart with clean settings&quot;. On a Mac, open a new Terminal window and run <code>gw restart</code></td>
+</tr>
+<tr>
 <td>A button says &quot;Still waiting on Golemworks&quot;</td>
 <td>It was pressed a minute ago and Golemworks has not answered yet; the buttons came back, but the request may still finish. Look whether it took effect (for example, the revoked computer is gone from the list) before pressing again</td>
 </tr>
@@ -90,6 +94,10 @@
 <tr>
 <td>&quot;config.json could not be read&quot;, and a setting will not save</td>
 <td>The settings file is damaged, often by a hand edit such as a missing comma. Golemworks changes nothing in it, so your settings are still there. The message names the line when it can. Settings &gt; golemd shows the data folder: open <code>config.json</code> there, fix that line, then save the setting again. If golemd started while the file was damaged, it runs on its defaults and saves nothing: fix the file, run <code>gw restart</code>, then save the setting</td>
+</tr>
+<tr>
+<td>Settings &gt; General shows Confirm your settings, or <code>gw settings</code> says state.json could not be read</td>
+<td>Golemworks' saved state was damaged, for example by a power cut or a full disk. Until you answer, no repo's tests run at night and every guard is on. Read the list: it is what <code>config.json</code> asks for, and a golem can change that file. If every line is your own choice, press Use what config.json asks for. If not, press Use Golemworks' defaults, which removes the repos listed, then set up your repos' nightly tests again on the Repos page. A guard that is off in Golemworks' defaults is on until you answer, and both answers turn it off: to keep one on, first press Keep it on beside it. Only you can answer; a golem or the Overlord cannot. The damaged file stays in the data folder, as <code>state.damaged-</code> and the time. Golems that were open may be missing from the Board</td>
 </tr>
 <tr>
 <td>An update failed</td>

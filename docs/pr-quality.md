@@ -51,11 +51,30 @@ A golem's pull request in Golemworks itself (golemworks or golemworks-hub) can m
 - no line on its card is a problem, such as an unfixed blocking finding from the golem's own reviewer;
 - the newest nightly test run passed, and ran in the last two days;
 - `gw pr check` passes (no changelog entry that would break main), the live rehearsal check passes, and the repo's `gw repo merge-go` gate passes when it has one (lint belongs there: the lane runs no code from the PR);
-- GitHub calls it mergeable, with no change asked for and every review thread resolved.
+- GitHub calls it mergeable, with no change asked for and every review thread resolved;
+- every pull request its **Merge after** line names is merged (see below).
 
-The golem must be waiting at its merged gate, the step after it reported the pull request with `gw step self <n> --pr <link>`. Golemworks waits while the golem is in a turn, while a question or a Waiting on you item names the pull request, or while GitHub is still working out whether it can merge, and looks again every 5 minutes for up to an hour. When it merges, the golem and the merge steward hear "merged:", the golem carries on, and the Overlord sees a line in its digest. Anything that does not qualify goes the usual way, through review. Every repo besides these two keeps its own rules.
+The golem must be waiting at its merged gate, the step after it reported the pull request with `gw step self <n> --pr <link>`. Golemworks waits while the golem is in a turn, while a question or a Waiting on you item names the pull request, or while GitHub is still working out whether it can merge, and looks again every 5 minutes for up to an hour. One that waits for another pull request is looked at for as long as its golem stays at that gate; if golemd restarts meanwhile, it goes to the Overlord instead. When it merges, the golem and the merge steward hear "merged:", the golem carries on, and the Overlord sees a line in its digest. Anything that does not qualify goes the usual way, through review. Every repo besides these two keeps its own rules.
 
 It is off until you or the Overlord turn it on: tick **Merge small, safe PRs without a review round** in Settings > Flows, or run `gw settings --green-lane on`. Clearing the box, or `gw settings --green-lane off`, stops it at once. `gw analytics lane` shows how often green-lane merges needed a fix within 7, 14 and 30 days, against reviewed ones. If more than 5% of them needed a fix within 7 days, turn it off.
+
+### Merge one pull request after another
+
+When a pull request must not merge before another one, put a line of its own in its description:
+
+```
+Merge after: https://github.com/you/your-app/pull/12
+```
+
+Use the full link. For more than one, put them on the same line or write more lines, up to 10; they can be in any repo your GitHub sign-in can read. The line does not count inside a quote, a code block or a comment, or when it starts with a quotation mark.
+
+Until every one of them is merged, the green lane, a merge rule and a golem's `gh pr merge` all hold the pull request, and `gw pr check` and `gw pr waiting` name the one it waits for. It is also held, with the reason, when:
+
+- a link in the line can't be read, or GitHub does not say what became of that pull request: correct the link;
+- that pull request was closed without merging: reopen it, name the one that replaced it, or take the line out;
+- the two name each other: take the line out of one of them. Three or more in a circle are held too, but each only names the one it waits for.
+
+The line only ever holds a merge. It lifts no other check, and `gw pr check --ack` does not waive it: to merge anyway, take the line out. The merge button on GitHub's own page does not read it.
 
 ### Who reviews sets the bar
 
@@ -70,7 +89,7 @@ Size and review rounds are graded by who reviews the pull request. A GitHub revi
 | Review rounds, look | 2 | 3 or 4 |
 | Review rounds, problem | 3 or more | 5 or more |
 
-Size also keeps its check against the repo's usual sizes, and the card shows the worse of the two. Each reason names the bar used, for example "above the AI reviewer's 500 lines". When a judged pull request is above 500 lines, the AI judge's line says it may have missed things. `gw pr score` and its JSON give the reviewer type and where it came from.
+Size also keeps its check against the repo's usual sizes, and the card shows the worse of the two. Each reason names the bar used, for example "above the AI reviewer's 500 lines". An added line over 160 characters counts as the lines it would fill at 160, so putting several statements on one line does not make a pull request smaller; the card says how many such lines it found. Data and built files that are one long line by nature (JSON, CSV, SVG, source maps, minified code) count as GitHub counts them. So do the repo's usual sizes, since GitHub's list of pull requests has no text. When GitHub sends no text for a file, because the change is too large, its lines count once each and the card says that too. When a judged pull request is above 500 lines, the AI judge's line says it may have missed things. `gw pr score` and its JSON give the reviewer type and where it came from.
 
 ## The 30 days after merge
 

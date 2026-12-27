@@ -10,7 +10,7 @@ If usage comes back sooner (say you moved to another account), press **Resume no
 
 A `gw say` to a golem at its limit waits in its queue, and `gw say` tells you so. It goes in when the golem continues at the reset, or when you press Resume now.
 
-You can also move the golem to an account that has usage left, without waiting for the reset: `gw account move <golem> <account>`. It moves within a minute or so, unless a draft or a question is open in its terminal, and is told to carry on there.
+You can also move the golem to an account that has usage left, without waiting for the reset: click the account on its card, or `gw account move <golem> <account>`. It moves within a minute or so, unless a draft or a question is open in its terminal, and is told to carry on there.
 
 ## Usage meters
 
@@ -49,7 +49,8 @@ Each account has its own usage. Its weekly and 5-hour numbers are on its row in 
 | Run one workspace on its own account | `gw workspace <workspace> --account <name>` |
 | Send new launches elsewhere | "Use for new launches" |
 | Start each new golem on the account with the most room | "Start new golems on the account with the most of its week left", see below |
-| Move every golem to another account | "Move everything to", then click again |
+| Move every golem and the Overlord to another account | "Move everything to", then click again |
+| Move one golem, or only the Overlord | Click the account on its card, then "Move to" another; or "Move one golem" in Settings; or `gw account move <golem> <account>` |
 | Keep an employer's account apart | Tick "Employer account" and list its workspaces |
 | Remove an added account | Remove. It signs out and moves that account's folder aside |
 | Add an account for one plan of your login | Add a Claude account, pick Personal plan or Company plan, then pick that plan on Claude's sign-in page; or `gw account add <name> --plan personal` |
@@ -61,13 +62,15 @@ If a sign-in lands on another plan than the one you picked, or on another organi
 
 Golemworks does not switch accounts on its own unless you ask it to. You can set "At N% weekly, move everything to" an account. At that point token saving turns on and Waiting on you offers the move. Nothing moves until you tap it. With the `usage.attribution` setting on (it ships off), a golem showing Claude's "You've hit your weekly limit" message counts as 100% for its account, so the offer comes even if the bars lag, and each account's usage counts only readings from golems whose Claude runs in that account's folder.
 
-An idle golem moves right away, a few at a time. A golem in a turn moves once the turn ends, and one showing a question menu moves once you answer it. Each golem reads its conversation again on the new account and is told that anything it ran in the background ended, which uses some of that account's limit.
+An idle golem moves right away, a few at a time. While a move waits, the account on the golem's card reads "Old → New"; click it and pick "Stay on" to call the move off. A move an automatic failover asked for has no "Stay on": the golem would be moved again within a minute. Turn that failover off instead. A golem in a turn moves once the turn ends, and one showing a question menu moves once you answer it. Each golem reads its conversation again on the new account and is told that anything it ran in the background ended, which uses some of that account's limit.
 
 While golems move, the Board shows "Moving to <account>: N of M". Hover it for how many moved, how many wait for their turn to end, and how many need you. `gw account list` shows the same on that account's line. On its first start on the new account, Claude asks "This session belongs to another account" and then whether to share the conversation's history with that account. Golemworks answers both for you: it picks "Copy to <that account's login> and continue", then Continue. It answers only when the login Claude shows is the one that account signed in as. Otherwise the golem waits with Needs you for you to answer it.
 
-A golem that uses Claude in Chrome stays on the account its Chrome works with when you move everything, since Chrome is signed in to one account. The Board and `gw account list` name the golems that stayed, for Chrome, for a workspace's own account or on an employer account. To move one anyway, move it by name: `gw account move <golem> <account>`.
+A golem that uses Claude in Chrome stays on the account its Chrome works with when you move everything, since Chrome is signed in to one account. If you picked a browser and pages account, only golems on that account stay for Chrome, and those the pick leaves alone (company accounts, accounts whose plan is not known yet, and the workspaces you keep apart) stay where their own Chrome works. The Overlord always moves with everything. On an account Chrome is not signed in to, its Chrome does not work until you sign Chrome in there.
 
-Tick "Automatic" on that rule (or add `--auto` to `gw account failover`) to skip the tap. Past the percent, each golem on the account moves, including golems in workspaces set to it. Each moves to the other account when it next gets work. A golem never moves in the middle of a turn or while a deploy runs in the background. New launches that would start on the account start on the other one. After the account's week resets, golems go back the same way. The Overlord is told when each happens.
+The golems that stayed are listed on that account's row in Settings, each with why: Chrome, a workspace's own account, an employer account, an account it cannot run on, or a restart at that moment. Click "Move anyway" to move one. A golem that can never move there, such as one on an employer account, has no button. The Board and `gw account list` name them too.
+
+Tick "Automatic" on that rule (or add `--auto` to `gw account failover`) to skip the tap. Past the percent, each golem on the account moves, including golems in workspaces set to it. Each moves to the other account when it next gets work. A golem never moves in the middle of a turn or while a deploy runs in the background. New launches that would start on the account start on the other one. The Overlord moves the same way, at its next message. After the account's week resets, golems go back the same way. The Overlord is told when each happens.
 
 Golemworks' own Claude calls (Chat thread titles, pull request scores, the after-merge follow-up checks and the Stats fix search) run on the account new launches start on, so they follow the override and an automatic rule too. While new golems start on the account with the most of its week left, these calls stay on the account they used before. When no account can take work, they stop with that reason in the log instead of guessing. To put them back on the Overlord's account or your default account, with no failover, clear **Background work uses the account new golems use** in Settings > AI accounts > Claude (shown when you have more than one Claude account), or run `gw settings --background-calls-follow-launch off`.
 
@@ -83,7 +86,7 @@ Golems on your other accounts hand their pages to it, so every link opens in the
 | Pages that stay on the account that made them | Why |
 |---|---|
 | Pages made on an employer account or a company plan, or in a workspace that belongs to one | They never mix with your other accounts |
-| Pages made in a workspace you tick under "Keep apart" (`gw account browser --stay <workspace>`), browser work included | You said so |
+| Pages made in a workspace you tick under "Keep apart" (`gw account browser --stay <workspace>`), browser work included | You said so. Untick it and it stays in the list, ready to tick again |
 | Pages made while the picked account is off, signed out or out of usage | The golem publishes from its own account and says so, so the page can be copied later |
 
 A page that shows a password, a key or someone's private records is refused, and the golem is told why. To let golems publish from their own accounts again, turn off `pages-account`; to let them use Chrome from any account, turn off `browser-account` (see "What runs by itself").
@@ -101,13 +104,13 @@ Check two settings on each account:
 
 With more than one Claude account, Golemworks can start each new golem on the one with the most of its weekly limit to spare for this point in the week.
 
-1. Open Settings > AI accounts > Claude.
+1. Open Settings > AI accounts > Claude and find "Choose accounts automatically".
 2. Tick "Start new golems on the account with the most of its week left".
-3. Under it, tick each account golems may start on. Until one is ticked, new golems start where they did before.
+3. Under it, tick each account golems may start on. Until one is ticked, new golems start where they did before. An account you can't tick is greyed out, with the reason under it.
 
 That is all: it is on. The account in "Use for new launches" stays saved, greyed out, and is used again when you untick the box.
 
-A workspace or a routine golem with an account of its own keeps it. To let one pick too, set its account to "Automatic: the most room this week". Launch Golem lists Automatic for a single golem.
+A workspace or a routine golem with an account of its own keeps it. To let one pick too, set its account to "Automatic: the most room this week". Launch Golem lists the same choice for a single golem, and shows "Account chosen automatically" next to the folder when it applies.
 
 - Only you can tick these or set a workspace or a routine golem to Automatic. Golems and the Overlord are refused.
 - An account near its weekly or 5-hour limit is passed over while another has room. When no ticked account can take a golem, the launch is refused and says why. A launch that was already waiting keeps waiting: Golem Priority shows why under "Waiting to launch". Settings names a ticked account no golem can start on.
