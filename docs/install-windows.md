@@ -5,11 +5,13 @@ You need 64-bit Windows 10 or 11. First set up Claude Code and git. See "Before 
 ## Install with the command (recommended)
 
 1. In Mobile on your phone, open "Set up your computer" and go to Install Golemworks. It opens after you create your account. Later, press "Add a computer" on Fleet or under Settings > Account.
-2. On the computer, open the address it shows, golemworks.app/start, in a browser and press "Sign in with passkey". Choose to use a phone, scan the QR code with your phone and confirm on the phone. Bluetooth must be on, on both. If the browser offers your passkey without a QR code, choose it.
-3. On the computer, choose Windows, press "Show install command", then "Copy".
+2. On your phone, press "Get an install code". On the computer, open golemworks.app/start in a browser, type the code and press Continue. You don't sign in there. The code works once, for 10 minutes, and gets the install command and nothing else.
+3. On the computer, choose Windows, press Next until you reach the install command, then "Copy".
 4. Open PowerShell, paste the line and press Enter.
 
-If you would rather not sign in on the computer, press "Show the command on this phone instead" and get the line to the computer yourself. Don't send it in a message or email.
+You can also press "Sign in with passkey" on the computer instead of typing a code. Choose to use a phone, scan the QR code with your phone and confirm on the phone. Bluetooth must be on, on both. If the browser offers your passkey without a QR code, choose it. Then press "Show install command".
+
+Without a browser on the computer, press "Show the command here" on your phone and get the line to the computer yourself. Don't send the line or a code in a message or email.
 
 No administrator prompt is needed. Golemworks starts when it finishes and appears in the Start menu, and `gw` works in new terminals. The command works for 24 hours and 3 downloads. Do not share it. If it has expired, show a new one. An install made this way also updates itself. Turn off "Update automatically" in Settings to stop that.
 

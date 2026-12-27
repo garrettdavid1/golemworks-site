@@ -53,6 +53,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <td>On</td>
 </tr>
 <tr>
+<td><code>golem-temp-sweep</code></td>
+<td>Deletes what Golemworks' own test runs (untouched for a day) and ended <code>gw</code> commands left in the Temp folder of a golem still open. The golem's own files, notes and screenshots stay. Once a day; the first run only lists them in golemd.log.</td>
+<td>General</td>
+<td>On</td>
+</tr>
+<tr>
 <td><code>token-saving</code></td>
 <td>Launches golems on a cheaper model and effort, and nudges idle golems hourly.</td>
 <td>General</td>
@@ -217,6 +223,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>worktree-guard</code></td>
 <td>Stops removing a worktree in a way that also deletes what its links point at, such as a shared node_modules. Each shell command a golem or the Overlord runs.</td>
+<td>AI accounts &gt; Claude</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>plain-add-guard</code></td>
+<td>Stops a golem's plain git worktree add once and gives it the gw line, so the worktree is cleaned up later. The same command then goes through. Each shell command a golem runs.</td>
 <td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>

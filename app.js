@@ -92,8 +92,10 @@
   const OPERATOR_SEES = "The person who runs this hub sees when you were last active and how many computers and phones you use, never what you do in them, unless you send a request: that goes to them as you wrote it.";
   let operatorActs = null; // the opener for the names on operator's links and accounts (public/invites.js), or null without the account key
   let signupLink = null; // { id, url, expiresAt, copied }: copied true once the clipboard took it; the last sign-up link made here, shown until it expires or is revoked
-  let downloads = null; // { installable: { windows, mac }, commands }: install commands (GET /api/downloads), never their tokens
+  let downloads = null; // { installable: { windows, mac }, commands, codeUntil }: install commands (GET /api/downloads), never their tokens; codeUntil: when the unused install code ends
   let installCommand = null; // { id, windows, mac, expiresAt }: the last install command shown here, until it expires or is revoked
+  let installCode = null; // { account, code, expiresAt }: the install code this phone shows for the computer to type
+  let starter = null; // { step, windows, mac, expiresAt, installable }: what a typed install code gave this signed-out computer, kept only here
   let listsLoaded = false; // refreshLists has answered once: Set up your computer waits for it, not for downloads it may never get
   let startStep = "need"; // Set up your computer's step (#start/<key>, public/get-started.js)
   let startHere = false; // a phone chose to see the install command itself instead of opening the walkthrough on the computer
@@ -295,7 +297,8 @@
   const requestForm = typeof RequestForm !== "undefined" ? RequestForm.create({ h, api: (...args) => api(...args), desktop: DESKTOP, build: document.querySelector('meta[name="golemworks-build"]')?.content || "dev", lastScreen: () => (DESKTOP_REPORT ? "report" : DESKTOP ? null : lastScreen), rerender: () => render(), relist: () => showRequests(), operator: () => Boolean(me?.operator), pager: ListPager }) : null;
 
   /** This device's time zone, as a query value. */
-  const timeZone = () => encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+  const zoneName = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+  const timeZone = () => encodeURIComponent(zoneName());
 
   async function api(method, path, body) {
     const response = await fetch(HUB + path, {
@@ -306,7 +309,7 @@
     });
     const data = await response.json().catch(() => ({}));
     // confirm: on a desktop, the change a 428 wants its own passkey check for.
-    if (!response.ok) throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { status: response.status, confirm: data.confirm || null, suspended: data.suspended === true ? data : null, lapsed: data.lapsed || null });
+    if (!response.ok) throw Object.assign(new Error(data.error || `HTTP ${response.status}`), { status: response.status, confirm: data.confirm || null, suspended: data.suspended === true ? data : null, lapsed: data.lapsed || null, pendingPasskey: data.pendingPasskey === true });
     return data;
   }
 
@@ -4389,29 +4392,36 @@
 
   const START_PLATFORM_KEY = "golemworks-start-platform"; // the computer picked on Set up your computer, in this browser
 
+  /** The computer the steps are for: the one picked in this browser, or its own kind. */
+  function startPlatform() {
+    try {
+      return localStorage.getItem(START_PLATFORM_KEY) || thisDevice().platform;
+    } catch {
+      return thisDevice().platform;
+    }
+  }
+
+  function pickPlatform(platform) {
+    try {
+      localStorage.setItem(START_PLATFORM_KEY, platform);
+    } catch {}
+  }
+
+  const thisDevice = () => GetStarted.deviceOf(navigator.userAgent, navigator.maxTouchPoints || 0);
+
   /** Set up your computer (#start, public/get-started.js): from a new account to a paired, approved computer. */
   function startView() {
     if (!listsLoaded) return loading();
-    const device = GetStarted.deviceOf(navigator.userAgent, navigator.maxTouchPoints || 0);
-    let platform = device.platform;
-    try {
-      platform = localStorage.getItem(START_PLATFORM_KEY) || platform;
-    } catch {}
     const live = pairing && Date.parse(pairing.expiresAt) > Date.now() ? pairing : null;
     return GetStarted.view({
       h,
       step: startStep,
-      computer: device.computer,
-      platform,
-      setPlatform: (p) => {
-        try {
-          localStorage.setItem(START_PLATFORM_KEY, p);
-        } catch {}
-        render();
-      },
+      computer: thisDevice().computer,
+      platform: startPlatform(),
+      setPlatform: (p) => (pickPlatform(p), render()),
       address: GetStarted.addressOf(location),
-      install: { loaded: Boolean(downloads), retry: () => refreshLists().then(render), refunded: Boolean(downloads?.refunded), installable: downloads?.installable, command: shownInstallCommand(), show: newInstallCommand, copy: copyCommand, page: `${HUB || location.origin}/download`, here: startHere, showHere: () => ((startHere = true), render()) },
-      pair: { workshops, added: pairedNow, pairing: live && { code: live.code, hub: HUB || location.origin, until: new Date(live.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) }, newCode },
+      install: { loaded: Boolean(downloads), retry: () => refreshLists().then(render), refunded: Boolean(downloads?.refunded), installable: downloads?.installable, command: shownInstallCommand(), show: newInstallCommand, copy: copyCommand, page: `${HUB || location.origin}/download`, here: startHere, showHere: () => ((startHere = true), render()), ...shownInstallCode(), newCode: newInstallCode },
+      pair: { workshops, added: pairedNow, pairing: live && { code: live.code, hub: HUB || location.origin, until: clockTime(live.expiresAt) }, newCode },
       go: (key) => (location.hash = `#start/${key}`),
       open: (hash) => (location.hash = hash),
       finish: () => (location.hash = "#fleet"),
@@ -4422,11 +4432,67 @@
     try {
       const made = await api("POST", "/api/downloads");
       installCommand = { id: made.id, windows: made.windows, mac: made.mac, expiresAt: made.expiresAt };
-      downloads = { installable: made.installable, commands: made.commands };
+      downloads = { installable: made.installable, commands: made.commands, codeUntil: made.codeUntil };
     } catch (error) {
       toast(error.message, true);
     }
     render();
+  }
+
+  async function newInstallCode() {
+    try {
+      const made = await api("POST", "/api/downloads/code");
+      installCode = { account: me?.account, code: made.code, expiresAt: made.expiresAt };
+      downloads = { installable: made.installable, commands: made.commands, codeUntil: made.codeUntil };
+    } catch (error) {
+      toast(error.message, true);
+    }
+    render();
+  }
+
+  /** This phone's install code while it works, or that a computer used it; nothing to another account that signs in here. Another device's newer code ends this one too: a new code is offered then. A list that did not load says nothing: the code stays. */
+  function shownInstallCode() {
+    if (!installCode || installCode.account !== me?.account || Date.parse(installCode.expiresAt) <= Date.now()) return { code: null, codeUsed: false };
+    if (!downloads || downloads.codeUntil === installCode.expiresAt) return { code: { code: installCode.code, until: clockTime(installCode.expiresAt) }, codeUsed: false };
+    return { code: null, codeUsed: !downloads.codeUntil };
+  }
+
+  /** golemworks.app/start on a signed-out computer: the phone's install code gives it the steps with its command, and signs it in to nothing. */
+  function codeEntryView() {
+    main.replaceChildren(GetStarted.codeEntry({ h, use: typeInstallCode, signIn, waiting: passkeyWaiting(), problem: signInProblemBox() }));
+  }
+
+  async function typeInstallCode(code) {
+    const problem = document.getElementById("install-code-error");
+    problem.textContent = "";
+    try {
+      starter = { step: GetStarted.STEPS[0].key, ...(await api("POST", "/api/downloads/code/use", { code })) };
+    } catch (error) {
+      problem.textContent = error.message;
+      return;
+    }
+    signInView();
+  }
+
+  function starterView() {
+    title.textContent = "Set up your computer";
+    const again = (change) => {
+      change();
+      signInView();
+    };
+    const command = Date.parse(starter.expiresAt) > Date.now() ? { windows: starter.windows, mac: starter.mac } : null;
+    main.replaceChildren(...GetStarted.view({
+      h,
+      step: starter.step,
+      computer: true,
+      signedOut: true,
+      platform: startPlatform(),
+      setPlatform: (p) => again(() => pickPlatform(p)),
+      install: { loaded: true, installable: starter.installable, command, copy: copyCommand, typeAgain: () => again(() => (starter = null)) },
+      pair: {},
+      go: (step) => again(() => (starter.step = step)),
+    }));
+    main.scrollTop = 0;
   }
 
   async function copyCommand(command) {
@@ -5383,7 +5449,7 @@
     let made = false;
     try {
       // A signed-in phone adding a passkey confirms with Face ID first; an invite or the setup link needs no session.
-      const ask = () => api("POST", "/api/auth/register/options", { ...grant, name: deviceName() });
+      const ask = () => api("POST", "/api/auth/register/options", { ...grant, name: deviceName(), zone: zoneName() });
       const { options, challengeId } = await (grant ? ask() : withFaceId(ask));
       passkeyStep(turn, `Waiting for ${CHECK}…`, false);
       const response = await SimpleWebAuthnBrowser.startRegistration({ optionsJSON: options });
@@ -5467,24 +5533,28 @@
     if (error && DESKTOP) console.warn(`[golemworks sign-in] passkey ${kind} ${turn === passkeyTurn ? "failed" : "replaced by a newer press"}: ${error?.cause?.name || error?.name || "Error"}: ${String(error?.cause?.message || error?.message || "").slice(0, 200)}`);
     if (turn !== passkeyTurn) return;
     passkeyStep(turn, null, false);
-    if (error) signInProblem(passkeyWords(error, kind));
+    if (error) signInProblem(passkeyWords(error, kind), { another: error.message === "unknown passkey" });
   }
 
   /** Why a passkey press (kind: sign-in, or add a passkey) failed, for a person: never the library's "ceremony was sent an abort signal". */
   function passkeyWords(error, kind = "sign-in") {
     const name = error?.cause?.name || error?.name || "";
+    if (error?.pendingPasskey) return "That passkey is waiting for approval. Approve it in Mobile, under Settings > Account.";
+    // Never "it is gone": a hub restored from an older copy knows it again later.
+    if (error?.message === "unknown passkey") return "Golemworks doesn't recognize that passkey. It may have been removed. Try another one.";
     if (error?.code === "ERROR_CEREMONY_ABORTED" || name === "AbortError") return `${CHECK_START} was cancelled. Try again.`;
     if (name === "NotAllowedError" && kind === "add") return `No passkey was made: ${CHECK_SUBJECT} was cancelled, timed out, or isn't available here.`;
     if (name === "NotAllowedError") return `No passkey was used: ${CHECK_SUBJECT} was cancelled, timed out, or this ${DESKTOP ? "computer has no passkey for Golemworks yet" : "device has no passkey for Golemworks"}.`;
     return error?.message || String(error);
   }
 
-  /** The sign-in card's error, under its buttons: error colors, read out at once, and on the desktop app the way in that needs no passkey here. */
-  function signInProblem(text) {
+  /** The sign-in card's error, under its buttons: error colors, read out at once, and on the desktop app the way in that needs no passkey here. another: offers Try another passkey. */
+  function signInProblem(text, { another = false } = {}) {
     const box = main.querySelector(".signin .signin-problem");
     if (!box) return text && toast(text, true);
     box.hidden = !text;
     box.querySelector(".error").textContent = text || "";
+    box.querySelector(".signin-problem-another").hidden = !another;
   }
 
   /** Sign in with your browser, from this page: the app's gate sees #browser-sign-in-<n> and starts it; a passkey check still waiting here ends first. */
@@ -5535,6 +5605,8 @@
     ]));
   }
 
+  const passkeyWaiting = () => h("p", { class: "note signin-waiting", role: "status", hidden: true }, `Waiting for ${CHECK}…`);
+
   function signInView() {
     if (typeof Tour !== "undefined") Tour.stop();
     tabs.hidden = true;
@@ -5544,11 +5616,11 @@
     const grant = linkGrant();
     // A computer's browser never makes a phone's passkey, so an account begun there could never hold its key: the link goes to the phone first.
     if (grant && !grant.setupToken && !DESKTOP && typeof SignupQR !== "undefined" && !SignupQR.phoneBrowser()) return toPhoneView();
+    // A computer on the setup page: sent by Mobile, or opened here first.
+    if (!grant && !handoff && !DESKTOP && location.hash.startsWith("#start") && thisDevice().computer) return starter ? starterView() : codeEntryView();
     const button = grant
       ? h("button", { type: "button", class: "primary", onclick: () => registerPasskey(grant) }, grant.signup ? "Create my account" : DESKTOP ? "Create a passkey for this computer" : "Create a passkey for this device")
       : h("button", { type: "button", class: "primary", onclick: signIn }, "Sign in with passkey");
-    // A computer on the setup page: sent by Mobile, or opened here first. The words must be true of both.
-    const settingUp = location.hash.startsWith("#start") && GetStarted.deviceOf(navigator.userAgent, navigator.maxTouchPoints || 0).computer;
     const welcome = grant?.signup
       ? `You were invited to Golemworks. ${DESKTOP ? `${CHECK} saves` : "This device saves"} a passkey for your new account: no password or email. The link works once.`
       : null;
@@ -5557,14 +5629,14 @@
       h("h2", {}, "Golemworks"),
       h("p", {}, welcome || (DESKTOP
         ? grant ? `Set up this computer: ${CHECK} saves a passkey that signs you in from now on.` : `Your Golemworks account: the same settings as Mobile. Sign in with ${CHECK} on this computer, or with another device.`
-        : grant ? "Set up this device: it saves a passkey that signs you in from now on." : settingUp ? "Sign in with your passkey to set up this computer. If you made it in Mobile, choose another device and scan the code." : "See your golems, and what they need from you.")),
+        : grant ? "Set up this device: it saves a passkey that signs you in from now on." : "See your golems, and what they need from you.")),
       grant?.signup ? h("p", { class: "note", id: "operator-sees" }, OPERATOR_SEES) : null,
       handoff && !grant ? h("p", { class: "note", id: "handoff-waiting" }, "The Golemworks app on this computer is waiting: sign in here, then sign it in.") : null,
       button,
       grant?.invite && !DESKTOP && forDevice() ? h("p", { class: "note", id: "already-here" }, "Is Golemworks on your Home Screen already? You don't need this link: open it there. To add a computer, press Add a computer there.") : null,
       // A Mac's app has no passkey of its own (golemworks sign-in-gate.js): Add this computer would wait on Touch ID forever there (G-1469), so Sign in with your browser is its way in.
       DESKTOP && !grant && !MAC ? h("button", { type: "button", onclick: addComputer }, "Add this computer") : null,
-      h("p", { class: "note signin-waiting", role: "status", hidden: true }, `Waiting for ${CHECK}…`),
+      passkeyWaiting(),
       signInProblemBox(),
       DESKTOP && !grant && !MAC ? h("p", { class: "note" }, `No passkey on this computer yet? Add this computer: ${CHECK} makes one here, and Mobile approves it.`) : null,
       siteHomeLink(grant) ? h("p", { class: "note new-here" }, ["New here? ", h("a", { href: "/" }, "See what Golemworks does")]) : null,
@@ -5645,7 +5717,7 @@
   async function addComputer() {
     const turn = passkeyTurnStart();
     try {
-      const { options, challengeId } = await api("POST", "/api/auth/desktop/options", { ...door, name: deviceName() });
+      const { options, challengeId } = await api("POST", "/api/auth/desktop/options", { ...door, name: deviceName(), zone: zoneName() });
       passkeyStep(turn, `Waiting for ${CHECK}…`, false);
       const response = await SimpleWebAuthnBrowser.startRegistration({ optionsJSON: options });
       passkeyStep(turn, "Saving…", true);
@@ -5668,6 +5740,7 @@
   function signInProblemBox() {
     return h("div", { class: "signin-problem", role: "alert", hidden: true }, [
       h("p", { class: "error" }),
+      h("button", { type: "button", class: "signin-problem-another", hidden: true, onclick: signIn }, "Try another passkey"),
       BROWSER_SIGN_IN ? h("button", { type: "button", class: "primary signin-problem-browser", onclick: askBrowserSignIn }, "Sign in with your browser") : null,
     ]);
   }
@@ -6525,6 +6598,7 @@
       // Storage is full or blocked: the front page just shows its Sign in link.
     }
     if (!me?.signedIn || linkGrant()) return shown(signInView());
+    starter = null;
     freshUntil = Date.parse(me.freshUntil || "") || 0; // signing in counts as the check
     prepareConfirm();
     if (handoff) return shown(handoffView());

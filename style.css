@@ -66,6 +66,13 @@ button {
 button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
 button.danger { color: var(--blocked); }
 button.small { min-height: 36px; padding: 6px 12px; font-size: 0.875rem; }
+/* A link with class button looks like a button; :where() lets a screen's own link style win. */
+a:where(.button) {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  background: var(--panel-raised); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; min-height: 44px;
+  color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+a:where(.button.small) { min-height: 36px; padding: 6px 12px; font-size: 0.875rem; }
 button:disabled { opacity: 0.5; }
 /* Working (public/busy.js): a small spinning ring before the label, the button at full color so it reads as busy, not off. */
 button[data-busy]:not(.chat-send) { opacity: 0.85; cursor: progress; }
@@ -498,6 +505,10 @@ main:has(> .signin) { display: flex; flex-direction: column; }
 .signin p.error { color: var(--blocked); }
 .signin-problem { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 320px; padding: 10px 14px; border: 1px solid var(--blocked); border-radius: 12px; background: color-mix(in srgb, var(--blocked) 12%, transparent); }
 .signin-problem .error { font-size: 0.9375rem; font-weight: 600; }
+/* golemworks.app/start on a signed-out computer: the phone's install code. */
+.start-code { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.start-code-input { width: 240px; text-align: center; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); font-size: 1.375rem; }
+.start-code .error:empty { display: none; }
 /* a banned account's sign-in: why, the terms, and its appeal */
 .suspended-signin a { color: var(--accent); text-underline-offset: 2px; }
 .suspended-signin .field { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 6px; text-align: left; }

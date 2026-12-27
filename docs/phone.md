@@ -18,7 +18,7 @@ Fleet starts with a "Start here" row: "Tell Overlord what you want done." and Op
 
 "Set up your computer" walks you from a new account to a paired, approved computer: what the computer needs, the install command, pairing and a second way in. It opens after you create your account, and "Set up your computer" on Fleet brings it back until a computer is paired. To add another one later, press "Add a computer" on Fleet or under Settings > Account: each computer gets its own pairing code.
 
-On the computer, open the address Mobile shows (golemworks.app/start) in a browser and sign in: the same steps show there, with each line ready to copy. Settings > Mobile > Install on a computer also gives the install command, and links the download page with the builds.
+On the computer, open the address Mobile shows (golemworks.app/start) in a browser and type the install code from your phone, or sign in: the same steps show there, with each line ready to copy. An install code works once, for 10 minutes. It gives the install command and nothing else, and pairing still needs its own code. If your phone says a code was used and it wasn't you, revoke the command under Settings > Mobile > Install on a computer. If you are not sure which one it is, revoke them all. Settings > Mobile > Install on a computer also gives the install command, and links the download page with the builds.
 
 ## Pair
 

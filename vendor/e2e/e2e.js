@@ -9,6 +9,7 @@
   const PAD_STEP = 1024;
   const FILE_CHUNK = 64 * 1024;
   const SAFETY_CODE_LENGTH = 12;
+  const LOOK_STUCK_MS = 30000;
   // Crockford base32: no I, L, O or U, so a code read aloud or typed has no look-alikes.
   const SAFETY_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
   const FILE_PREFIX = 1 + 4;
@@ -367,77 +368,238 @@
     if (!nodeRequire) throw new E2EError("not-node", "desktopKeyStore runs in Node or Electron only");
     const fs = nodeRequire("node:fs");
     const path = nodeRequire("node:path");
+    // golemd asks for the keys several times per request: the file is read and decoded again only when its size or time moved.
+    let kept = null;
+    let lookSince = null; // when the look under way began
+    const copy = (keys) => keys && { ...keys, device: { ...keys.device }, accountKeys: { ...keys.accountKeys } };
+    // Fixed words: what a parser or decoder says can quote the file, and these messages reach the hub.
+    const damaged = (error) => new E2EError(error instanceof E2EError ? error.code : "malformed", `this computer's key file (${path.basename(file)}) is damaged or from another version; nothing is sent or opened with it until it is put right`);
+    const unreadable = (error) => new E2EError(error.code || "unreadable", `this computer's key file (${path.basename(file)}) could not be read (${error.code || "error"})`);
+    const stampOf = () => {
+      try {
+        const st = fs.statSync(file);
+        return `${st.size}:${st.mtimeMs}`;
+      } catch (error) {
+        if (error.code === "ENOENT") return "none";
+        throw unreadable(error);
+      }
+    };
     return {
       file,
+      /** The keys last read, with no look at the disk, only while they hold an account key; null otherwise, and once a look has been stuck for LOOK_STUCK_MS. For a caller that has look() run on a timer. */
+      held() {
+        if (lookSince !== null && performance.now() - lookSince > LOOK_STUCK_MS) return null;
+        return Object.keys(kept?.keys?.accountKeys || {}).length ? copy(kept.keys) : null;
+      },
+      /** Checks the file off the thread: changed, gone or not readable, the kept keys are dropped and the next load reads it. */
+      async look() {
+        if (lookSince !== null || !kept) return;
+        lookSince = performance.now();
+        const was = kept;
+        const stamp = await fs.promises.stat(file).then((st) => `${st.size}:${st.mtimeMs}`, () => null);
+        lookSince = null;
+        if (kept === was && stamp !== was.stamp) kept = null;
+      },
       load() {
         need();
+        // Dropped first, so a file this load refuses leaves no older keys in use.
+        const was = kept;
+        kept = null;
+        const stamp = stampOf();
+        if (was?.stamp === stamp) return copy((kept = was).keys);
         let raw;
         try {
           raw = fs.readFileSync(file);
         } catch (error) {
-          if (error.code === "ENOENT") return null;
-          throw error;
+          if (error.code === "ENOENT") return (kept = { stamp: "none", keys: null }), null;
+          throw unreadable(error);
         }
-        return keysFromJSON(JSON.parse((unprotect ? unprotect(raw) : raw).toString("utf8")));
+        let keys;
+        try {
+          keys = keysFromJSON(JSON.parse((unprotect ? unprotect(raw) : raw).toString("utf8")));
+        } catch (error) {
+          throw damaged(error);
+        }
+        kept = { stamp, keys };
+        return copy(keys);
       },
       save(keys) {
         need();
         const plain = Buffer.from(`${JSON.stringify(keysToJSON(keys))}\n`, "utf8");
         fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
         const temp = `${file}.${process.pid}.tmp`;
+        // A crash can leave one behind under this process number.
+        fs.rmSync(temp, { force: true });
         // Made empty and locked down first, so the key is never on disk under the folder's wider access.
-        const fd = fs.openSync(temp, "wx", 0o600);
+        const fd = openAlone(fs, temp);
+        let open = true;
         try {
-          ownerOnly(temp);
+          // A refusal here comes before the key is written: the old file stays as it was.
+          ownerOnly(temp, file);
           fs.writeSync(fd, protect ? protect(plain) : plain);
           fs.fsyncSync(fd);
+          open = false;
           fs.closeSync(fd);
+          kept = null;
           fs.renameSync(temp, file);
-          if (!isOwnerOnly(file)) throw new E2EError("not-private", `${file} is readable by others after saving`);
+          // The file stays if this refuses: it holds every account key this computer has.
+          needOwnerOnly(file);
         } catch (error) {
           try {
-            fs.closeSync(fd);
+            if (open) fs.closeSync(fd);
           } catch {}
-          fs.rmSync(temp, { force: true });
+          try {
+            fs.rmSync(temp, { force: true });
+          } catch {}
           throw error;
         }
       },
     };
   }
 
-  /** Leaves file readable by the current OS user alone: chmod 0600, and on Windows an ACL with only that user's SID (no inherited entries). */
-  function ownerOnly(file) {
-    const fs = nodeRequire("node:fs");
-    fs.chmodSync(file, 0o600);
-    if (process.platform !== "win32") return;
-    const { execFileSync } = nodeRequire("node:child_process");
-    const sid = currentSid(execFileSync);
-    execFileSync(system32("icacls.exe"), [file, "/inheritance:r", "/grant:r", `*${sid}:F`], { stdio: "ignore", windowsHide: true });
+  // libuv's UV_FS_O_EXLOCK, which node does not name: on Windows, nobody else can read, write, move or replace the file while it is open.
+  const NO_SHARING = 0x10000000;
+
+  /** Makes a new, empty file. On Windows nobody else can read, write or swap it until it is closed: its folder may let others in before the lock. */
+  function openAlone(fs, file) {
+    if (process.platform !== "win32") return fs.openSync(file, "wx", 0o600);
+    const { O_RDWR, O_CREAT, O_EXCL } = fs.constants;
+    return fs.openSync(file, O_RDWR | O_CREAT | O_EXCL | NO_SHARING, 0o600);
   }
 
-  /** Reads the file's access back: mode 0600, or on Windows one ACL entry, the current user's. */
-  function isOwnerOnly(file) {
-    if (process.platform !== "win32") return (nodeRequire("node:fs").statSync(file).mode & 0o077) === 0;
-    const { execFileSync } = nodeRequire("node:child_process");
-    const sid = currentSid(execFileSync);
-    // /save writes the ACL as SDDL: protected (P), one allow entry, for this SID.
-    const out = nodeRequire("node:path").join(nodeRequire("node:os").tmpdir(), `gw-e2e-acl-${process.pid}-${Date.now()}.txt`);
-    try {
-      execFileSync(system32("icacls.exe"), [file, "/save", out], { stdio: "ignore", windowsHide: true });
-      const sddl = nodeRequire("node:fs").readFileSync(out, "utf16le");
-      const entries = sddl.match(/\([^)]*\)/g) || [];
-      return /D:P/.test(sddl) && entries.length === 1 && entries[0].endsWith(`;${sid})`);
-    } finally {
-      nodeRequire("node:fs").rmSync(out, { force: true });
+  /**
+   * Leaves file readable by the current OS user alone: chmod 0600, or on Windows an ACL with only that user's SID.
+   * Throws needOwnerOnly's refusal when others keep access (shown: the name to give the file).
+   */
+  function ownerOnly(file, shown) {
+    if (process.platform !== "win32") {
+      nodeRequire("node:fs").chmodSync(file, 0o600);
+      // Some drives ignore chmod.
+      return needOwnerOnly(file, shown);
     }
+    const lock = () => icacls([file, "/inheritance:r", "/grant:r", `*${currentSid()}:F`]);
+    lock();
+    if (!othersOn(file).length) return;
+    // /inheritance:r takes off inherited entries only. In a folder that passes none down,
+    // Windows puts SYSTEM and Administrators on the file itself: /reset takes those off (G-2111).
+    icacls([file, "/reset"]);
+    lock();
+    needOwnerOnly(file, shown);
+  }
+
+  /**
+   * Throws "not-private", naming who else has access, unless only this OS user can open the file (shown: the name to give it).
+   * These words can reach the hub: no path, SID or account name.
+   */
+  function needOwnerOnly(file, shown = file) {
+    const others = othersOn(file);
+    if (!others.length) return;
+    const name = nodeRequire("node:path").basename(shown);
+    throw new E2EError("not-private", `this computer's key file (${name}) is not private to this user. Found: ${others.join(", ")}`);
+  }
+
+  /** What keeps file from being this user's alone, in words; empty when nothing does. */
+  function othersOn(file) {
+    if (process.platform !== "win32") {
+      const mode = nodeRequire("node:fs").statSync(file).mode & 0o777;
+      return mode & 0o077 ? [`access for other users (mode ${mode.toString(8)})`] : [];
+    }
+    return othersInAcl(savedAcl(file), currentSid(), () => namesThisUser(file));
+  }
+
+  /** The file's access as icacls /save writes it, by way of a new temp folder nobody else can have prepared. */
+  function savedAcl(file) {
+    const fs = nodeRequire("node:fs");
+    const path = nodeRequire("node:path");
+    const folder = fs.mkdtempSync(path.join(nodeRequire("node:os").tmpdir(), "gw-e2e-acl-"));
+    const saved = path.join(folder, "acl.txt");
+    try {
+      icacls([file, "/save", saved]);
+      return fs.readFileSync(saved, "utf16le");
+    } finally {
+      // It holds no key: a folder that cannot be removed now refuses no save.
+      try {
+        fs.rmSync(saved, { force: true });
+        fs.rmdirSync(folder);
+      } catch {}
+    }
+  }
+
+  /**
+   * Whether an entry on file holds exactly this user's SID: only then does /findsid print the file's name, never for one of the user's groups.
+   * Asked by bare name: a folder's accents come back in another code page.
+   */
+  function namesThisUser(file) {
+    const path = nodeRequire("node:path");
+    const name = path.basename(file);
+    return icacls([name, "/findsid", `*${currentSid()}`], path.dirname(file)).includes(name);
+  }
+
+  /** Runs icacls and gives what it prints. Its own failure names the path and the SID, so only its exit code is passed on. */
+  function icacls(args, cwd) {
+    const { execFileSync } = nodeRequire("node:child_process");
+    try {
+      return execFileSync(system32("icacls.exe"), args, { cwd, encoding: "latin1", stdio: ["ignore", "pipe", "ignore"], windowsHide: true });
+    } catch (error) {
+      const why = error.status ?? error.code;
+      throw new E2EError("access-unknown", `Windows could not set or read who can open this computer's key file (icacls: ${why})`);
+    }
+  }
+
+  // Two-letter names Windows writes for some accounts.
+  const ACCOUNTS = new Map([
+    ["SY", "SYSTEM"],
+    ["BA", "the Administrators group"],
+    ["BU", "the Users group"],
+    ["AU", "all signed-in users"],
+    ["IU", "all signed-in users"],
+    ["WD", "Everyone"],
+    ["LA", "the built-in Administrator account"],
+    ["LG", "the Guest account"],
+    ["CO", "the file's creator"],
+    ["OW", "the file's owner"],
+  ]);
+
+  /** A refusal's words without the built-in administrator when this user is one: what to look for is the other account. Never empty. */
+  function withoutOwnAlias(others) {
+    const rest = others.filter((words) => words !== `access for ${ACCOUNTS.get("LA")}`);
+    return rest.length ? rest : others;
+  }
+
+  /**
+   * What an ACL saved by icacls /save (the file's name, then its SDDL) holds besides one allow entry for sid, in words;
+   * empty when that entry is all. SDDL writes some accounts as two letters (the built-in administrator is LA):
+   * such an entry counts as the user's only alone on the file and when namesUser() has Windows confirm it.
+   */
+  function othersInAcl(saved, sid, namesUser) {
+    const sddl = saved.trim().split(/\r?\n/)[1] || "";
+    const acl = /^D:([A-Z_]*)((?:\([^()]*\))*)(?:S:.*)?$/.exec(sddl);
+    if (!acl || acl[1].includes("NO_ACCESS_CONTROL")) return ["access rules Golemworks cannot read"];
+    const others = acl[1].startsWith("P") ? [] : ["access passed down from its folder"];
+    const entries = [...acl[2].matchAll(/\(([^()]*)\)/g)].map((match) => match[1].split(";"));
+    if (!entries.length) return [...others, "no access for this user"];
+    for (const entry of entries) {
+      const type = entry[0];
+      const account = entry[5];
+      const allow = entry.length === 6 && type === "A";
+      if (allow && account === sid) continue;
+      if (allow && entries.length === 1 && /^[A-Z]{2}$/.test(account) && namesUser()) continue;
+      const who = account === sid ? "this user" : ACCOUNTS.get(account) || "another account";
+      const denied = type === "D" ? "a deny rule" : "a special rule";
+      others.push(`${allow ? "access" : denied} for ${who}`);
+    }
+    const found = [...new Set(others)];
+    const writtenOut = entries.some((entry) => entry[5] === sid);
+    return sid.endsWith("-500") && !writtenOut ? withoutOwnAlias(found) : found;
   }
 
   // By full path: a Git or MSYS whoami earlier on PATH takes no /user.
   const system32 = (exe) => nodeRequire("node:path").win32.join(process.env.SystemRoot || "C:\\Windows", "System32", exe);
 
   let sidCache = null;
-  function currentSid(execFileSync) {
+  function currentSid() {
     if (sidCache) return sidCache;
+    const { execFileSync } = nodeRequire("node:child_process");
     const line = execFileSync(system32("whoami.exe"), ["/user", "/fo", "csv", "/nh"], { encoding: "utf8", windowsHide: true });
     const sid = /"(S-1-[0-9-]+)"/.exec(line)?.[1];
     if (!sid) throw new E2EError("no-user", "could not read this user's SID from whoami");
@@ -484,6 +646,66 @@
     };
   }
 
+  // ---------- sealed service filings (docs/architecture.md "Encrypted service filings") ----------
+
+  const SERVICE_SECRET = "gwsk1.";
+
+  /** A service's two key pairs, derived from one epoch's account key and its name: it sends with one, every account key holder opens with the other. */
+  function serviceKeys(accountKey, name) {
+    need();
+    bytes(accountKey, sodium.crypto_aead_xchacha20poly1305_ietf_KEYBYTES, "account key");
+    const label = (role) => sodium.from_string(`golemworks-service-${role}:${text(name, "service name").toLowerCase()}`);
+    const pair = (role) => sodium.crypto_box_seed_keypair(sodium.crypto_generichash(sodium.crypto_box_SEEDBYTES, label(role), accountKey));
+    return { send: pair("send"), drop: pair("drop") };
+  }
+
+  /** What a service keeps (a secret, like its token): its sending key and the drop box's public key, for one epoch. */
+  function serviceSecret(accountKey, epoch, name) {
+    const { send, drop } = serviceKeys(accountKey, name);
+    const inside = { service: name, epoch: epochOf(epoch), sendKey: sodium.to_base64(send.privateKey), dropBox: sodium.to_base64(drop.publicKey) };
+    return SERVICE_SECRET + sodium.to_base64(sodium.from_string(JSON.stringify(inside)));
+  }
+
+  function readServiceSecret(secret) {
+    if (typeof secret !== "string" || !secret.startsWith(SERVICE_SECRET)) throw new E2EError("malformed", `a service secret starts with ${SERVICE_SECRET}`);
+    let inside;
+    try {
+      inside = JSON.parse(sodium.to_string(fromBase64(secret.slice(SERVICE_SECRET.length), "service secret")));
+    } catch (error) {
+      if (error instanceof E2EError) throw error;
+      throw new E2EError("malformed", "the service secret does not read");
+    }
+    return { epoch: epochOf(inside.epoch), sendKey: bytes(fromBase64(inside.sendKey, "send key"), sodium.crypto_box_SECRETKEYBYTES, "send key"), dropBox: bytes(fromBase64(inside.dropBox, "drop box"), sodium.crypto_box_PUBLICKEYBYTES, "drop box") };
+  }
+
+  /** A service's filing, sealed from its sending key to its drop box and padded: { v, epoch, nonce, box }. The hub can neither read nor forge one. */
+  function sealServiceFiling(secret, body) {
+    need();
+    const { epoch, sendKey, dropBox } = readServiceSecret(secret);
+    const nonce = sodium.randombytes_buf(sodium.crypto_box_NONCEBYTES);
+    const box = sodium.crypto_box_easy(sodium.pad(sodium.from_string(JSON.stringify(body)), PAD_STEP), nonce, dropBox, sendKey);
+    return { v: VERSION, epoch, nonce: sodium.to_base64(nonce), box: sodium.to_base64(box) };
+  }
+
+  /** Opens a filing for the service the hub names, with that epoch's account key; throws forged when it was not sealed by that service's key. */
+  function openServiceFiling(keyring, name, sealed) {
+    need();
+    if (!sealed || sealed.v !== VERSION) throw new E2EError("malformed", "not a sealed filing");
+    const { send, drop } = serviceKeys(keyFor(keyring, epochOf(sealed.epoch)), name);
+    const nonce = bytes(fromBase64(sealed.nonce, "nonce"), sodium.crypto_box_NONCEBYTES, "nonce");
+    let plain;
+    try {
+      plain = sodium.unpad(sodium.crypto_box_open_easy(fromBase64(sealed.box, "box"), nonce, send.publicKey, drop.privateKey), PAD_STEP);
+    } catch {
+      throw new E2EError("forged", `the filing was not sealed by ${name}'s key`);
+    }
+    try {
+      return JSON.parse(sodium.to_string(plain));
+    } catch {
+      throw new E2EError("malformed", "the filing does not read");
+    }
+  }
+
   const api = {
     VERSION,
     PAD_STEP,
@@ -508,6 +730,11 @@
     encryptFile,
     decryptFile,
     desktopKeyStore,
+    othersInAcl,
+    serviceKeys,
+    serviceSecret,
+    sealServiceFiling,
+    openServiceFiling,
     phoneKeyStore,
   };
   return api;

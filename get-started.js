@@ -31,7 +31,7 @@
   const stepAt = (key, platform) => Math.max(0, stepsFor(platform).findIndex((s) => s.key === key));
   const topicOf = (step, platform) => (typeof step.topic === "string" ? step.topic : step.topic[platform]);
 
-  /** The screen for one step; ctx is what app.js's startView passes (address: this page's, never a token). */
+  /** The screen for one step; ctx is what app.js's startView passes (address: this page's, never a token). signedOut: a computer that typed an install code, which has no account to open or sign in to here. */
   function view(ctx) {
     const { h } = ctx;
     const steps = stepsFor(ctx.platform);
@@ -48,13 +48,16 @@
         ...body,
         h("p", { class: "note" }, guide),
         h("div", { class: "start-actions" }, [
-          at ? h("button", { type: "button", onclick: () => ctx.go(steps[at - 1].key) }, "Back") : h("button", { type: "button", onclick: ctx.finish }, "Later"),
+          at ? h("button", { type: "button", onclick: () => ctx.go(steps[at - 1].key) }, "Back") : leave(ctx, "Later"),
           h("span", { class: "grow" }),
-          at < steps.length - 1 ? h("button", { type: "button", class: "primary", onclick: () => ctx.go(steps[at + 1].key) }, "Next") : h("button", { type: "button", class: "primary", onclick: ctx.finish }, "Done"),
+          at < steps.length - 1 ? h("button", { type: "button", class: "primary", onclick: () => ctx.go(steps[at + 1].key) }, "Next") : leave(ctx, "Done", "primary"),
         ]),
       ]),
     ];
   }
+
+  /** Leaving the steps goes to Fleet; signed out there is none, and leaving would lose the command a used code gave. */
+  const leave = (ctx, label, look = null) => (ctx.signedOut ? null : ctx.h("button", { type: "button", class: look, onclick: ctx.finish }, label));
 
   function platformSwitch(ctx) {
     const { h } = ctx;
@@ -138,7 +141,7 @@
     return [
       ...(ctx.computer ? [] : [h("p", {}, [`Get this line to the computer yourself${platform === "mac" ? ", for example with AirDrop," : ""} or type it there. Don't send it in a message or email: anyone with it can install your copy.`])]),
       platform === "windows" ? h("p", { class: "note" }, ["If Smart App Control is on, the command stops and installs nothing. ", h("button", { type: "button", class: "link-button start-link", onclick: () => ctx.go("sac") }, "Check it first")]) : null,
-      commandPanel(ctx),
+      ctx.signedOut ? typedCommand(ctx) : commandPanel(ctx),
       h("ol", { class: "start-steps" }, [
         h("li", {}, `Open ${TERMINAL[platform]} on the ${COMPUTER[platform]}: ${OPEN_TERMINAL[platform]}.`),
         h("li", {}, `Paste the line and press ${ENTER[platform]}.`),
@@ -146,27 +149,76 @@
       h("p", { class: "note" }, platform === "mac"
         ? "No administrator password is needed. The command picks the right build for your Mac, Apple silicon or Intel. The app goes into the Applications folder inside your home folder and opens."
         : "No administrator prompt is needed. Golemworks starts when it finishes and appears in the Start menu. If Windows says \"Windows protected your PC\", click \"More info\", then \"Run anyway\"."),
-      h("p", { class: "note" }, ["Rather download a zip? ", h("a", { href: ctx.install.page, target: "_blank", rel: "noopener" }, "The download page"), " has the builds."]),
+      ctx.signedOut ? null : h("p", { class: "note" }, ["Rather download a zip? ", h("a", { href: ctx.install.page, target: "_blank", rel: "noopener" }, "The download page"), " has the builds."]),
     ];
   }
 
-  /** On a phone: the computer opens this same walkthrough, signed in with this phone's passkey, so the command never leaves the account. */
+  /** On a phone: the computer shows this same walkthrough once the phone's install code is typed there; a passkey sign-in there does too. */
   function fromPhone(ctx) {
     const { h } = ctx;
     return [
-      h("p", {}, "You are on your phone. The easiest way: open this page on the computer and sign in there with this phone."),
       h("ol", { class: "panel start-list" }, [
-        item(h, "On the computer, open this address in a browser", h("span", { class: "start-address" }, ctx.address)),
-        item(h, "Press \"Sign in with passkey\"", "Choose to use a phone or tablet when the browser asks. It shows a QR code."),
-        item(h, "Scan the QR code with this phone's camera", "Confirm on the phone the way it asks: Face ID, a fingerprint, or your password manager. Bluetooth must be on, on the phone and the computer.", "If the computer offers your passkey without a QR code (iCloud Keychain on the same Apple Account), just choose it."),
-        item(h, "This walkthrough opens on the computer", "With each line to paste and a Copy button."),
+        item(h, "On the computer, open a browser and type", h("span", { class: "start-address" }, ctx.address)),
+        codeItem(ctx),
+        item(h, "The computer shows each line to paste", "With a Copy button. You don't sign in there."),
       ]),
       h("div", { class: "panel stack" }, [
-        h("strong", {}, "If the QR code does not work"),
-        h("p", { class: "note" }, "Turn on Bluetooth on both, keep the phone beside the computer, and try Chrome, Edge or Safari on the computer. Still stuck? Show the command here and type it there."),
+        h("strong", {}, "Other ways"),
+        h("p", { class: "note" }, "Sign in on the computer with this phone's passkey, or show the long command here."),
+        h("div", { class: "row" }, [h("button", { type: "button", class: "small", onclick: ctx.install.showHere }, "Show the command here")]),
       ]),
-      h("div", { class: "row" }, [h("button", { type: "button", class: "small", onclick: ctx.install.showHere }, "Show the command on this phone instead")]),
     ];
+  }
+
+  /** The install code's line on the phone. Made on a press, not on sight: each one counts toward the day's ten commands. */
+  function codeItem(ctx) {
+    const { h } = ctx;
+    const { code, codeUsed, newCode } = ctx.install;
+    const note = (words) => h("p", { class: "note" }, words);
+    const make = (label, look) => h("div", { class: "row" }, [h("button", { type: "button", class: look, busy: { label: "Making a code…", key: "install-code" }, onclick: newCode }, label)]);
+    if (codeUsed) {
+      return h("li", {}, [
+        h("strong", { class: "start-done" }, "That code was used"),
+        note("The computer shows the next steps. When it asks for a pairing code, press Next here."),
+        note("Wasn't that you? Revoke the command under Settings > Mobile > Install on a computer."),
+        make("Get another code", "small"),
+      ]);
+    }
+    if (!code) return h("li", {}, [h("strong", {}, "Type an install code there"), note("It works once, for 10 minutes. It gets the install command and nothing else."), make("Get an install code", "primary")]);
+    return h("li", {}, [
+      h("strong", {}, "Type this install code there"),
+      h("div", { class: "code", "aria-label": `Install code ${code.code.split("").join(" ")}` }, code.code),
+      note(`Works once, until ${code.until}. It gets the install command and nothing else.`),
+    ]);
+  }
+
+  /** The command a typed install code gave this signed-out computer; once it ends, only a new code gives another. */
+  function typedCommand(ctx) {
+    const { h } = ctx;
+    const again = h("button", { type: "button", class: "link-button start-link", onclick: ctx.install.typeAgain }, "Type a new code");
+    if (ctx.install.command) return h("div", { class: "stack" }, [commandPanel(ctx), h("p", { class: "note" }, ["Command used up? ", again])]);
+    return h("div", { class: "panel stack" }, [h("p", {}, "This command has expired. Get a new install code on your phone."), h("p", {}, again)]);
+  }
+
+  /** golemworks.app/start on a computer nobody signed in to: the phone's install code, or a passkey. ctx: use(code) and signIn from app.js, and its passkey lines (waiting, problem). */
+  function codeEntry(ctx) {
+    const { h } = ctx;
+    const input = h("input", { id: "install-code", class: "start-code-input", "aria-label": "Install code", "aria-describedby": "install-code-error", placeholder: "XXXX-XXXX", maxlength: "20", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", required: true });
+    return h("div", { class: "signin" }, [
+      h("img", { src: "/icons/icon-192.png", alt: "" }),
+      h("h2", {}, "Set up this computer"),
+      h("p", {}, "On your phone, open Golemworks, tap Add a computer, and type the install code it shows."),
+      h("form", { class: "start-code", busy: { key: "install-code" }, onsubmit: (e) => (e.preventDefault(), ctx.use(input.value)) }, [
+        input,
+        h("p", { class: "error", id: "install-code-error", role: "alert" }),
+        h("button", { type: "submit", class: "primary" }, "Continue"),
+      ]),
+      h("p", { class: "note" }, "No sign-in needed here. Or, if your phone is nearby:"),
+      h("button", { type: "button", onclick: ctx.signIn }, "Sign in with passkey"),
+      ctx.waiting,
+      ctx.problem,
+      h("p", { class: "note" }, "New to Golemworks? Start with your sign-up link, on your phone."),
+    ]);
   }
 
   function commandPanel(ctx) {
@@ -189,28 +241,38 @@
 
   function pair(ctx) {
     const { h } = ctx;
-    const { workshops, pairing, added } = ctx.pair;
-    // Only a computer that used a code from here is this one: those paired before it leave the code on offer.
-    const paired = added?.length ? added : null;
-    const names = (list) => list.map((w) => w.name).join(", ");
     return [
       h("p", {}, "When Golemworks first opens, it walks you through setup: the license, a check for Claude Code and git, and your workspace folder. Then it asks for your phone."),
       h("ol", { class: "panel start-list" }, [
-        item(h, "Pair", "On the computer's Mobile step, enter the code from here, then click \"Pair with Mobile\"."),
+        item(h, "Pair", `On the computer's Mobile step, enter the code from ${ctx.signedOut ? "your phone" : "here"}, then click "Pair with Mobile".`),
         item(h, "Approve", (ctx.computer ? "Mobile on your phone" : "This phone") + " then shows a request. Tap Start, check that both screens show the same 12-character code, and choose \"They match\" on both."),
         item(h, "Finish setup", "Golemworks adds three starter flows and starts your Overlord."),
       ]),
-      paired
-        ? h("div", { class: "panel stack" }, [h("p", { class: "start-done" }, `Paired: ${names(paired)}.`), h("p", { class: "note" }, "If it waits to be approved, Settings > Account is marked Needs you.")])
-        : pairing
-          ? h("div", { class: "panel stack" }, [
-            h("div", { class: "code", "aria-label": `Pairing code ${pairing.code.split("").join(" ")}` }, pairing.code),
-            // Setup already holds Golemworks' own hub; only another hub's address has to be typed.
-            /^https:\/\/(hub\.)?golemworks\.app\/?$/.test(pairing.hub) ? null : h("div", { class: "note" }, `Hub address: ${pairing.hub}`),
-            h("div", { class: "note" }, `Works once, until ${pairing.until}.`),
-          ])
-          : h("div", { class: "panel stack" }, [workshops?.length ? h("p", { class: "note" }, `Already paired: ${names(workshops)}. Another computer needs its own code.`) : null, h("p", { class: "note" }, "When the computer asks for a code, press this. It works once, for 10 minutes."), h("div", { class: "row" }, [h("button", { type: "button", class: "primary", onclick: ctx.pair.newCode }, "Get the code")])]),
+      pairPanel(ctx),
     ];
+  }
+
+  /** The computer's pairing code, or the name it paired under. A signed-out computer gets its code from the phone alone. */
+  function pairPanel(ctx) {
+    const { h } = ctx;
+    if (ctx.signedOut) return h("p", { class: "note" }, "On your phone, press Next to reach \"Pair and approve it\", then \"Get the code\". It works once, for 10 minutes.");
+    const { workshops, pairing, added } = ctx.pair;
+    const names = (list) => list.map((w) => w.name).join(", ");
+    // Only a computer that used a code from here is this one: those paired before it leave the code on offer.
+    if (added?.length) return h("div", { class: "panel stack" }, [h("p", { class: "start-done" }, `Paired: ${names(added)}.`), h("p", { class: "note" }, "If it waits to be approved, Settings > Account is marked Needs you.")]);
+    if (pairing) {
+      return h("div", { class: "panel stack" }, [
+        h("div", { class: "code", "aria-label": `Pairing code ${pairing.code.split("").join(" ")}` }, pairing.code),
+        // Setup already holds Golemworks' own hub; only another hub's address has to be typed.
+        /^https:\/\/(hub\.)?golemworks\.app\/?$/.test(pairing.hub) ? null : h("div", { class: "note" }, `Hub address: ${pairing.hub}`),
+        h("div", { class: "note" }, `Works once, until ${pairing.until}.`),
+      ]);
+    }
+    return h("div", { class: "panel stack" }, [
+      workshops?.length ? h("p", { class: "note" }, `Already paired: ${names(workshops)}. Another computer needs its own code.`) : null,
+      h("p", { class: "note" }, "When the computer asks for a code, press this. It works once, for 10 minutes."),
+      h("div", { class: "row" }, [h("button", { type: "button", class: "primary", onclick: ctx.pair.newCode }, "Get the code")]),
+    ]);
   }
 
   function second(ctx) {
@@ -221,12 +283,14 @@
         item(h, "Another phone or tablet", "In Mobile, under Settings > Account, press \"Invite a device\", choose \"Phone or tablet\" and open the link on the other device. The link works once."),
         item(h, "Your computer", "After pairing it, open Settings > Account in Golemworks. Press \"Add this computer\" if it is offered, then approve it in Mobile."),
       ]),
-      h("div", { class: "row" }, [h("button", { type: "button", class: "small", onclick: () => ctx.open("#settings/account") }, "Open Settings > Account")]),
+      ctx.signedOut
+        ? h("p", { class: "note" }, "That is everything on this page. You can close it.")
+        : h("div", { class: "row" }, [h("button", { type: "button", class: "small", onclick: () => ctx.open("#settings/account") }, "Open Settings > Account")]),
       ctx.computer ? null : h("p", { class: "note" }, "On iPhone, notifications need Mobile on the Home Screen: tap Share, then Add to Home Screen, and open Golemworks from the new icon. Then turn on Notifications under Settings > General."),
     ];
   }
 
-  const GetStarted = { STEPS, deviceOf, addressOf, view, stepsFor, stepAt, topicOf };
+  const GetStarted = { STEPS, deviceOf, addressOf, view, codeEntry, stepsFor, stepAt, topicOf };
   root.GetStarted = GetStarted;
   if (typeof module !== "undefined") module.exports = GetStarted;
 })(typeof window !== "undefined" ? window : globalThis);

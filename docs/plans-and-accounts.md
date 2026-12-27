@@ -10,6 +10,8 @@ If usage comes back sooner (say you moved to another account), press **Resume no
 
 A `gw say` to a golem at its limit waits in its queue, and `gw say` tells you so. It goes in when the golem continues at the reset, or when you press Resume now.
 
+You can also move the golem to an account that has usage left, without waiting for the reset: `gw account move <golem> <account>`. It moves within a minute or so, unless a draft or a question is open in its terminal, and is told to carry on there.
+
 ## Usage meters
 
 The bottom of the sidebar shows bars for your plan and your computer.
@@ -46,6 +48,7 @@ Each account has its own usage. Its weekly and 5-hour numbers are on its row in 
 |---|---|
 | Run one workspace on its own account | `gw workspace <workspace> --account <name>` |
 | Send new launches elsewhere | "Use for new launches" |
+| Start each new golem on the account with the most room | "Start new golems on the account with the most of its week left", see below |
 | Move every golem to another account | "Move everything to", then click again |
 | Keep an employer's account apart | Tick "Employer account" and list its workspaces |
 | Remove an added account | Remove. It signs out and moves that account's folder aside |
@@ -93,6 +96,24 @@ Check two settings on each account:
 |---|---|
 | Permission mode | How much golems may do without asking. Until you pick one, golems use Claude Code's normal mode, shown as "Ask before tools". "Bypass permissions" lets them act without asking |
 | Remote Control for its golems | Turns on Claude Code's Remote Control for those golems. It is on for the built-in account and off for added ones |
+
+### Let Golemworks choose the account
+
+With more than one Claude account, Golemworks can start each new golem on the one with the most of its weekly limit to spare for this point in the week.
+
+1. Open Settings > AI accounts > Claude.
+2. Tick "Start new golems on the account with the most of its week left".
+3. Under it, tick each account golems may start on. Until one is ticked, new golems start where they did before.
+
+That is all: it is on. The account in "Use for new launches" stays saved, greyed out, and is used again when you untick the box.
+
+A workspace or a routine golem with an account of its own keeps it. To let one pick too, set its account to "Automatic: the most room this week". Launch Golem lists Automatic for a single golem.
+
+- Only you can tick these or set a workspace or a routine golem to Automatic. Golems and the Overlord are refused.
+- An account near its weekly or 5-hour limit is passed over while another has room. When no ticked account can take a golem, the launch is refused and says why. A launch that was already waiting keeps waiting: Golem Priority shows why under "Waiting to launch". Settings names a ticked account no golem can start on.
+- An account that is off, signed out or not ticked is never chosen. An employer or company account is only chosen in the workspaces it lists.
+- Running golems stay where they are, and so do the Overlord and Golemworks' own Claude calls: Settings names their accounts. "Move everything to" an account moves them there too. Golems that use the browser go to your browser and pages account.
+- Point at the account's name on a golem to see why it was chosen.
 
 ## Endpoint accounts: other models
 

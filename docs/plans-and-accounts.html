@@ -20,6 +20,7 @@
 <p>A golem at a usage limit shows <strong>Usage limit</strong> on the Board. Its card, Waiting on you and Mobile say, for example, &quot;Usage limit reached on Main: resets 11:10am, continues on its own&quot;. When it is your Overlord, Chat shows the same line above the message box. There is nothing to answer: the golem goes on by itself when the limit resets. Messages you or golems send it meanwhile, in Chat too, wait until then.</p>
 <p>If usage comes back sooner (say you moved to another account), press <strong>Resume now</strong> in Chat or on Mobile, or run <code>gw resume &lt;golem&gt; --limit</code>. That ends Claude's wait and sends the golem the messages queued for it, or a line telling it to carry on. Resume now never buys usage credits or picks an upgrade.</p>
 <p>A <code>gw say</code> to a golem at its limit waits in its queue, and <code>gw say</code> tells you so. It goes in when the golem continues at the reset, or when you press Resume now.</p>
+<p>You can also move the golem to an account that has usage left, without waiting for the reset: <code>gw account move &lt;golem&gt; &lt;account&gt;</code>. It moves within a minute or so, unless a draft or a question is open in its terminal, and is told to carry on there.</p>
 <h2>Usage meters</h2>
 <p>The bottom of the sidebar shows bars for your plan and your computer.</p>
 <div class="table"><table>
@@ -73,6 +74,10 @@
 <tr>
 <td>Send new launches elsewhere</td>
 <td>&quot;Use for new launches&quot;</td>
+</tr>
+<tr>
+<td>Start each new golem on the account with the most room</td>
+<td>&quot;Start new golems on the account with the most of its week left&quot;, see below</td>
 </tr>
 <tr>
 <td>Move every golem to another account</td>
@@ -155,6 +160,22 @@
 </tr>
 </tbody>
 </table></div>
+<h3>Let Golemworks choose the account</h3>
+<p>With more than one Claude account, Golemworks can start each new golem on the one with the most of its weekly limit to spare for this point in the week.</p>
+<ol>
+<li>Open Settings &gt; AI accounts &gt; Claude.</li>
+<li>Tick &quot;Start new golems on the account with the most of its week left&quot;.</li>
+<li>Under it, tick each account golems may start on. Until one is ticked, new golems start where they did before.</li>
+</ol>
+<p>That is all: it is on. The account in &quot;Use for new launches&quot; stays saved, greyed out, and is used again when you untick the box.</p>
+<p>A workspace or a routine golem with an account of its own keeps it. To let one pick too, set its account to &quot;Automatic: the most room this week&quot;. Launch Golem lists Automatic for a single golem.</p>
+<ul>
+<li>Only you can tick these or set a workspace or a routine golem to Automatic. Golems and the Overlord are refused.</li>
+<li>An account near its weekly or 5-hour limit is passed over while another has room. When no ticked account can take a golem, the launch is refused and says why. A launch that was already waiting keeps waiting: Golem Priority shows why under &quot;Waiting to launch&quot;. Settings names a ticked account no golem can start on.</li>
+<li>An account that is off, signed out or not ticked is never chosen. An employer or company account is only chosen in the workspaces it lists.</li>
+<li>Running golems stay where they are, and so do the Overlord and Golemworks' own Claude calls: Settings names their accounts. &quot;Move everything to&quot; an account moves them there too. Golems that use the browser go to your browser and pages account.</li>
+<li>Point at the account's name on a golem to see why it was chosen.</li>
+</ul>
 <h2>Endpoint accounts: other models</h2>
 <p>An endpoint account runs golems on another company's models, through a server that speaks Anthropic's message format. Claude Code works as usual; only the model behind it changes. Golems, their files, tools and worktrees stay on your computer: only the model calls go to the server. You pay that host, not your Claude plan.</p>
 <p>The server can also be your own: a model server such as Ollama or llama.cpp on this computer or another one at home (<code>http://localhost:11434</code>, <code>http://192.168.1.20:8080</code>, <code>http://gpu-box.local:1234</code>). There the address may be http and the key is optional. If you do set a key on an http address, use the server's IP address or <code>localhost</code>, not a name like <code>gpu-box.local</code>: golems refuse to send a key in plain text to a name the network looks up.</p>

@@ -21,7 +21,7 @@ Opened on a computer, the link shows a QR code instead: point your phone's camer
 Mobile then opens "Set up your computer". It walks you through the rest, one step at a time:
 
 1. What the computer needs first: Claude Code, signed in, and git.
-2. Installing Golemworks. On your phone it shows an address to open on the computer, where you sign in with your phone and copy the install command.
+2. Installing Golemworks. On your phone it shows an address to open on the computer and a short install code to type there. The computer then shows the install command to copy.
 3. Pairing the computer with Mobile and approving it.
 4. Adding a second way in.
 

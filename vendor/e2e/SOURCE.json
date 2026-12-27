@@ -1,7 +1,7 @@
 {
-  "commit": "3c2ba9dd9848b83d0ede2f31542ff14294e5f20b",
-  "branch": "tb-e6-device-rotation",
-  "copiedAt": "2026-11-18T23:15:32.698Z",
+  "commit": "f2e6d180fb13b6094a3c1b08d1fcbfc91bb56cd6",
+  "branch": "HEAD",
+  "copiedAt": "2026-12-26T19:27:43.367Z",
   "libsodium": "0.8.4",
   "libsodiumWrappers": "0.8.4",
   "scripts": [
