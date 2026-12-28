@@ -4,35 +4,61 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Acts = api;
 })(typeof self !== "undefined" ? self : this, () => {
+  const KeyAccount = typeof require === "function" ? require("./key-account.js") : self.KeyAccount;
   const NOT_OPENED = "(a message this device cannot open)";
   const NOT_SEALED = "(not verified: the hub could have written this)";
   const NOT_APPROVED = "This device can't send until it is approved. Approve it from another device.";
   /** The refusal of a device with no account key in an account with encryption on. */
   const notApproved = () => Object.assign(new Error(NOT_APPROVED), { code: "no-key" });
 
-  /** One phone's sealing without the page. account() is GET /api/devices; shown() is the account id on the page, not compared when left out. */
-  function create({ E, store, account, shown = null, memo = memoryMemo(), now = () => Date.now(), uuid = () => crypto.randomUUID() }) {
+  /** One phone's sealing without the page. account() is GET /api/devices; shown() is the account id on the page, not compared when left out; newKeys() are the keys this device made and the hub has not answered for (enroll.js), if any. */
+  function create({ E, store, account, shown = null, newKeys = () => null, memo = memoryMemo(), now = () => Date.now(), uuid = () => crypto.randomUUID() }) {
     let keys = null;
     let accountId = null;
-    const newest = () => {
-      const epoch = Math.max(...Object.keys(keys?.accountKeys || {}).map(Number));
-      return Number.isFinite(epoch) ? { epoch, key: keys.accountKeys[epoch] } : null;
-    };
+    const newest = () => KeyAccount.newestFor(keys, accountId);
     const where = (workshopId, kind, id) => ({ accountId, workshopId, kind, id: String(id) });
 
     /** Null only for an account with encryption off. With it on, a phone that holds the account key always seals, whatever the hub says, and one that holds none throws. */
     async function sealing() {
-      keys = await store.load();
-      const info = await account();
-      const known = memo.get("account");
-      if (!newest()) return withoutKey(info, known);
-      // The account this key was first used for: a hub that names another (or none) gets no plain act and no seal for it.
-      if (known && info?.accountId && info.accountId !== known) throw new Error("the hub names a different account than this device's key belongs to; nothing was sent");
-      accountId = known || info?.accountId;
+      const saved = await store.load();
+      const list = await account();
+      keys = KeyAccount.withoutUntaken(saved, newKeys(), list);
+      const firstUsedFor = memo.get("account");
+      if (!KeyAccount.newestHeld(keys)) return withoutKey(list, firstUsedFor);
+
+      accountId = accountToSealFor(list, firstUsedFor);
       if (!accountId) throw new Error("the hub did not say which account this is; nothing was sent");
-      if (!known) memo.set("account", accountId);
+      if (!newest()) throw new Error("the hub names a different account than this device's key belongs to; nothing was sent");
+      if (isStuckOnOldKey(list)) throw KeyAccount.otherAccount();
+
+      if (firstUsedFor !== accountId) memo.set("account", accountId);
       markEncrypted(memo, [accountId]);
       return api;
+    }
+
+    /** The account a send goes to, refused where the hub's word and what this phone knows disagree. firstUsedFor: the account a key was first used for in this browser, if any. */
+    function accountToSealFor(list, firstUsedFor) {
+      const listed = list?.accountId;
+      if (listed && KeyAccount.holdsOnlyOthers(keys, listed)) throw KeyAccount.otherAccount();
+      const isKeyNamed = KeyAccount.isNamedFor(keys, KeyAccount.newestFor(keys, listed)?.epoch, listed);
+      if (isKeyNamed) {
+        // This browser may hold two accounts' keys, so the device list alone may not turn a message from the account on the page to the other one.
+        const onPage = (shown ? shown() : listed) || firstUsedFor;
+        if (onPage !== listed) throw new Error("the hub names two different accounts; nothing was sent. Try again in a moment");
+        // The key's own account is enough: after Start over, the account first used in this browser may be another.
+        return listed;
+      }
+      // A key that names no account stays with the one it was first used for, whatever the hub says now.
+      if (firstUsedFor && listed && listed !== firstUsedFor) throw new Error("the hub names a different account than this device's key belongs to; nothing was sent");
+      return firstUsedFor || listed;
+    }
+
+    /** Whether this account needs a newer key than the one held, and another account's key has its place in this browser. A removed device may still read under the old one. */
+    function isStuckOnOldKey(list) {
+      const heldEpoch = newest().epoch;
+      const needsNewerKey = list?.rotationDue || list?.epoch > heldEpoch;
+      const newestOfAnyAccount = KeyAccount.newestHeld(keys).epoch;
+      return needsNewerKey && newestOfAnyAccount > heldEpoch;
     }
 
     /** No key here: null where encryption is off, else the refusal. info: GET /api/devices; keyAccountId: the account a key was first used for here, if any. */

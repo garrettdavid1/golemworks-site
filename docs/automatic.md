@@ -68,6 +68,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `merged-today` | Searches GitHub for your PRs merged in the last 36 hours, for the Board's Merged today. At most once a minute, while the Board is shown. | General | On |
 | `hub-machine-hours` | While paired, sends this computer's hourly CPU and memory figures to your hub, as numbers only. Every minute while connected, each closed hour once. | Mobile | On |
 | `claude-update` | Updates Claude Code for your golems and checks it still starts; if not, the version that worked goes back. Golems start with Claude's own updates off. Off, or if you turned Claude's updates off, golemd leaves Claude Code alone. Once a day, when no golem is starting. | golemd | On |
+| `keep-running-claude` | Keeps the version running golems use through an update, to protect their Documents access. Takes about 300 MB. On a Mac: at each golem's start and once a minute; unused versions go once an hour. | golemd | On |
 | `old-builds` | Deletes older Golemworks builds once golemd runs on a new one; a build still open in an app window stays. 10 minutes after golemd starts on a new build. | golemd | On |
 | `tab-cleanup` | The Chrome extension closes walkthrough tabs and tabs closed golems left open. | Browser | On |
 | `machine-samples` | Samples CPU and memory every 60 seconds for Stats and the heavy-job limit. Takes effect when golemd next starts. | golemd | On |

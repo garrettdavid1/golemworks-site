@@ -1,6 +1,6 @@
 # golemd, the background service
 
-golemd is the background program that keeps your golems running. Closing the Golemworks window does not stop it or your golems.
+golemd is the background program that keeps your golems running. Closing the Golemworks window does not stop it or your golems. Stop Golemworks does.
 
 ## Start
 
@@ -8,12 +8,25 @@ Open Golemworks. It starts golemd if it is not running. To have golemd start whe
 
 ## Stop
 
+In the app, open Settings > golemd and press "Stop Golemworks". It shows what each golem is doing, then offers:
+
+| Button | What it does |
+|---|---|
+| Keep golems running | golemd stops and the app closes. Golems go on working, but you can't see or message them until you open Golemworks |
+| Stop golems too | Everything stops now, also in the middle of a step. Golems resume when you open Golemworks |
+
+Golemworks asks once more before it stops. Until you open it again, no routine runs and Mobile can't reach this computer. "Keep golems running" is there only when every golem can run without golemd. While a restart or an update runs, Golemworks refuses to stop: try again once it is done.
+
+The button works in the Golemworks app only, on Windows. On a Mac, quit the app, then run one of these in Terminal. Settings shows both with a Copy button.
+
 | Command | What it does |
 |---|---|
 | `gw stop` | Stops golemd. Golems the broker keeps go on running; the others end, and resume when golemd next starts |
 | `gw stop --all` | Stops golemd and the golems |
 
 Check with `gw status`.
+
+To turn the button off, set `"stop": { "button": false }` in config.json and restart golemd.
 
 Golemd stays stopped until you open Golemworks or run a `gw` command in your own terminal. A golem that is still running does not start it: its `gw` commands end with a message saying Golemworks was stopped on purpose.
 

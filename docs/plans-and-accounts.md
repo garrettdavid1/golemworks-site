@@ -114,6 +114,7 @@ A workspace or a routine golem with an account of its own keeps it. To let one p
 
 - Only you can tick these or set a workspace or a routine golem to Automatic. Golems and the Overlord are refused.
 - An account near its weekly or 5-hour limit is passed over while another has room. When no ticked account can take a golem, the launch is refused and says why. A launch that was already waiting keeps waiting: Golem Priority shows why under "Waiting to launch". Settings names a ticked account no golem can start on.
+- An account's usage is known only once a golem has replied on it. So a ticked account with no usage reading this week goes first: one new golem starts there and brings the reading. Until it does, the next golems go by room as usual. If no reading comes within an hour, one more golem may start there. Settings says so under the account.
 - An account that is off, signed out or not ticked is never chosen. An employer or company account is only chosen in the workspaces it lists.
 - Running golems stay where they are, and so do the Overlord and Golemworks' own Claude calls: Settings names their accounts. "Move everything to" an account moves them there too. Golems that use the browser go to your browser and pages account.
 - Point at the account's name on a golem to see why it was chosen.

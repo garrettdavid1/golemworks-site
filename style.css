@@ -507,9 +507,9 @@ main:has(> .signin) { display: flex; flex-direction: column; }
 .signin p.error { color: var(--blocked); }
 .signin-problem { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 320px; padding: 10px 14px; border: 1px solid var(--blocked); border-radius: 12px; background: color-mix(in srgb, var(--blocked) 12%, transparent); }
 .signin-problem .error { font-size: 0.9375rem; font-weight: 600; }
-.signed-in-here { display: flex; flex-direction: column; gap: 8px; max-width: 320px; padding: 12px 14px; border: 1px solid var(--stale); border-radius: 12px; background: color-mix(in srgb, var(--stale) 12%, transparent); }
-.signin .signed-in-here p { color: var(--text); }
-.signed-in-here-title { font-weight: 600; }
+.other-account { display: flex; flex-direction: column; gap: 8px; max-width: 320px; padding: 12px 14px; border: 1px solid var(--stale); border-radius: 12px; background: color-mix(in srgb, var(--stale) 12%, transparent); }
+.signin .other-account p { color: var(--text); }
+.other-account-title { font-weight: 600; }
 /* golemworks.app/start on a signed-out computer: the phone's install code. */
 .start-code { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .start-code-input { width: 240px; text-align: center; text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--mono); font-size: 1.375rem; }

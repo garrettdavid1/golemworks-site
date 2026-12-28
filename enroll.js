@@ -4,14 +4,78 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.Enroll = api;
 })(typeof self !== "undefined" ? self : this, () => {
+  const KeyAccount = typeof require === "function" ? require("./key-account.js") : self.KeyAccount;
   const PENDING = ["committed", "approving", "revealed", "keyed"];
   const MEMO = "golemworks-enroll";
 
   /** Groups a 12-character safety code in fours, as both screens show it. */
   const showCode = (code) => (code ? code.match(/.{1,4}/g).join(" ") : "");
 
-  /** One phone's enrollment without the page: api is the page's fetch, E GolemworksE2E after init(), store E.phoneKeyStore(), memo what this phone saw and said. */
-  function create({ api, E, sodium, store, memo = memoryMemo() }) {
+  const WAIT_FOR_TAB_MS = 15000;
+  // Shorter than the wait for a tab, so one request that hangs does not make the other tabs go on beside it.
+  const ANSWER_MS = 10000;
+  // The memo entry for keys this device made and the hub has not confirmed yet: { [epoch]: { accountId, from: this device's public key, to: { [device id]: public key } once it was sent } }.
+  const NEW_KEYS = "newKeys";
+  const NO_NEW_KEY = "the hub names a different account than this device's key belongs to; no new key was made";
+
+  /** Runs one step at a time in this page, in the order asked. */
+  function inTurn() {
+    let last = Promise.resolve();
+    return (step) => {
+      const run = last.then(step);
+      last = run.catch(() => {});
+      return run;
+    };
+  }
+
+  /** The same across this browser's tabs. A tab that stopped mid-step (its phone slept) is waited for only so long, then the step goes on without it, this page's own steps still one at a time. */
+  function inTurnAcrossTabs(locks = globalThis.navigator?.locks, waitMs = WAIT_FOR_TAB_MS) {
+    const inPage = inTurn();
+    if (!locks) return inPage;
+    const acrossTabs = async (step) => {
+      const wait = new AbortController();
+      const timer = setTimeout(() => wait.abort(), waitMs);
+      let started = false;
+      const begin = () => {
+        started = true;
+        clearTimeout(timer);
+        return step();
+      };
+      try {
+        return await locks.request("golemworks-device-keys", { signal: wait.signal }, begin);
+      } catch (error) {
+        if (started) throw error;
+        return begin();
+      }
+    };
+    return (step) => inPage(() => acrossTabs(step));
+  }
+
+  /** The page's fetch, for a step others wait behind: an answer that does not come in time, or is no device list, is an error with no status. */
+  function answeredInTime(api, limitMs) {
+    return async (...request) => {
+      const stop = new AbortController();
+      let timer = null;
+      const late = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error("the hub did not answer in time. Try again"));
+          stop.abort();
+        }, limitMs);
+      });
+      const [method, url, body] = request;
+      try {
+        const list = await Promise.race([api(method, url, body, { signal: stop.signal }), late]);
+        if (typeof list?.on !== "boolean") throw new Error("the hub's answer could not be read. Try again");
+        return list;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+  }
+
+  /** One phone's enrollment without the page: api is the page's fetch, E GolemworksE2E after init(), store E.phoneKeyStore(), memo what this phone saw and said, turn what keeps two steps from changing the keys at once. */
+  function create({ api: request, E, sodium, store, memo = memoryMemo(), turn = inTurn(), answerMs = ANSWER_MS }) {
+    const api = answeredInTime(request, answerMs);
     const b64 = (bytes) => sodium.to_base64(bytes);
     const raw = (text) => sodium.from_base64(text);
     let keys = null;
@@ -26,6 +90,53 @@
       return keys;
     }
 
+    /** Reads the saved keys again: another tab, or a summary opened since, may have changed them. The ones in memory stay in use until then. */
+    async function readAgain() {
+      const saved = await store.load();
+      if (saved) keys = saved;
+      return ownKeys();
+    }
+
+    /** The saved keys, for a step that uses or gives away this account's key; refused where every key here is another account's. */
+    async function ownAccountKeys() {
+      await readAgain();
+      if (forOtherAccount()) throw KeyAccount.otherAccount();
+    }
+
+    const madeHere = () => memo.get(NEW_KEYS) || {};
+    const noteMade = (epoch, to = null) => memo.set(NEW_KEYS, { ...madeHere(), [epoch]: { accountId: state.accountId, from: b64(keys.device.publicKey), to } });
+    function dropNote(epoch) {
+      const { [epoch]: dropped, ...otherNotes } = madeHere();
+      if (!dropped) return;
+      if (Object.keys(otherNotes).length) memo.set(NEW_KEYS, otherNotes);
+      else memo.delete(NEW_KEYS);
+    }
+
+    /** Saves the keys with a new one for this epoch, as this account's unless named is false, and reads them back with the account each belongs to. made: this device made it, so it is noted first and set apart (inUse) until the hub took it; any other key ends the note of the one it replaces. */
+    async function keep(epoch, key, { named = true, made = false } = {}) {
+      if (made) noteMade(epoch);
+      keys.accountKeys = { ...keys.accountKeys, [epoch]: key };
+      await store.save(keys, named ? { [epoch]: state.accountId } : {});
+      if (!made) dropNote(epoch);
+      keys = await store.load();
+    }
+
+    /** Forgets a key this device made that the hub's list says it never stored. */
+    async function letGo(epoch) {
+      const { [epoch]: untaken, ...otherKeys } = keys.accountKeys;
+      keys.accountKeys = otherKeys;
+      await store.save(keys);
+      dropNote(epoch);
+      keys = await store.load();
+    }
+
+    /** Forgets the keys this account made above this epoch and the hub never took. It named a higher epoch when they were made, and a device removed since may have been sent one. */
+    async function letGoAbove(epoch) {
+      for (const [n, note] of Object.entries(madeHere())) {
+        if (Number(n) > epoch && note.accountId === state.accountId) await letGo(n);
+      }
+    }
+
     const mine = () => state?.devices.find((d) => d.mine) || null;
     const others = () => (state?.devices || []).filter((d) => !d.mine);
     // The hub's record for this passkey is this page only while it carries this page's key: Safari and its Home Screen app share the passkey but not their keys.
@@ -38,9 +149,12 @@
       if (own?.state === "active" && isThisPage(own) && newestKey()) return others();
       return handsOver(own) ? [own] : [];
     };
-    const newestKey = () => {
-      const epoch = Math.max(...Object.keys(keys?.accountKeys || {}).map(Number));
-      return Number.isFinite(epoch) ? { epoch, key: keys.accountKeys[epoch] } : null;
+    const inUse = () => KeyAccount.withoutUntaken(keys, madeHere(), state);
+    const newestKey = () => KeyAccount.newestFor(inUse(), state?.accountId);
+    const forOtherAccount = () => KeyAccount.holdsOnlyOthers(inUse(), state?.accountId);
+    /** Once the hub's list shows this device stored a key it made, that key is in use for good, whatever a later list says. */
+    const noteTaken = () => {
+      for (const [epoch, note] of Object.entries(madeHere())) if (KeyAccount.isTaken(epoch, note, state)) dropNote(epoch);
     };
     // The approver this phone revealed its key to, pinned at that moment: the key may come from it alone.
     const pinned = (own) => (own ? memo.get(`approver:${own.id}`) : null);
@@ -52,18 +166,23 @@
     const changed = (own) => Boolean(own && ((own.approver && pinned(own) && own.approver.publicKey !== pinned(own)) || (own.state !== "committed" && own.state !== "active" && !ours(own))));
 
     /** Brings this phone one step on; it never asks to join on its own (ask() is a tap), so a dropped request is not repeated. */
-    async function sync() {
+    const sync = () => turn(syncStep);
+
+    async function syncStep() {
       state = await api("GET", "/api/devices");
       if (!state.on) return view();
-      await ownKeys();
+      noteTaken();
+      await readAgain();
+      if (forOtherAccount()) return view();
       const publicKey = b64(keys.device.publicKey);
       let own = mine();
       if (!own && !state.devices.some((d) => d.state === "active")) {
         // A key this phone already holds is never replaced: a hub that hides or lost its devices gets this one back, sealed. After Reset encryption (a floor), the new key starts above every older epoch.
         const newest = newestKey();
-        const held = newest && !(state.floor > newest.epoch) ? newest : { epoch: state.floor || 1, key: E.newAccountKey() };
-        keys.accountKeys = { ...keys.accountKeys, [held.epoch]: held.key };
-        await store.save(keys);
+        const heldBefore = newest && !(state.floor > newest.epoch);
+        const held = heldBefore ? newest : { epoch: state.floor || 1, key: E.newAccountKey() };
+        // A key from before is not named here: the hub's word does not say whose it is.
+        if (!heldBefore) await keep(held.epoch, held.key);
         state = await api("POST", "/api/devices/first", { publicKey, sealed: b64(E.sealAccountKey(held.key, keys.device.publicKey, { epoch: held.epoch })), epoch: held.epoch });
       }
       own = mine();
@@ -83,50 +202,90 @@
 
     /** A rotation for this phone: the proof under the newest key held before it names the sender, the new key opens only from it (checked again if the epoch is held: a different key is refused), and it is stored sealed back on the hub. */
     async function takeRotation({ epoch, boxed, proofs }) {
-      const before = Object.fromEntries(Object.entries(keys.accountKeys).filter(([n]) => Number(n) < epoch));
+      const before = Object.fromEntries(Object.entries(KeyAccount.keysFor(inUse(), state.accountId)).filter(([n]) => Number(n) < epoch));
       const newest = Math.max(...Object.keys(before).map(Number));
       const from = E.checkRotationProof(before, proofs?.[newest], { accountId: state.accountId, epoch });
       const adk = E.openBoxedAccountKey(raw(boxed), from, keys.device, { epoch });
-      const held = keys.accountKeys[epoch];
+      const held = inUse().accountKeys[epoch];
       if (held && b64(held) !== b64(adk)) throw new Error(`two different account keys arrived for epoch ${epoch}: a removed device may be acting through the hub; use Settings > Account > Lost all your devices?`);
-      if (!held) {
-        keys.accountKeys = { ...keys.accountKeys, [epoch]: adk };
-        await store.save(keys);
-      }
+      if (!held) await keep(epoch, adk, { named: KeyAccount.isNamedFor(keys, newest, state.accountId) });
       state = await api("POST", "/api/devices/rotated", { sealed: b64(E.sealAccountKey(adk, keys.device.publicKey, { epoch })), epoch });
     }
 
-    /** The next epoch after a device left: a new key, boxed from this phone to every other device still listed, with a proof under the epoch each one last stored. The removed device gets nothing. */
+    /** Makes the next account key after a device left and sends it, boxed, to every device that is still listed. The removed device gets nothing. */
     async function rotate() {
-      // Above the hub's epoch and every key held here: a hub that reports a lower one cannot make this phone overwrite a key it holds.
-      const epoch = Math.max(state.epoch || 0, newestKey()?.epoch || 0) + 1;
-      if (epoch !== (state.epoch || 0) + 1) throw new Error(`the hub says the account key is epoch ${state.epoch}, but this device holds a newer one; use Settings > Account > Lost all your devices?`);
-      const adk = E.newAccountKey();
+      const previous = newestKey();
+      if (!previous) throw new Error(NO_NEW_KEY);
+      // The new key is only as sure of its account as the one before it: the hub's word alone names none.
+      const named = KeyAccount.isNamedFor(keys, previous.epoch, state.accountId);
+      const epoch = (state.epoch || 0) + 1;
+      refuseEpochInUse(epoch);
+      await letGoAbove(epoch);
+
+      const remaining = others().filter((d) => d.state === "active");
+      const unansweredKey = keyToSendAgain(epoch, remaining);
+      const newKey = unansweredKey || E.newAccountKey();
+      const boxes = boxesFor(remaining, newKey, epoch);
+      if (!unansweredKey) await keep(epoch, newKey, { named, made: true });
+      noteMade(epoch, publicKeysById(remaining));
+
+      try {
+        state = await api("POST", "/api/devices/rotate", { epoch, sealed: b64(E.sealAccountKey(newKey, keys.device.publicKey, { epoch })), boxes });
+        dropNote(epoch);
+      } catch (error) {
+        const holdsNextKey = await settleNextKey(epoch);
+        if (!holdsNextKey || state.rotationDue) throw error;
+      }
+    }
+
+    /** A hub that names a lower epoch than the real one must not make this phone overwrite a key it uses. A key the hub never took is not in use. */
+    function refuseEpochInUse(epoch) {
+      const isInUse = Object.keys(inUse().accountKeys).some((heldEpoch) => Number(heldEpoch) >= epoch);
+      if (isInUse) throw new Error(`the hub says the account key is epoch ${state.epoch}, but this device holds a newer one; use Settings > Account > Lost all your devices?`);
+    }
+
+    const publicKeysById = (devices) => Object.fromEntries(devices.map((d) => [d.id, d.publicKey]));
+
+    /** The key of this account's last try at this epoch, when the hub may have taken it and only its answer was lost; else null. Never one that was sent to a device that has left since, as that device could read under it. */
+    function keyToSendAgain(epoch, remaining) {
+      const lastTry = madeHere()[epoch];
+      if (lastTry?.accountId !== state.accountId || !lastTry.to) return null;
+      const stillListed = publicKeysById(remaining);
+      const wasSentToOneThatLeft = Object.entries(lastTry.to).some(([id, publicKey]) => stillListed[id] !== publicKey);
+      return wasSentToOneThatLeft ? null : keys.accountKeys[epoch] || null;
+    }
+
+    /** The new key boxed for each device, with a proof of who sends it under every older key the device may hold: the one the hub recorded, and any newer one it opened that the hub has not recorded. */
+    function boxesFor(devices, newKey, epoch) {
+      const accountKeys = KeyAccount.keysFor(inUse(), state.accountId);
       const boxes = {};
-      for (const device of others().filter((d) => d.state === "active")) {
-        // A proof under each epoch the device may hold: the one the hub recorded, and any newer one it opened but the hub has not recorded.
-        const held = Object.keys(keys.accountKeys).map(Number).filter((n) => n >= (device.epoch || 0) && n < epoch);
-        if (!held.length) throw new Error(`"${device.name}" holds an account key this device does not have (epoch ${device.epoch}); open Mobile on another of your devices to finish, or use Settings > Account > Lost all your devices?`);
+      for (const device of devices) {
+        const sharedEpochs = Object.keys(accountKeys).map(Number).filter((n) => n >= (device.epoch || 0) && n < epoch);
+        if (!sharedEpochs.length) throw new Error(`"${device.name}" holds an account key this device does not have (epoch ${device.epoch}); open Mobile on another of your devices to finish, or use Settings > Account > Lost all your devices?`);
+        const proofUnder = (heldEpoch) => E.rotationProof(accountKeys[heldEpoch], { accountId: state.accountId, heldEpoch, epoch, from: keys.device.publicKey });
         boxes[device.id] = {
-          boxed: b64(E.boxAccountKey(adk, raw(device.publicKey), keys.device, { epoch })),
-          proofs: Object.fromEntries(held.map((heldEpoch) => [heldEpoch, E.rotationProof(keys.accountKeys[heldEpoch], { accountId: state.accountId, heldEpoch, epoch, from: keys.device.publicKey })])),
+          boxed: b64(E.boxAccountKey(newKey, raw(device.publicKey), keys.device, { epoch })),
+          proofs: Object.fromEntries(sharedEpochs.map((heldEpoch) => [heldEpoch, proofUnder(heldEpoch)])),
         };
       }
-      // Kept here first: if the hub refuses, the extra key is unused and the next try makes another.
-      keys.accountKeys = { ...keys.accountKeys, [epoch]: adk };
-      await store.save(keys);
-      try {
-        state = await api("POST", "/api/devices/rotate", { epoch, sealed: b64(E.sealAccountKey(adk, keys.device.publicKey, { epoch })), boxes });
-      } catch (error) {
-        // Refused: the key made for this try is never used, so a rotation from another phone for this epoch opens here later.
-        const { [epoch]: unused, ...kept } = keys.accountKeys;
-        keys.accountKeys = kept;
-        await store.save(keys);
-        // Another phone (or this one's own sync) made the epoch first: nothing left to do.
-        if (error.status !== 409) throw error;
-        state = await api("GET", "/api/devices");
-        if (state.rotationDue) throw error;
+      return boxes;
+    }
+
+    /** After the hub refused the new key, or its answer was lost: asks the hub's list whether it took the key, or another device made this epoch first. True when this phone now holds the account's key for this epoch. */
+    async function settleNextKey(epoch) {
+      const list = await api("GET", "/api/devices").catch(() => null);
+      if (list) {
+        state = list;
+        noteTaken();
       }
+      const wasTaken = !madeHere()[epoch];
+      // Storage that refuses writes loses the note with this page, and the key would then look like one in use.
+      if (!wasTaken && memo.isLasting?.() === false) await letGo(epoch);
+      const offered = list ? mine()?.rotation : null;
+      // The hub may offer an older key again: that is not the one this removal needs.
+      const isOtherDevicesKey = offered?.epoch >= epoch;
+      if (isOtherDevicesKey) await takeRotation(offered);
+      return wasTaken || isOtherDevicesKey;
     }
 
     /** The id Remove takes for a device that is approved: its own, or while it asks again the record it keeps; else null. */
@@ -136,27 +295,38 @@
     async function remove(id, send = (request) => request(), { passkey = false } = {}) {
       const listed = () => others().some((d) => d.id === id || d.replaces === id);
       if (!listed()) throw new Error("that device is no longer listed");
-      state = await send(() => api("POST", `/api/devices/${encodeURIComponent(id)}/remove`, passkey ? { passkey: "remove" } : undefined));
-      const passkeyRemoved = state.passkeyRemoved === true;
+      let passkeyRemoved = false;
+      await send(() => turn(async () => {
+        await ownAccountKeys();
+        state = await api("POST", `/api/devices/${encodeURIComponent(id)}/remove`, passkey ? { passkey: "remove" } : undefined);
+        passkeyRemoved = state.passkeyRemoved === true;
+      }));
       if (listed()) throw new Error("it was not removed: the hub still lists it. Try again.");
-      if (state.rotationDue && mine()?.state === "active") await rotate();
-      return { ...view(), passkeyRemoved };
+      try {
+        const after = await sync();
+        if (after.otherAccount) throw new Error(NO_NEW_KEY);
+        return { ...after, passkeyRemoved };
+      } catch (error) {
+        throw new Error(`The device was removed, but the new key that keeps it from reading what comes next is not made yet: ${error.message}`);
+      }
     }
 
     /** Everything lost: the hub drops every device and stored ciphertext (Face ID through send); this phone forgets its keys and makes a new one, and every other device enrolls again. */
     async function reset(send = (request) => request()) {
-      state = await send(() => api("POST", "/api/devices/reset"));
-      keys = { device: E.newDeviceKeyPair(), accountKeys: {} };
-      await store.save(keys);
-      memo.delete("attempt");
+      await send(() => turn(async () => {
+        state = await api("POST", "/api/devices/reset");
+        keys = { device: E.newDeviceKeyPair(), accountKeys: {} };
+        await store.save(keys);
+        memo.delete("attempt");
+        memo.delete(NEW_KEYS);
+      }));
       return sync();
     }
 
     async function open(own) {
       if (!Number.isInteger(own.boxed?.epoch) || own.boxed.epoch < 1) throw new Error("the key came with no valid epoch");
       const adk = E.openBoxedAccountKey(raw(own.boxed.boxed), raw(pinned(own)), keys.device, { epoch: own.boxed.epoch });
-      keys.accountKeys = { ...keys.accountKeys, [own.boxed.epoch]: adk };
-      await store.save(keys);
+      await keep(own.boxed.epoch, adk);
       state = await api("POST", "/api/devices/finish", { sealed: b64(E.sealAccountKey(adk, keys.device.publicKey, { epoch: own.boxed.epoch })), epoch: own.boxed.epoch });
       memo.delete(`approver:${own.id}`);
       memo.delete(`confirmed:${own.id}`);
@@ -172,15 +342,17 @@
       const tookOn = (d) => (d.approver?.self ? d.approver.publicKey === b64(keys.device.publicKey) : d.approver?.deviceId === own.id);
       const waiting = actable().filter((d) => PENDING.includes(d.state)).map((d) => ({ ...d, mineToConfirm: tookOn(d), check: d.state !== "committed" && d.publicKey ? check(d) : null }));
       const pending = own && PENDING.includes(own.state) && !handing;
+      const otherAccount = forOtherAccount();
       return {
         on: true,
         accountId: state.accountId,
         mine: own,
         holdsKey,
         handsOver: handing,
-        canAsk: !own && !holdsKey,
+        otherAccount,
+        canAsk: !own && !holdsKey && !otherAccount,
         // The hub knows this passkey's device, but the key is not on this page (a Home Screen app keeps its own storage): it asks again, approved by another phone.
-        rekey: own?.state === "active" && own.kind === "phone" && !newestKey() && others().some((d) => d.state === "active" && d.kind === "phone"),
+        rekey: own?.state === "active" && own.kind === "phone" && !newestKey() && !otherAccount && others().some((d) => d.state === "active" && d.kind === "phone"),
         approverChanged: !handing && changed(own),
         confirmed: Boolean(pending && memo.get(`confirmed:${own.id}`)),
         // A new phone's code: the approver it pinned and its own key.
@@ -202,8 +374,19 @@
     }
 
     /** This phone asks a phone that has the key: a new key pair for this attempt, and its hash goes first. */
-    async function ask({ rekey = false } = {}) {
-      keys = { ...(await ownKeys()), device: E.newDeviceKeyPair() };
+    const ask = ({ rekey = false } = {}) => {
+      // What this page knew at the tap, not after the wait: a step before it may read what another tab got.
+      const atTap = { epoch: newestKey()?.epoch, publicKey: keys && b64(keys.device.publicKey) };
+      return turn(() => askStep(atTap, rekey));
+    };
+
+    async function askStep(atTap, rekey) {
+      await ownAccountKeys();
+      const accountKey = newestKey();
+      const changedSinceTap = accountKey?.epoch !== atTap.epoch || b64(keys.device.publicKey) !== atTap.publicKey;
+      // Another tab got this account's key meanwhile: a new request would replace the key pair it was given to.
+      if (accountKey && changedSinceTap) return syncStep();
+      keys = { ...keys, device: E.newDeviceKeyPair() };
       await store.save(keys);
       memo.set("attempt", { key: b64(keys.device.publicKey), deviceId: null, accountId: state.accountId });
       state = await api("POST", "/api/devices/commit", { commitment: E.keyCommitment(keys.device.publicKey, state.accountId), ...(rekey ? { rekey: true } : {}) });
@@ -211,46 +394,59 @@
     }
 
     /** The new phone's own They match, for the request and code its screen showed: the key is opened only after this, and only from the pinned approver. */
-    async function confirmOwn(id, code) {
+    const confirmOwn = (id, code) => turn(async () => {
+      await ownAccountKeys();
       const own = mine();
       if (!own || !pinned(own) || changed(own)) throw new Error("there is no code to confirm");
       if (own.id !== id || view().code !== code) throw new Error("the safety code changed since it was shown: compare the new one");
       memo.set(`confirmed:${own.id}`, pinned(own));
       if (own.state === "keyed") await open(own);
       return view();
-    }
+    });
 
     /** Takes a committed device on: remembers its commitment first, so a key it reveals later must match it. */
-    async function take(id) {
+    const take = (id) => turn(async () => {
+      await ownAccountKeys();
       const device = actable().find((d) => d.id === id && d.state === "committed");
       if (!device) throw new Error("that device is no longer waiting");
       memo.set(`commitment:${id}`, device.commitment);
       // Its own passkey's request: the hub has no record of this page's key, so this page names it.
       state = await api("POST", `/api/devices/${encodeURIComponent(id)}/approve`, device.mine ? { publicKey: b64(keys.device.publicKey) } : undefined);
       return view();
-    }
+    });
 
     /** The approver's They match: the account key, boxed from this phone's key to the device's. send wraps the request (Face ID). */
     async function confirm(id, send = (request) => request()) {
-      const device = actable().find((d) => d.id === id && d.state === "revealed");
-      if (!device) throw new Error("that device is not ready for the key");
-      if (check(device).mismatch) throw new Error("its key does not match what it promised: tap They don't match");
-      const { epoch, key } = newestKey();
-      const boxed = b64(E.boxAccountKey(key, raw(device.publicKey), keys.device, { epoch }));
-      state = await send(() => api("POST", `/api/devices/${encodeURIComponent(id)}/key`, { boxed, epoch }));
+      const ready = () => {
+        const device = actable().find((d) => d.id === id && d.state === "revealed");
+        if (!device) throw new Error("that device is not ready for the key");
+        const { code, mismatch } = check(device);
+        if (mismatch) throw new Error("its key does not match what it promised: tap They don't match");
+        return { device, code };
+      };
+      const compared = ready().code;
+      await send(() => turn(async () => {
+        await ownAccountKeys();
+        const { device, code } = ready();
+        // The code belongs to the two keys compared: either one changing since means nobody compared these.
+        if (code !== compared) throw new Error("the safety code changed since it was shown: compare the new one");
+        const { epoch, key } = newestKey();
+        const boxed = b64(E.boxAccountKey(key, raw(device.publicKey), keys.device, { epoch }));
+        state = await api("POST", `/api/devices/${encodeURIComponent(id)}/key`, { boxed, epoch });
+      }));
       memo.delete(`commitment:${id}`);
       return view();
     }
 
     /** They don't match, Not mine, or a new phone giving up: the waiting device is dropped. */
-    async function reject(id) {
+    const reject = (id) => turn(async () => {
       if (mine()?.id === id) memo.delete("attempt");
       memo.delete(`commitment:${id}`);
       memo.delete(`approver:${id}`);
       memo.delete(`confirmed:${id}`);
       state = await api("DELETE", `/api/devices/${encodeURIComponent(id)}`);
       return view();
-    }
+    });
 
     return { sync, view, ask, confirmOwn, take, confirm, reject, remove, reset, keys: () => keys };
   }
@@ -260,11 +456,13 @@
     return { get: (id) => map.get(id), set: (id, value) => map.set(id, value), delete: (id) => map.delete(id) };
   }
 
+  // What a storage refused to write, one copy for every memo of it in this page.
+  const heldInPage = new Map();
+
   /** What this phone saw and said while enrolling, kept across a reload: public keys, their hashes, and its own confirms. Storage that refuses a write (private mode) leaves it in memory for this page. */
   function localMemo(storage) {
-    let held = null;
     const read = () => {
-      if (held) return { ...held };
+      if (heldInPage.has(storage)) return { ...heldInPage.get(storage) };
       try {
         return JSON.parse(storage.getItem(MEMO) || "{}");
       } catch {
@@ -272,14 +470,15 @@
       }
     };
     const write = (all) => {
-      if (!held) {
+      if (!heldInPage.has(storage)) {
         try {
           return void storage.setItem(MEMO, JSON.stringify(all));
         } catch {}
       }
-      held = all;
+      heldInPage.set(storage, all);
     };
     return {
+      isLasting: () => !heldInPage.has(storage),
       get: (id) => read()[id],
       set: (id, value) => write({ ...read(), [id]: value }),
       delete: (id) => {
@@ -307,7 +506,7 @@
       if (enrollment) return enrollment;
       if (typeof GolemworksE2E === "undefined" || typeof sodium === "undefined") return null;
       const E = await GolemworksE2E.init();
-      enrollment = create({ api, E, sodium, store: E.phoneKeyStore(), memo: localMemo(localStorage) });
+      enrollment = create({ api, E, sodium, store: E.phoneKeyStore(), memo: localMemo(localStorage), turn: inTurnAcrossTabs() });
       return enrollment;
     }
 
@@ -366,6 +565,7 @@
     function render(view) {
       if (!view.on) return quiet();
       const own = view.mine;
+      if (view.otherAccount) return once("other-account", [title(KeyAccount.OTHER_ACCOUNT.title), h("p", {}, KeyAccount.OTHER_ACCOUNT.text), row(h("button", { type: "button", class: "primary", onclick: closeSheet }, "OK"))]);
       if (view.rekey) {
         return once("rekey", [title("Approve this device again"), h("p", {}, "Mobile here is signed in, but this device's key isn't here: an app on the Home Screen keeps its own storage, apart from Safari. Ask, then approve it in Mobile on another device."), row(h("button", { type: "button", onclick: closeSheet }, "Not now"), button("Ask for approval", () => enrollment.ask({ rekey: true }), { primary: true }))]);
       }
@@ -447,7 +647,7 @@
         return enrollment.remove(d.id, withFaceId).then(() => done(`Removed "${d.name}"`), fail);
       };
       const resetAll = () => {
-        if (!confirm(START_OVER)) return;
+        if (!confirm(view.otherAccount ? `${START_OVER} ${OTHER_KEY_LOST}` : START_OVER)) return;
         return enrollment.reset(withFaceId).then(() => (onReset(), done("Started over: approve each computer and Mobile device as it asks, checking the code matches on both screens")), fail);
       };
       return h("div", { class: "stack", "data-devices": true }, [
@@ -534,6 +734,8 @@
   // What Start over loses, plainly: only what this account's devices could read goes; tasks come back from a computer.
   const START_OVER = "Start over? Your hub forgets every device and what only they could read: the feed, history and messages it holds. Tasks come back from your computers once one is approved again; a task made only on Mobile is lost. Then approve each computer and Mobile device again, checking the code matches on both screens.";
 
+  const OTHER_KEY_LOST = "This browser also forgets the other account's key: that account must approve this browser again.";
+
   const longDay = (iso) => new Date(iso).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
 
   const SET_UP = "Encryption is off. Set it up to lock everything the hub keeps; Mobile makes the key on this device, then each workshop confirms by safety code.";
@@ -580,6 +782,7 @@
   /** What this device itself still needs before anything can show, for the Fleet: a title, the words and its button (ask: asks for approval; else shows the request again). Null once it holds the key. */
   function ownNote(view) {
     if (!view?.on || view.holdsKey || view.handsOver) return null;
+    if (view.otherAccount) return { own: true, otherAccount: true, ...KeyAccount.OTHER_ACCOUNT };
     if (view.rekey) {
       const text = "You are signed in, but your golems stay hidden: the key that opens them isn't on this page. Ask, then open Golemworks on another device you use and tap Start.";
       return { own: true, ask: true, title: "This device needs approving again", text };
@@ -637,5 +840,5 @@
     return { text: `${name} isn't approved yet, so nothing from it shows here. Open Golemworks on that computer and approve it there (Settings > Account); Mobile then asks you to check the code.`, phone: false };
   }
 
-  return { create, mount, showCode, localMemo, status, seen, older, ownNote, cannotSend, fleetNote, START_OVER, HOME_SCREEN };
+  return { create, inTurnAcrossTabs, NEW_KEYS, mount, showCode, localMemo, status, seen, older, ownNote, cannotSend, fleetNote, START_OVER, OTHER_KEY_LOST, HOME_SCREEN };
 });

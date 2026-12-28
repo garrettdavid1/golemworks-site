@@ -15,10 +15,31 @@
   <main class="text">
     <h1>golemd, the background service</h1>
     <p class="lede">What keeps golems running, and how to start and stop it.</p>
-<p>golemd is the background program that keeps your golems running. Closing the Golemworks window does not stop it or your golems.</p>
+<p>golemd is the background program that keeps your golems running. Closing the Golemworks window does not stop it or your golems. Stop Golemworks does.</p>
 <h2>Start</h2>
 <p>Open Golemworks. It starts golemd if it is not running. To have golemd start when you log in, so golems come back after a reboot, run <code>gw autostart on</code>. Turn that off with <code>gw autostart off</code>.</p>
 <h2>Stop</h2>
+<p>In the app, open Settings &gt; golemd and press &quot;Stop Golemworks&quot;. It shows what each golem is doing, then offers:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Button</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep golems running</td>
+<td>golemd stops and the app closes. Golems go on working, but you can't see or message them until you open Golemworks</td>
+</tr>
+<tr>
+<td>Stop golems too</td>
+<td>Everything stops now, also in the middle of a step. Golems resume when you open Golemworks</td>
+</tr>
+</tbody>
+</table></div>
+<p>Golemworks asks once more before it stops. Until you open it again, no routine runs and Mobile can't reach this computer. &quot;Keep golems running&quot; is there only when every golem can run without golemd. While a restart or an update runs, Golemworks refuses to stop: try again once it is done.</p>
+<p>The button works in the Golemworks app only, on Windows. On a Mac, quit the app, then run one of these in Terminal. Settings shows both with a Copy button.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -38,6 +59,7 @@
 </tbody>
 </table></div>
 <p>Check with <code>gw status</code>.</p>
+<p>To turn the button off, set <code>&quot;stop&quot;: { &quot;button&quot;: false }</code> in config.json and restart golemd.</p>
 <p>Golemd stays stopped until you open Golemworks or run a <code>gw</code> command in your own terminal. A golem that is still running does not start it: its <code>gw</code> commands end with a message saying Golemworks was stopped on purpose.</p>
 <p>When a golem resumes or moves to another account, it gets one message listing the <code>gw slot run</code> jobs its old session had: which are gone, with their commands, and which still run. It names up to 10 and counts the rest. Golemworks never restarts them; the golem queues again what it still needs. Values a command sets in its environment are hidden.</p>
 <p>When a golem resumes and the <code>slots.endOnResume</code> setting is on (it ships off), golemd ends any test run its old session left going, so the run no longer holds a heavy slot or blocks a new one, and tells the golem which runs it ended so it reruns only those.</p>

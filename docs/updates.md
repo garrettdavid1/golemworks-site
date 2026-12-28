@@ -4,6 +4,8 @@
 
 Your version is shown at the bottom of the Help menu, in the sidebar, as "Version 0.1.0-62ff772". "Update available" shows under it when Golemworks has found a newer one it can install. With "Update automatically" off, it only looks when you press "Check now". Click it to open Settings > golemd, which shows the same version with its date and the controls below. `gw update` in a terminal shows it too.
 
+If Golemworks runs from a git checkout, it also checks that the packages it uses are the ones its version needs. When some are not, Settings > golemd shows a Packages line that names them, and so does `gw update`. Golemworks keeps working on the installed ones, but a security fix in a newer one is not in use yet. An installed app always has the right packages, because they come with it.
+
 To tell whether two computers run the same build, compare the whole version: the letters and digits after the dash change with every build.
 
 | Control | What it does |
@@ -16,6 +18,8 @@ A new Windows version reaches the hub once each change passes its tests, usually
 After each update, Golemworks checks that the app window you have open can still act as you: send in Chat, answer questions, close tasks. If it can't, Waiting on you shows "Your Golemworks window cannot act as you", on your phone too. The window restarts by itself when you come back to it; if the item stays, close the app and open it again. To check by hand, run `gw operator-check`: it says pass, or what failed.
 
 An installed copy also deletes the admin-only entries of What's new from the older versions it keeps for going back, ten minutes after it starts. It does nothing of the kind on a Mac yet. To turn it off, set `update.stripAdminEntries` to false in Golemworks' `config.json`; it applies at the next such check, with no restart.
+
+On a Mac, Golemworks keeps the Claude Code version your running golems started with, so an update does not delete it under them. This is meant to keep their access to your Documents folder. An older version kept this way takes about 300 MB and goes within about an hour of its last golem ending. To turn it off, use "Keep the Claude Code your golems run (Mac)" in Settings > golemd, or run `gw settings keep-running-claude off`.
 
 See "Phone".
 

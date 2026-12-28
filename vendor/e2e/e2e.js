@@ -607,6 +607,31 @@
     return sid;
   }
 
+  const isWord = (value) => typeof value === "string" && value !== "";
+  const isSameKey = (one, other) => one instanceof Uint8Array && other instanceof Uint8Array && one.length === other.length && sodium.memcmp(one, other);
+
+  /** The saved account ids that hold for these keys: a word, saved beside this same key. Anything else counts as not known. */
+  function idsOfSameKeys(saved, accountKeys) {
+    const ids = typeof saved?.accountIds === "object" && saved.accountIds ? saved.accountIds : {};
+    const known = Object.keys(accountKeys).filter((epoch) => isWord(ids[epoch]) && isSameKey(saved.accountKeys?.[epoch], accountKeys[epoch]));
+    return Object.fromEntries(known.map((epoch) => [epoch, ids[epoch]]));
+  }
+
+  function checkNewIds(newIds, accountKeys) {
+    for (const [epoch, accountId] of Object.entries(newIds)) {
+      text(accountId, "account id");
+      if (!Object.hasOwn(accountKeys, epoch)) throw new E2EError("unknown-epoch", `no account key for epoch ${epoch} to go with its account id`);
+    }
+  }
+
+  /** The saved ids that still hold, with the new ones added. A key belongs to one account, so another id for the same key is refused. */
+  function withNewIds(saved, accountKeys, newIds) {
+    const known = idsOfSameKeys(saved, accountKeys);
+    const moved = Object.keys(newIds).find((epoch) => known[epoch] && known[epoch] !== newIds[epoch]);
+    if (moved) throw new E2EError("other-account", `the account key for epoch ${moved} is saved as another account's`);
+    return { ...known, ...newIds };
+  }
+
   /** Phone: the keys in IndexedDB on the app's origin, as raw bytes (never sent anywhere). */
   function phoneKeyStore({ indexedDB = globalThis.indexedDB, name = "golemworks-e2e" } = {}) {
     if (!indexedDB) throw new E2EError("no-indexeddb", "IndexedDB is not available here");
@@ -632,16 +657,49 @@
         db.close();
       }
     };
+    // Read and written in one transaction, so no other tab saves in between; next() returns nothing to leave the record as it is.
+    const change = async (next) => {
+      let refusal = null;
+      await run("readwrite", (store) => {
+        const reading = store.get("current");
+        reading.onsuccess = () => {
+          try {
+            const record = next(reading.result);
+            if (record) store.put(record, "current");
+          } catch (error) {
+            refusal = error;
+          }
+        };
+        return reading;
+      });
+      if (refusal) throw refusal;
+    };
     return {
+      /** The keys, with accountIds: { [epoch]: the account that key belongs to }, where known. */
       async load() {
         need();
         const saved = await run("readonly", (store) => store.get("current"));
-        return saved ? checkKeys(saved) : null;
+        if (!saved) return null;
+        const keys = checkKeys(saved);
+        return { ...keys, accountIds: idsOfSameKeys(saved, keys.accountKeys) };
       },
-      async save(keys) {
+      /** newIds: { [epoch]: account id } for keys this save adds or names. A key already saved keeps its id; keys.accountIds is not read. */
+      async save(keys, newIds = {}) {
         need();
         const { device, accountKeys } = checkKeys(keys);
-        await run("readwrite", (store) => store.put({ v: VERSION, device, accountKeys }, "current"));
+        checkNewIds(newIds, accountKeys);
+        await change((saved) => ({ v: VERSION, device, accountKeys, accountIds: withNewIds(saved, accountKeys, newIds) }));
+      },
+      /** Names the account of a key already saved, and touches no other key; false when this exact key is no longer the one saved. */
+      async nameKey(epoch, key, accountId) {
+        need();
+        text(accountId, "account id");
+        let named = false;
+        await change((saved) => {
+          named = isSameKey(saved?.accountKeys?.[epoch], key);
+          return named && { ...saved, accountIds: withNewIds(saved, saved.accountKeys, { [epoch]: accountId }) };
+        });
+        return named;
       },
     };
   }

@@ -50,6 +50,8 @@ Do this on the first day, so a lost phone does not lock you out.
 
 A new device may also need approval before it can show your golems. Approve it from a device you already use, and check that both show the same code. See "Phone". If Golemworks is already on that phone's Home Screen, open it there instead of in the browser. Otherwise Fleet says "This device is not approved yet": press "Ask for approval".
 
+A browser works with one Golemworks account. If you open a second one in it, it says "This browser is set up for another Golemworks account. Open this account in a different browser." The link you opened is not used up, so it still works in the other browser.
+
 ## Signing in on the computer
 
 The desktop app opens only once it is signed in to your account. Until then it shows "Sign in to Golemworks" and nothing else: no Board, Chat, golems or Settings.

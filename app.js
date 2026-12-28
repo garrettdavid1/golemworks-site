@@ -298,8 +298,15 @@
   const golemMeta = (g) => metaLine([g.workshop, g.workspace, g.flow, g.model === "default" ? "model default" : g.model, g.effort && `effort ${g.effort}`], g.account);
 
   // Sealed records from keyed workshops (public/sealed.js): opened here with this device's keys, never by the hub.
-  const sealed = typeof GolemworksSealed !== "undefined" && typeof GolemworksE2E !== "undefined" ? GolemworksSealed.create({ E: GolemworksE2E, loadKeys: () => GolemworksE2E.phoneKeyStore().load(), storage: localStorage }) : null;
+  const sealed = typeof GolemworksSealed !== "undefined" && typeof GolemworksE2E !== "undefined" ? GolemworksSealed.create({ E: GolemworksE2E, loadKeys: () => GolemworksE2E.phoneKeyStore().load(), nameKey: nameKeyFromSummary, storage: localStorage }) : null;
   const opened = (what, ...args) => (sealed ? sealed[what](...args) : args.at(-1));
+
+  /** Saves which account a key belongs to, once a computer's summary for that account opened with it. A key this phone already sends with in one account is not given to another. */
+  async function nameKeyFromSummary(keys, epoch, accountId) {
+    const sendsIn = actsMemo().get("account");
+    if (sendsIn && sendsIn !== accountId) return;
+    await KeyAccount.nameFromSummary(GolemworksE2E.phoneKeyStore(), keys, epoch, accountId);
+  }
 
   // Send a request's form (public/requests.js); it keeps what was typed across re-renders.
   const requestForm = typeof RequestForm !== "undefined" ? RequestForm.create({ h, api: (...args) => api(...args), desktop: DESKTOP, build: document.querySelector('meta[name="golemworks-build"]')?.content || "dev", lastScreen: () => (DESKTOP_REPORT ? "report" : DESKTOP ? null : lastScreen), rerender: () => render(), relist: () => showRequests(), operator: () => Boolean(me?.operator), pager: ListPager }) : null;
@@ -308,9 +315,10 @@
   const zoneName = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "";
   const timeZone = () => encodeURIComponent(zoneName());
 
-  async function api(method, path, body) {
+  async function api(method, path, body, { signal } = {}) {
     const response = await fetch(HUB + path, {
       method,
+      signal,
       credentials: CREDENTIALS,
       headers: body !== undefined ? { "Content-Type": "application/json" } : {},
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -448,7 +456,7 @@
     // Without them nothing here can tell whether encryption is on.
     if (typeof Acts === "undefined" || typeof GolemworksE2E === "undefined") throw new Error("Mobile did not load completely, so it can't send. Reload it");
     noteEncryption();
-    actsMade ||= GolemworksE2E.init().then((E) => Acts.create({ E, store: E.phoneKeyStore(), account: () => api("GET", "/api/devices"), shown: accountShown, memo: actsMemo() }));
+    actsMade ||= GolemworksE2E.init().then((E) => Acts.create({ E, store: E.phoneKeyStore(), account: () => api("GET", "/api/devices"), shown: accountShown, newKeys: () => Enroll.localMemo(localStorage).get(Enroll.NEW_KEYS), memo: actsMemo() }));
     // Null only in an account with encryption off; with it on a send seals or fails, never goes plain.
     const acts = await (await actsMade).sealing().catch((error) => {
       throw error.code === "no-key" ? cannotSend() : error;
@@ -468,6 +476,14 @@
     const state = feed?.encryption?.state || "off";
     if (state !== "off") return true;
     return Boolean(feed?.workshops?.some((w) => sealedWorkshop(w.id)));
+  }
+
+  /** Each step of this phone's enrollment: what depends on it is drawn again. */
+  function enrollmentStep(view) {
+    noteEncryption();
+    if (view.otherAccount && toastNode.textContent === ACCOUNT_READY) toastNode.hidden = true;
+    const emptyFleet = screen === "fleet" && feed && !overlordRows().length;
+    if (emptyFleet || (screen === "start" && view.otherAccount)) quietRender();
   }
 
   /** The account id this phone's devices list says is encrypted, or null. */
@@ -1735,7 +1751,7 @@
   function approvalButton(note) {
     const primary = (label, onclick, busy) => h("button", { type: "button", class: "small primary", busy, onclick }, label);
     if (note.setUp) return primary("Set up this computer", () => (location.hash = "#start"));
-    if (note.browser) return null;
+    if (note.browser || note.otherAccount) return null;
     if (note.ask) return primary("Ask for approval", () => enroll.ask(), "Asking…");
     return primary("Show the request", () => enroll.reopen());
   }
@@ -1748,8 +1764,14 @@
       h("p", {}, note.text),
       button ? h("div", { class: "row" }, [button]) : null,
     ]);
-    if (note.browser || onHomeScreen()) return [card];
+    if (note.browser || note.otherAccount || onHomeScreen()) return [card];
     return [card, h("div", { class: "panel stack" }, [h("div", { class: "note" }, Enroll.HOME_SCREEN)])];
+  }
+
+  /** In place of a page that would set this account up in a browser that holds only another account's key: what to do instead, or null. */
+  function setUpElsewhere() {
+    const view = enroll?.view();
+    return view?.otherAccount ? h("div", { class: "cards" }, notApproved(Enroll.ownNote(view))) : null;
   }
 
   /** The Overlords group with none to show: a computer not approved yet says what is left and where, with a way back to this phone's step; else the Overlord, always on, is starting. */
@@ -1818,6 +1840,7 @@
     const bar = h("div", { class: "filters" }, [select("Workshop", "workshop", feed.workshops.map((w) => [w.id, w.name])), select("Workspace", "workspace", workspaces.map((s) => [s, s]))]);
     // A refunded license pairs nothing, so its Fleet offers no setup.
     if (!feed.workshops.length && downloads?.refunded) return h("div", { class: "empty" }, [h("strong", {}, "No computer"), "This license was refunded, so it pairs no computer."]);
+    if (!feed.workshops.length && setUpElsewhere()) return setUpElsewhere();
     if (!feed.workshops.length) return h("div", { class: "empty" }, [h("strong", {}, "No computer yet"),"Install Golemworks on a computer and pair it, then its golems show here.", h("div", {}, h("button", { type: "button", class: "primary", "data-start-link": "", onclick: () => (location.hash = "#start") }, "Set up your computer"))]);
     // The overlords lead, in rank order and whatever the filters, each with what it asks the operator and the controls on its card.
     const rows = overlordRows();
@@ -4511,6 +4534,7 @@
   /** Set up your computer (#start, public/get-started.js): from a new account to a paired, approved computer. */
   function startView() {
     if (!listsLoaded) return loading();
+    if (setUpElsewhere()) return setUpElsewhere();
     const live = pairing && Date.parse(pairing.expiresAt) > Date.now() ? pairing : null;
     return GetStarted.view({
       h,
@@ -5548,13 +5572,30 @@
     return "Browser";
   }
 
+  const ACCOUNT_READY = "Your account is ready. Next, set up your computer.";
+
+  /** Whether a sign-up or invite link is for another account than the one this browser is set up for (KeyAccount.isLinkForAnother). invite: whose it is, from the hub's answer to the press. */
+  async function linkForAnother(grant, invite) {
+    if (DESKTOP || !(grant?.invite || grant?.signup)) return false;
+    const link = grant.signup ? { isNew: true } : invite || {};
+    const signedInAs = me?.signedIn ? me.account : null;
+    if (KeyAccount.isLinkForAnother(link, { keys: null, signedInAs })) return true;
+    if (typeof GolemworksE2E === "undefined") return false;
+    const keys = await (await GolemworksE2E.init()).phoneKeyStore().load();
+    return KeyAccount.isLinkForAnother(link, { keys, signedInAs });
+  }
+
   async function registerPasskey(grant = null) {
     const turn = passkeyTurnStart();
     let made = false;
     try {
       // A signed-in phone adding a passkey confirms with Face ID first; an invite or the setup link needs no session.
       const ask = () => api("POST", "/api/auth/register/options", { ...grant, name: deviceName(), zone: zoneName() });
-      const { options, challengeId } = await (grant ? ask() : withFaceId(ask));
+      const { options, challengeId, invite } = await (grant ? ask() : withFaceId(ask));
+      if (await linkForAnother(grant, invite)) {
+        passkeyTurnEnd(turn);
+        return otherAccountView();
+      }
       passkeyStep(turn, `Waiting for ${CHECK}…`, false);
       const response = await SimpleWebAuthnBrowser.startRegistration({ optionsJSON: options });
       passkeyStep(turn, "Saving the passkey…", true);
@@ -5569,7 +5610,8 @@
         const signedUp = Boolean(grant.signup || verified?.signedUp);
         history.replaceState(null, "", `${location.pathname}${location.search}${signedUp && !DESKTOP ? "#start" : "#fleet"}`);
         await start();
-        return toast(signedUp ? "Your account is ready. Next, set up your computer." : "Passkey added.");
+        if (signedUp && enroll?.view()?.otherAccount) return;
+        return toast(signedUp ? ACCOUNT_READY : "Passkey added.");
       }
       toast("Passkey added.");
       // This device's notifications go with the passkey it signs in with now, not the one that may be removed next.
@@ -5711,12 +5753,17 @@
 
   const passkeyWaiting = () => h("p", { class: "note signin-waiting", role: "status", hidden: true }, `Waiting for ${CHECK}…`);
 
-  /** Before a link is used in a browser with a signed-in account: what continuing could cost, and how to avoid it. */
-  const signedInHere = () => h("div", { class: "signed-in-here", id: "signed-in-here" }, [
-    h("p", { class: "signed-in-here-title" }, "This browser is already signed in to a Golemworks account"),
-    h("p", {}, "If you continue, this device could lose its approval for that account."),
-    h("p", {}, "To avoid this, open the link in a different browser or on another device. Opening this page didn't use up the link."),
-  ]);
+  /** In place of the sign-in card for a link that is for another account than this browser's: nothing to press, and the link stays unused. */
+  function otherAccountView() {
+    main.replaceChildren(h("div", { class: "signin" }, [
+      h("img", { src: "/icons/icon-192.png", alt: "" }),
+      h("h2", {}, "Golemworks"),
+      h("div", { class: "other-account", id: "other-account", role: "alert" }, [
+        h("p", { class: "other-account-title" }, KeyAccount.OTHER_ACCOUNT.title),
+        h("p", {}, KeyAccount.OTHER_ACCOUNT.text),
+      ]),
+    ]));
+  }
 
   function signInView() {
     if (typeof Tour !== "undefined") Tour.stop();
@@ -5743,7 +5790,6 @@
         : grant ? "Set up this device: it saves a passkey that signs you in from now on." : "See your golems, and what they need from you.")),
       grant?.signup ? h("p", { class: "note", id: "operator-sees" }, OPERATOR_SEES) : null,
       handoff && !grant ? h("p", { class: "note", id: "handoff-waiting" }, "The Golemworks app on this computer is waiting: sign in here, then sign it in.") : null,
-      (grant?.invite || grant?.signup) && me?.signedIn && !DESKTOP ? signedInHere() : null,
       button,
       grant?.invite && !DESKTOP && forDevice() ? h("p", { class: "note", id: "already-here" }, "Is Golemworks on your Home Screen already? You don't need this link: open it there. To add a computer, press Add a computer there.") : null,
       // A Mac's app has no passkey of its own (golemworks sign-in-gate.js): Add this computer would wait on Touch ID forever there (G-1469), so Sign in with your browser is its way in.
@@ -5753,6 +5799,9 @@
       DESKTOP && !grant && !MAC ? h("p", { class: "note" }, `No passkey on this computer yet? Add this computer: ${CHECK} makes one here, and Mobile approves it.`) : null,
       siteHomeLink(grant) ? h("p", { class: "note new-here" }, ["New here? ", h("a", { href: "/" }, "See what Golemworks does")]) : null,
     ]));
+    // An invite waits for the press: the hub counts each dead link it is asked about as a failed sign-in.
+    if (grant && typeof GolemworksE2E !== "undefined") void GolemworksE2E.init().catch(() => {});
+    if (grant?.signup) linkForAnother(grant).then((other) => other && button.isConnected && otherAccountView(), () => {});
   }
 
   /** A sign-up or invite link opened in a computer's browser: its QR code and text for the phone, and no passkey made here. */
@@ -6782,7 +6831,7 @@
     tabs.hidden = DESKTOP;
     route();
     // This phone's encryption keys (public/enroll.js); the desktop's Account view enrolls nothing.
-    if (!DESKTOP && typeof Enroll !== "undefined") enroll ||= Enroll.mount({ homeScreen: onHomeScreen, api, h, showSheet, closeSheet, withFaceId, toast, skip: () => Boolean(me?.strict), onReset: () => taskReader?.reset(myAccount()), onView: () => (noteEncryption(), screen === "fleet" && feed && !overlordRows().length && quietRender()) });
+    if (!DESKTOP && typeof Enroll !== "undefined") enroll ||= Enroll.mount({ homeScreen: onHomeScreen, api, h, showSheet, closeSheet, withFaceId, toast, skip: () => Boolean(me?.strict), onReset: () => taskReader?.reset(myAccount()), onView: enrollmentStep });
     enroll?.refresh();
     if (!DESKTOP) syncPush().then(() => screen === "overlords" && render());
     listen();

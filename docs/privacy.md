@@ -30,6 +30,8 @@ If someone else runs your hub and sent you a sign-up link, they see counts and t
 
 You approve each new computer or phone from a device that is already approved. Both screens show a 12-character code. Choose "They match" only if they are the same.
 
+An approval counts only in the account it was given in. A phone approved before this check was added learns its account the first time it shows a computer of that account. Until then, and for as long as the account has no computer, it can still approve other devices, but it can't check that they belong to the same account. Approve only a device you have in front of you.
+
 See "Phone".
 
 Once this computer is approved, it encrypts what your phone reads, so the hub stores it without being able to read it. The hub can still tell that your computer is connected and when it sends. Tasks are encrypted when your account requires encryption.

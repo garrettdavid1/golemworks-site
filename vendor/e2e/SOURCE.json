@@ -1,7 +1,7 @@
 {
-  "commit": "f2e6d180fb13b6094a3c1b08d1fcbfc91bb56cd6",
+  "commit": "ebc1ddaf8ef2e507726370ef439a41ebe8a4af84",
   "branch": "HEAD",
-  "copiedAt": "2026-12-26T19:27:43.367Z",
+  "copiedAt": "2026-12-27T23:04:49.319Z",
   "libsodium": "0.8.4",
   "libsodiumWrappers": "0.8.4",
   "scripts": [

@@ -143,7 +143,7 @@
   }
 
   /** E: GolemworksE2E; loadKeys: async () => keys or null; storage: localStorage, keeping each record's newest seq so an older copy is caught after a reload. */
-  function create({ E, loadKeys, storage = null, now = () => Date.now() }) {
+  function create({ E, loadKeys, nameKey = null, storage = null, now = () => Date.now() }) {
     let seen = {};
     try {
       seen = JSON.parse(storage?.getItem(SEEN) || "{}") || {};
@@ -221,6 +221,8 @@
             if (keyError) throw keyError;
             summary = open(held, view.accountId, w.id, "summary", "current", w.sealed.summary);
             markSealed(w.id);
+            // A key whose account could not be saved is tried again with the next summary; what opened is shown either way.
+            await nameKey?.(held, w.sealed.summary.epoch, view.accountId).catch(() => {});
           } catch (error) {
             problem = why(error);
           }
