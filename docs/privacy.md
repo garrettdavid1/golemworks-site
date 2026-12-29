@@ -30,7 +30,9 @@ If someone else runs your hub and sent you a sign-up link, they see counts and t
 
 You approve each new computer or phone from a device that is already approved. Both screens show a 12-character code. Choose "They match" only if they are the same.
 
-An approval counts only in the account it was given in. A phone approved before this check was added learns its account the first time it shows a computer of that account. Until then, and for as long as the account has no computer, it can still approve other devices, but it can't check that they belong to the same account. Approve only a device you have in front of you.
+An approval counts only in the account it was given in. A phone approved before this check was added learns its account the first time it shows a computer of that account. Until then, pressing "Start" on a request makes a new key first, and the new device gets that one. This may ask for Face ID, and it first names any device that must be approved again after. Safari can't pass its key to Golemworks on the same phone's Home Screen until then: open Golemworks on your computer, wait until your golems show in Safari, then press "Start" again. Approve only a device you have in front of you.
+
+When you remove a device, your other devices get a new key, but only those that prove they hold the current one. A hub that never had your key can't make that proof, so it can't add a device of its own and get the new one. Stopping a request that was already sent the key, with "Cancel" or "They don't match", makes a new key too, so it may ask for Face ID.
 
 See "Phone".
 

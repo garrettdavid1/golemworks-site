@@ -90,6 +90,8 @@ If you still have another approved device:
 
 If another of your devices uses the same passkey, for example through a password manager, it is signed out too. Sign in there with another passkey. If it has none, press "Invite a device" under Settings > Account, choose "Phone or tablet" and open the link on it.
 
+"Remove" may first name a device that must be approved again after this. That is a computer on an older Golemworks, or a phone that has not opened Mobile since the update. To avoid it, press "Cancel", update the computer or open Mobile on that phone, then press "Remove" again. If the lost phone can still open your account, remove it at once instead: the computer asks for approval again by itself, and the phone shows "Ask for approval".
+
 If your new phone uses the same passkey as the lost one, the lost phone has no line of its own. Sign in with another passkey and remove the shared one under "Passkeys". If you have no other phone or tablet that can approve this one, follow the steps for your only approved device below.
 
 If you keep the passkey, the lost phone can still sign in, start your account over and remove your passkeys. The passkey you signed in with on this device, and the last one on your account, always stay. To remove the one you signed in with, sign in with another passkey and remove it there. If you have no other passkey, take the lost phone off your password manager, then contact Golemworks at support@golemworks.app.

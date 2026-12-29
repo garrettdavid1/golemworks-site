@@ -22,7 +22,7 @@
 <li><strong>Terminal:</strong> <code>gw settings &lt;switch&gt; off</code> turns it off and <code>gw settings &lt;switch&gt; on</code> turns it back on. <code>gw settings automatic</code> lists every switch with its state.</li>
 </ul>
 <p>A change applies at once, except where the table says it takes effect when golemd next starts (<code>gw restart</code>).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, <code>output-mask</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, <code>pages-account</code>, <code>browser-account</code> and <code>golem-keys</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, and <code>repo-nightly</code>, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
+You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, <code>output-mask</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, <code>pages-account</code>, <code>browser-account</code> and <code>golem-keys</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, <code>repo-nightly</code>, which runs commands by itself at night, and <code>package-install</code>, which installs packages by itself. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
 <h2>Switches in Settings</h2>
 <div class="table"><table>
 <thead>
@@ -417,6 +417,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <td>Installs a new build and restarts golemd when no golem is busy; checks every 10 minutes.</td>
 <td>golemd</td>
 <td>On on Windows</td>
+</tr>
+<tr>
+<td><code>package-install</code></td>
+<td>Installs packages beside the ones in use, then restarts golemd onto them when no golem is busy. Off, older packages wait for Install and restart.</td>
+<td>golemd</td>
+<td>Off</td>
 </tr>
 <tr>
 <td><code>resume-on-start</code></td>

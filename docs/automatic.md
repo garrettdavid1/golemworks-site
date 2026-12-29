@@ -8,7 +8,7 @@ Each thing below has one switch. Use whichever is closer:
 - **Terminal:** `gw settings <switch> off` turns it off and `gw settings <switch> on` turns it back on. `gw settings automatic` lists every switch with its state.
 
 A change applies at once, except where the table says it takes effect when golemd next starts (`gw restart`).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (`golem-marker`, `merge-head-check`, `post-merge-watch`, `output-mask`, the seven guards, `ask-guard` to `env-guard`, `pages-account`, `browser-account` and `golem-keys`), the two that decide how golems' PRs are graded (`pr-quality-judge`, `pr-quality-background`), `stats`, which measures golems' work, `hub-machine-hours`, which sends this computer's figures off it, and `repo-nightly`, which runs commands by itself at night. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, `auto-update` is switched in Settings > Account (with Windows Hello or Touch ID) or in Mobile.
+You or the Overlord flip these switches. Only you flip the switches that guard golems (`golem-marker`, `merge-head-check`, `post-merge-watch`, `output-mask`, the seven guards, `ask-guard` to `env-guard`, `pages-account`, `browser-account` and `golem-keys`), the two that decide how golems' PRs are graded (`pr-quality-judge`, `pr-quality-background`), `stats`, which measures golems' work, `hub-machine-hours`, which sends this computer's figures off it, `repo-nightly`, which runs commands by itself at night, and `package-install`, which installs packages by itself. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, `auto-update` is switched in Settings > Account (with Windows Hello or Touch ID) or in Mobile.
 
 ## Switches in Settings
 
@@ -78,6 +78,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 | `stop-runaways` | Stops a process a golem started that keeps a CPU core busy for minutes with no output. Takes effect when golemd next starts. | golemd | On |
 | `content-packs` | Downloads newer flows, skills and the Overlord's charter from the hub, 30 seconds after start and every 6 hours. Takes effect when golemd next starts. | golemd | On in an installed app |
 | `auto-update` | Installs a new build and restarts golemd when no golem is busy; checks every 10 minutes. | golemd | On on Windows |
+| `package-install` | Installs packages beside the ones in use, then restarts golemd onto them when no golem is busy. Off, older packages wait for Install and restart. | golemd | Off |
 | `resume-on-start` | Resumes the golems, shells and watches that were open when golemd stopped. Takes effect when golemd next starts. | golemd | On |
 
 ## Switches kept somewhere else

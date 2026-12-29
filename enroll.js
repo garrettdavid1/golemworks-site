@@ -16,6 +16,7 @@
   const ANSWER_MS = 10000;
   // The memo entry for keys this device made and the hub has not confirmed yet: { [epoch]: { accountId, from: this device's public key, to: { [device id]: public key } once it was sent } }.
   const NEW_KEYS = "newKeys";
+  const OLDER_HUB = "this hub is older than this page and can't take a new key: it is made once the hub is updated";
   const NO_NEW_KEY = "the hub names a different account than this device's key belongs to; no new key was made";
 
   /** Runs one step at a time in this page, in the order asked. */
@@ -196,7 +197,8 @@
       own = mine();
       if (own?.state === "active" && isThisPage(own) && own.rotation) await takeRotation(own.rotation);
       // A device left and no phone has made the next epoch yet: this one does (any phone that holds the key).
-      if (mine()?.state === "active" && isThisPage(mine()) && state.rotationDue && newestKey()) await rotate();
+      if (mine()?.state === "active" && isThisPage(mine()) && state.rotationDue && newestKey() && hubKeepsProofs()) await rotate();
+      await proveSelf();
       return view();
     }
 
@@ -212,17 +214,49 @@
       state = await api("POST", "/api/devices/rotated", { sealed: b64(E.sealAccountKey(adk, keys.device.publicKey, { epoch })), epoch });
     }
 
-    /** Makes the next account key after a device left and sends it, boxed, to every device that is still listed. The removed device gets nothing. */
-    async function rotate() {
+    /** A proof under this key that a public key belongs to a device holding it. The hub has no key, so it can make none. */
+    const holderProof = ({ epoch, key }, publicKey) => E.holderProof(key, { accountId: state.accountId, epoch, publicKey });
+
+    /** Whether the hub's list proves that a device holds this phone's newest key: only then does it get the next one. */
+    function isProven(device) {
+      const newest = newestKey();
+      if (!newest) return false;
+      try {
+        return E.isHolderProof(newest.key, device.holder, { accountId: state.accountId, epoch: newest.epoch, publicKey: raw(device.publicKey) });
+      } catch {
+        // A public key that is none cannot be proven.
+        return false;
+      }
+    }
+
+    /** Whether the hub keeps proofs: one from before them lists none, not even an empty one. */
+    const hubKeepsProofs = () => Boolean(mine() && "holder" in mine());
+
+    /** Proves this phone to the account's other phones, once per key: one approved before proofs were kept has none. */
+    async function proveSelf() {
+      const own = mine();
+      const newest = newestKey();
+      const holdsIt = own?.state === "active" && isThisPage(own) && newest && own.sealed?.epoch === newest.epoch;
+      if (!holdsIt || !hubKeepsProofs() || isProven(own)) return;
+      state = await api("POST", "/api/devices/holder", { proof: holderProof(newest, keys.device.publicKey) });
+    }
+
+    /** Makes the next account key and sends it, boxed, to every listed device that proved it holds the one before. The others lose their approval: the hub could have added them itself. isFirstNamed: the key is new for this account, so it names it. */
+    async function rotate({ isFirstNamed = false } = {}) {
       const previous = newestKey();
       if (!previous) throw new Error(NO_NEW_KEY);
+      // Without proofs every device would be left out, and that hub takes no such key.
+      if (!hubKeepsProofs()) throw new Error(OLDER_HUB);
       // The new key is only as sure of its account as the one before it: the hub's word alone names none.
-      const named = KeyAccount.isNamedFor(keys, previous.epoch, state.accountId);
+      const named = isFirstNamed || KeyAccount.isNamedFor(keys, previous.epoch, state.accountId);
       const epoch = (state.epoch || 0) + 1;
       refuseEpochInUse(epoch);
       await letGoAbove(epoch);
 
-      const remaining = others().filter((d) => d.state === "active");
+      const listed = approvedOthers();
+      refuseNewerHolder(listed, previous.epoch);
+      const remaining = listed.filter(isProven);
+      const leftOut = listed.filter((d) => !remaining.includes(d)).map((d) => d.id);
       const unansweredKey = keyToSendAgain(epoch, remaining);
       const newKey = unansweredKey || E.newAccountKey();
       const boxes = boxesFor(remaining, newKey, epoch);
@@ -230,7 +264,8 @@
       noteMade(epoch, publicKeysById(remaining));
 
       try {
-        state = await api("POST", "/api/devices/rotate", { epoch, sealed: b64(E.sealAccountKey(newKey, keys.device.publicKey, { epoch })), boxes });
+        const holder = holderProof({ epoch, key: newKey }, keys.device.publicKey);
+        state = await api("POST", "/api/devices/rotate", { epoch, sealed: b64(E.sealAccountKey(newKey, keys.device.publicKey, { epoch })), holder, boxes, leftOut });
         dropNote(epoch);
       } catch (error) {
         const holdsNextKey = await settleNextKey(epoch);
@@ -242,6 +277,12 @@
     function refuseEpochInUse(epoch) {
       const isInUse = Object.keys(inUse().accountKeys).some((heldEpoch) => Number(heldEpoch) >= epoch);
       if (isInUse) throw new Error(`the hub says the account key is epoch ${state.epoch}, but this device holds a newer one; use Settings > Account > Lost all your devices?`);
+    }
+
+    /** A device the hub lists with a newer key than this phone's: this phone is behind, and must not make the next one. */
+    function refuseNewerHolder(devices, newestEpoch) {
+      const device = devices.find((d) => (d.epoch || 0) > newestEpoch);
+      if (device) throw new Error(`"${device.name}" holds an account key this device does not have (epoch ${device.epoch}); open Mobile on another of your devices to finish, or use Settings > Account > Lost all your devices?`);
     }
 
     const publicKeysById = (devices) => Object.fromEntries(devices.map((d) => [d.id, d.publicKey]));
@@ -261,11 +302,11 @@
       const boxes = {};
       for (const device of devices) {
         const sharedEpochs = Object.keys(accountKeys).map(Number).filter((n) => n >= (device.epoch || 0) && n < epoch);
-        if (!sharedEpochs.length) throw new Error(`"${device.name}" holds an account key this device does not have (epoch ${device.epoch}); open Mobile on another of your devices to finish, or use Settings > Account > Lost all your devices?`);
         const proofUnder = (heldEpoch) => E.rotationProof(accountKeys[heldEpoch], { accountId: state.accountId, heldEpoch, epoch, from: keys.device.publicKey });
         boxes[device.id] = {
           boxed: b64(E.boxAccountKey(newKey, raw(device.publicKey), keys.device, { epoch })),
           proofs: Object.fromEntries(sharedEpochs.map((heldEpoch) => [heldEpoch, proofUnder(heldEpoch)])),
+          holder: holderProof({ epoch, key: newKey }, raw(device.publicKey)),
         };
       }
       return boxes;
@@ -291,6 +332,9 @@
     /** The id Remove takes for a device that is approved: its own, or while it asks again the record it keeps; else null. */
     const approvedId = (d) => (d.state === "active" ? d.id : d.replaces || null);
 
+    /** The other approved devices' records, with the one a phone keeps while it asks again: its other page still holds the key. */
+    const approvedOthers = () => others().map((d) => (d.state === "active" ? d : d.held && { ...d.held, name: d.name })).filter(Boolean);
+
     /** Remove a lost device (Face ID through send), then make the next epoch so it cannot read anything written after. passkey: the one it signs in with goes in the same request; the view's passkeyRemoved says whether it did. */
     async function remove(id, send = (request) => request(), { passkey = false } = {}) {
       const listed = () => others().some((d) => d.id === id || d.replaces === id);
@@ -305,6 +349,7 @@
       try {
         const after = await sync();
         if (after.otherAccount) throw new Error(NO_NEW_KEY);
+        if (state.rotationDue && !hubKeepsProofs()) throw new Error(OLDER_HUB);
         return { ...after, passkeyRemoved };
       } catch (error) {
         throw new Error(`The device was removed, but the new key that keeps it from reading what comes next is not made yet: ${error.message}`);
@@ -358,6 +403,9 @@
         // A new phone's code: the approver it pinned and its own key.
         code: pending && pinned(own) && memo.get("attempt")?.accountId ? E.safetyCode(raw(pinned(own)), keys.device.publicKey, memo.get("attempt").accountId) : null,
         waiting,
+        // The approved devices the next key would leave out, by name: they must be approved again after it.
+        unproven: holdsKey ? approvedOthers().filter((d) => !isProven(d)).map(({ id, name }) => ({ id, name })) : [],
+        startRenewsKey: needsNamedKey() && waiting.some((d) => d.state === "committed" && !d.mine),
         // The device to act on: one this phone took on first, else the first still waiting for a Start.
         next: waiting.find((d) => d.mineToConfirm) || waiting.find((d) => d.state === "committed") || null,
         // Settings' list: every device with the key, one asking again included; a phone that holds it may remove any other.
@@ -404,16 +452,29 @@
       return view();
     });
 
-    /** Takes a committed device on: remembers its commitment first, so a key it reveals later must match it. */
-    const take = (id) => turn(async () => {
+    /** Whether this phone's key is not proven to be this account's: it goes to no device then, on the hub's word alone. */
+    const needsNamedKey = () => !KeyAccount.isNamedFor(keys, newestKey()?.epoch, state.accountId);
+
+    /** Makes a key named for this account, for the device that waits. The passkey's own other page cannot: the hub does not list it as approved. */
+    async function renewForStart(device) {
+      if (device.mine) throw new Error("this page can't hand its key over yet: open Golemworks on your computer, wait until your golems show here, then tap Start again");
+      await rotate({ isFirstNamed: true });
+      if (needsNamedKey()) throw new Error("another key was made for this account just now: tap Start again");
+    }
+
+    /** Takes a committed device on: remembers its commitment first, so a key it reveals later must match it. send wraps the request (Face ID), for a Start that ends an approval. */
+    const take = (id, send = (request) => request()) => send(() => turn(async () => {
       await ownAccountKeys();
-      const device = actable().find((d) => d.id === id && d.state === "committed");
-      if (!device) throw new Error("that device is no longer waiting");
+      const waiting = () => actable().find((d) => d.id === id && d.state === "committed");
+      if (!waiting()) throw new Error("that device is no longer waiting");
+      if (needsNamedKey()) await renewForStart(waiting());
+      const device = waiting();
+      if (!device) throw new Error("that device must ask again: its request ended when this account's key was renewed");
       memo.set(`commitment:${id}`, device.commitment);
       // Its own passkey's request: the hub has no record of this page's key, so this page names it.
       state = await api("POST", `/api/devices/${encodeURIComponent(id)}/approve`, device.mine ? { publicKey: b64(keys.device.publicKey) } : undefined);
       return view();
-    });
+    }));
 
     /** The approver's They match: the account key, boxed from this phone's key to the device's. send wraps the request (Face ID). */
     async function confirm(id, send = (request) => request()) {
@@ -422,6 +483,8 @@
         if (!device) throw new Error("that device is not ready for the key");
         const { code, mismatch } = check(device);
         if (mismatch) throw new Error("its key does not match what it promised: tap They don't match");
+        // Started by a page from before, or the key changed since.
+        if (needsNamedKey()) throw new Error("this request can't get the key: tap They don't match, then ask again on the new device");
         return { device, code };
       };
       const compared = ready().code;
@@ -431,22 +494,24 @@
         // The code belongs to the two keys compared: either one changing since means nobody compared these.
         if (code !== compared) throw new Error("the safety code changed since it was shown: compare the new one");
         const { epoch, key } = newestKey();
-        const boxed = b64(E.boxAccountKey(key, raw(device.publicKey), keys.device, { epoch }));
-        state = await api("POST", `/api/devices/${encodeURIComponent(id)}/key`, { boxed, epoch });
+        const publicKey = raw(device.publicKey);
+        const boxed = b64(E.boxAccountKey(key, publicKey, keys.device, { epoch }));
+        state = await api("POST", `/api/devices/${encodeURIComponent(id)}/key`, { boxed, epoch, holder: holderProof({ epoch, key }, publicKey) });
       }));
       memo.delete(`commitment:${id}`);
       return view();
     }
 
-    /** They don't match, Not mine, or a new phone giving up: the waiting device is dropped. */
-    const reject = (id) => turn(async () => {
-      if (mine()?.id === id) memo.delete("attempt");
+    /** They don't match, Not mine, or a new phone giving up: the waiting device is dropped. Through send (Face ID) where the list says confirmCancel. */
+    const reject = (id, send = (request) => request()) => send(() => turn(async () => {
+      const isOwn = mine()?.id === id;
+      state = await api("DELETE", `/api/devices/${encodeURIComponent(id)}`);
+      if (isOwn) memo.delete("attempt");
       memo.delete(`commitment:${id}`);
       memo.delete(`approver:${id}`);
       memo.delete(`confirmed:${id}`);
-      state = await api("DELETE", `/api/devices/${encodeURIComponent(id)}`);
       return view();
-    });
+    }));
 
     return { sync, view, ask, confirmOwn, take, confirm, reject, remove, reset, keys: () => keys };
   }
@@ -562,6 +627,13 @@
     const button = (text, run, { primary = false, danger = false, done } = {}) => h("button", { type: "button", class: [primary && "primary", danger && "danger-fill"].filter(Boolean).join(" "), onclick: () => act(run, done) }, text);
     const title = (text) => h("h2", { id: "sheet-title", "data-enroll": true }, text);
 
+    /** Whether it takes Face ID is read at the tap: the sheet may be from before the request was sent the key. */
+    async function drop({ id }) {
+      const { mine, waiting = [] } = enrollment.view();
+      const isSentKey = [mine, ...waiting].some((d) => d?.id === id && d.confirmCancel);
+      return enrollment.reject(id, isSentKey ? withFaceId : undefined);
+    }
+
     function render(view) {
       if (!view.on) return quiet();
       const own = view.mine;
@@ -573,7 +645,7 @@
         return once("ask", [title("Approve this device"), h("p", {}, "Mobile here needs approval from another device where you already use Mobile. Ask, then open Mobile there."), homeScreen() ? null : h("p", { class: "note" }, HOME_SCREEN), row(h("button", { type: "button", onclick: closeSheet }, "Not now"), button("Ask for approval", () => enrollment.ask(), { primary: true }))].filter(Boolean));
       }
       if (own && PENDING.includes(own.state) && !view.handsOver) {
-        if (view.approverChanged) return once(`changed-${own.id}`, [title("Another device answered"), h("p", {}, "The answer came from a different device than the one you compared codes with. Nothing was taken."), row(button("Start over", () => enrollment.reject(own.id).then(() => enrollment.ask()), { danger: true }))]);
+        if (view.approverChanged) return once(`changed-${own.id}`, [title("Another device answered"), h("p", {}, "The answer came from a different device than the one you compared codes with. Nothing was taken."), row(button("Start over", () => drop(own).then(() => enrollment.ask()), { danger: true }))]);
         if (!view.code) return once(`wait-${own.id}`, [title("Waiting for your other device"), h("p", {}, "Open Mobile on another device you already use and tap Start there.")]);
         if (view.confirmed) return once(`sent-${own.id}`, [title("Waiting for your other device"), h("p", { class: "safety-code" }, showCode(view.code)), h("p", {}, "Tap They match in Mobile on your other device too.")]);
         return once(`code-${own.id}`, [
@@ -581,7 +653,7 @@
           h("p", {}, "Check the code matches on both screens."),
           h("p", { class: "safety-code" }, showCode(view.code)),
           h("p", {}, "Does Mobile on your other device show this same code?"),
-          row(button("They don't match", () => enrollment.reject(own.id), { danger: true }), button("They match", () => enrollment.confirmOwn(own.id, view.code), { primary: true })),
+          row(button("They don't match", () => drop(own), { danger: true }), button("They match", () => enrollment.confirmOwn(own.id, view.code), { primary: true })),
         ]);
       }
       if (own?.state === "active" && /^(code|sent)-/.test(shown)) {
@@ -596,13 +668,13 @@
       if (!device) return quiet();
       const what = device.kind === "workshop" ? `the computer "${device.name}"` : device.mine ? "Mobile on this device's Home Screen" : `a new device in Mobile ("${device.name}")`;
       if (device.state === "committed" && device.mine) {
-        return once(`take-${device.id}`, [title("Your Home Screen app asks for the key"), h("p", {}, "Mobile on this device's Home Screen asks for the key this Safari page holds. Start only if you just tapped Ask for approval there; it takes over from this page."), row(button("Not mine", () => enrollment.reject(device.id)), button("Start", () => enrollment.take(device.id), { primary: true }))]);
+        return once(`take-${device.id}`, [title("Your Home Screen app asks for the key"), h("p", {}, "Mobile on this device's Home Screen asks for the key this Safari page holds. Start only if you just tapped Ask for approval there; it takes over from this page."), row(button("Not mine", () => drop(device)), button("Start", () => enrollment.take(device.id), { primary: true }))]);
       }
       if (device.state === "committed") {
-        return once(`take-${device.id}`, [title("A new device asks to join"), h("p", {}, `${cap(what)} asks to join your account. Start only if you just added it.`), row(button("Not mine", () => enrollment.reject(device.id)), button("Start", () => enrollment.take(device.id), { primary: true }))]);
+        return once(`take-${device.id}`, [title("A new device asks to join"), h("p", {}, `${cap(what)} asks to join your account. Start only if you just added it.`), ...(view.startRenewsKey ? approveAgainWords(view.unproven).map((words) => h("p", {}, words)) : []), row(button("Not mine", () => drop(device)), button("Start", () => enrollment.take(device.id, view.startRenewsKey ? withFaceId : undefined), { primary: true }))]);
       }
       if (device.state === "revealed" && device.check?.mismatch) {
-        return once(`bad-${device.id}`, [title("This request changed: nothing was shared"), h("p", {}, "The device's code is not the one it promised, so nothing was sent. Start again from that device."), row(button("Drop it", () => enrollment.reject(device.id), { danger: true }))]);
+        return once(`bad-${device.id}`, [title("This request changed: nothing was shared"), h("p", {}, "The device's code is not the one it promised, so nothing was sent. Start again from that device."), row(button("Drop it", () => drop(device), { danger: true }))]);
       }
       if (device.state === "revealed") {
         const where = device.kind === "workshop" ? `Golemworks on "${device.name}"` : "Mobile on the new device";
@@ -611,16 +683,19 @@
           h("p", {}, "Check the code matches on both screens."),
           h("p", { class: "safety-code" }, showCode(device.check.code)),
           h("p", {}, `Does ${where} show this same code? Then click They match there too: both screens must say so.`),
-          row(button("They don't match", () => enrollment.reject(device.id), { danger: true }), button("They match", () => enrollment.confirm(device.id, withFaceId).then((after) => (sentKey.set(device.id, device.name), after)), { primary: true })),
+          row(button("They don't match", () => drop(device), { danger: true }), button("They match", () => enrollment.confirm(device.id, withFaceId).then((after) => (sentKey.set(device.id, device.name), after)), { primary: true })),
         ]);
       }
       // A computer waits for a click on the computer itself: send the person there, or the Fleet's empty board reads as a failed pairing.
       if (device.state === "keyed" && device.kind === "workshop") {
-        return once(`keyed-${device.id}`, [title("Now finish on your computer"), h("p", {}, `In Golemworks on "${device.name}", click They match. Its overlord and golems show here once you do.`), row(button("Cancel", () => enrollment.reject(device.id)), h("button", { type: "button", class: "primary", onclick: closeSheet }, "OK"))]);
+        return once(`keyed-${device.id}`, [title("Now finish on your computer"), h("p", {}, `In Golemworks on "${device.name}", click They match. Its overlord and golems show here once you do.`), row(button("Cancel", () => drop(device)), h("button", { type: "button", class: "primary", onclick: closeSheet }, "OK"))]);
       }
       const doing = device.state === "keyed" ? `Waiting for ${what} to confirm the code too.` : `Waiting for ${what} to answer.`;
-      return once(`${device.state}-${device.id}`, [title("Waiting for the device"), h("p", {}, doing), row(button("Cancel", () => enrollment.reject(device.id)))]);
+      return once(`${device.state}-${device.id}`, [title("Waiting for the device"), h("p", {}, doing), row(button("Cancel", () => drop(device)))]);
     }
+
+    /** What Remove costs the devices that stay: a sentence in a list, or none. */
+    const lostApprovals = (removed) => approveAgainWords(enrollment.view().unproven.filter((d) => d.id !== removed.id));
 
     // Close first, then run: the tap's Face ID (withFaceId) starts before any await.
     function act(run, done) {
@@ -643,7 +718,7 @@
       const fail = (error) => (toast?.(error.message, true), after());
       const removeOne = (d) => {
         if (d.kind !== "workshop") return removeSheet(d, { done, fail });
-        if (!confirm(`Remove the computer "${d.name}" (it is unpaired and must be paired again)? It keeps what it already saw, but can't read anything new.`)) return;
+        if (!confirm(`Remove the computer "${d.name}" (it is unpaired and must be paired again)? It keeps what it already saw, but can't read anything new.${lostApprovals(d).map((words) => `\n\n${words}`).join("")}`)) return;
         return enrollment.remove(d.id, withFaceId).then(() => done(`Removed "${d.name}"`), fail);
       };
       const resetAll = () => {
@@ -681,6 +756,7 @@
       showSheet([
         h("h2", { id: "sheet-title" }, `Remove "${d.name}"?`),
         h("p", {}, "It keeps what it already saw, but can't read anything new."),
+        ...lostApprovals(d).map((words) => h("p", {}, words)),
         box ? h("label", { class: "check-row" }, [box, h("span", {}, "Also remove the passkey it signs in with")]) : null,
         words.kept ? note : null,
         row(h("button", { type: "button", onclick: closeSheet }, "Cancel"), h("button", { type: "button", class: "danger", busy: { label: "Removing…", key: `device:${d.id}` }, onclick: removeNow }, "Remove")),
@@ -710,6 +786,15 @@
     if (minutes < 60) return `${minutes} minutes ago`;
     if (minutes < 48 * 60) return `${Math.round(minutes / 60)} hour${Math.round(minutes / 60) === 1 ? "" : "s"} ago`;
     return new Date(iso).toLocaleDateString([], { month: "short", day: "numeric" });
+  }
+
+  /** Names the approved devices a new account key leaves out, as one sentence in a list, or none. */
+  function approveAgainWords(devices) {
+    if (!devices.length) return [];
+    const names = devices.map((d) => `"${d.name}"`);
+    const all = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+    const why = names.length === 1 ? "it runs an older Golemworks" : "they run an older Golemworks";
+    return [`${all} must be approved again after this, because ${why}.`];
   }
 
   /** Remove's words for a phone's passkey (its `passkey` in the hub's list): choice, whether it may go; gone and kept, what the phone can do after each. No words when it has none left, or a hub that does not say. */

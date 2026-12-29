@@ -170,7 +170,7 @@
   function decryptRecord(keyring, context, envelope, { guard } = {}) {
     need();
     if (!envelope || typeof envelope !== "object") throw new E2EError("malformed", "the record is not an envelope");
-    if (envelope.v !== VERSION) throw new E2EError("unsupported-version", `envelope version ${envelope.v} is not ${VERSION}`);
+    if (envelope.v !== VERSION) throw new E2EError("unsupported-version", `the envelope version is not ${VERSION}`);
     const epoch = epochOf(envelope.epoch);
     const nonce = fromBase64(envelope.nonce, "nonce");
     const ciphertext = fromBase64(envelope.ciphertext, "ciphertext");
@@ -271,10 +271,33 @@
     const newest = held.length ? Math.max(...held) : null;
     if (newest === null) throw new E2EError("unknown-epoch", "this device holds no account key to check a rotation with");
     if (!(epochOf(epoch) > newest)) throw new E2EError("rolled-back", `epoch ${epoch} is not newer than ${newest}`);
-    if (proof?.epoch !== newest) throw new E2EError("forged", `the rotation proof is under epoch ${proof?.epoch}, not this device's newest (${newest})`);
+    if (proof?.epoch !== newest) throw new E2EError("forged", `the rotation proof is not under this device's newest epoch (${newest})`);
     const { body, seq } = decryptRecord(keyring, rotationPlace(accountId, epoch), proof);
     if (seq !== epoch) throw new E2EError("forged", "the rotation proof is for another epoch");
     return fromBase64(body?.from, "sender public key");
+  }
+
+  const holderPlace = (accountId, publicKey) => {
+    const id = sodium.to_base64(bytes(publicKey, sodium.crypto_box_PUBLICKEYBYTES, "device public key"));
+    return { accountId: text(accountId, "account id"), workshopId: "*", kind: "key-holder", id };
+  };
+
+  /** The proof that the device with publicKey holds this account's key for epoch: only a holder of that key can make one. */
+  function holderProof(accountKey, { accountId, epoch, publicKey }) {
+    return encryptRecord(accountKey, holderPlace(accountId, publicKey), {}, { epoch, seq: 1 });
+  }
+
+  /** Whether proof was made with this account key, for this account, epoch and public key. */
+  function isHolderProof(accountKey, proof, { accountId, epoch, publicKey }) {
+    const keyring = { [epochOf(epoch)]: bytes(accountKey, sodium.crypto_aead_xchacha20poly1305_ietf_KEYBYTES, "account key") };
+    const place = holderPlace(accountId, publicKey);
+    try {
+      decryptRecord(keyring, place, proof);
+      return true;
+    } catch (error) {
+      if (error instanceof E2EError) return false;
+      throw error;
+    }
   }
 
   /** Encrypts a file with crypto_secretstream in 64 KiB chunks, the last padded to 1 KB steps: version byte, epoch (4 bytes), header, chunks. */
@@ -785,6 +808,8 @@
     openBoxedAccountKey,
     rotationProof,
     checkRotationProof,
+    holderProof,
+    isHolderProof,
     encryptFile,
     decryptFile,
     desktopKeyStore,
