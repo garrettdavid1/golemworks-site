@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy and encryption · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-zPqtT0MLNr1z/YAQy3AKXbZ8GW3L4Ukm8fOKT6ihkKOpEEaNdRjb/XrlrP++L1mo">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -55,7 +55,7 @@
 <p>Files you attach on your phone pass through the hub to your computer, which keeps them for 30 days.</p>
 <p>If someone else runs your hub and sent you a sign-up link, they see counts and times for your account, never what you do in it: when it was made and last active, how many days it was used, how often it signed in this week, how many computers, phones and passkeys it has, and how much it stores. If you bought Golemworks, they also see the name and email you bought it with, on their phone only; the hub keeps both encrypted. See <a href="/docs/sign-up.html">Buying and signing up</a>.</p>
 <h2>Encryption and approving devices</h2>
-<p>You approve each new computer or phone from a device that is already approved. Both screens show a 12-character code. Choose &quot;They match&quot; only if they are the same.</p>
+<p>You approve each new computer or phone from a device that is already approved. Both screens show a 12-character code. Choose &quot;They match&quot; only if they are the same. If this computer says the approving device has an older key, nothing was taken from it: approve from a device that is up to date, or revoke this computer in Mobile under Settings &gt; Mobile and pair it again.</p>
 <p>An approval counts only in the account it was given in. A phone approved before this check was added learns its account the first time it shows a computer of that account. Until then, pressing &quot;Start&quot; on a request makes a new key first, and the new device gets that one. This may ask for Face ID, and it first names any device that must be approved again after. Safari can't pass its key to Golemworks on the same phone's Home Screen until then: open Golemworks on your computer, wait until your golems show in Safari, then press &quot;Start&quot; again. Approve only a device you have in front of you.</p>
 <p>When you remove a device, your other devices get a new key, but only those that prove they hold the current one. A hub that never had your key can't make that proof, so it can't add a device of its own and get the new one. Stopping a request that was already sent the key, with &quot;Cancel&quot; or &quot;They don't match&quot;, makes a new key too, so it may ask for Face ID.</p>
 <p>See <a href="/docs/phone.html">Phone</a>.</p>

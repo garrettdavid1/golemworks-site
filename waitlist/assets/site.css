@@ -38,7 +38,7 @@ figure img { display: block; width: 100%; height: auto; border-radius: 10px; bor
 .price { font-family: var(--f-display); font-size: 2.6rem; font-weight: 700; line-height: 1.15; }
 .price span { font-size: 1rem; font-weight: 400; }
 .price .muted { display: block; line-height: 1.5; margin-top: var(--s1); }
-.early { color: var(--crystal); font-weight: 700; }
+.early, .places { color: var(--crystal); font-weight: 700; }
 [hidden] { display: none !important; }
 .buy { display: flex; flex-direction: column; gap: var(--s3); align-items: flex-start; }
 .buy .btn { font-size: 1.1rem; }

@@ -40,7 +40,27 @@
   const round = (v, precision) => (v === null ? null : Math.round(v * 10 ** precision) / 10 ** precision);
   const msOf = (item) => (typeof item.at === "number" ? item.at : Date.parse(item.at));
 
-  /** One measure's daily points, the 7 days ending each day, the last four weeks (oldest first) and this week against the three before. An item's day is its own when it has one, else its time's. */
+  /**
+   * The weeks of a measure still counted for a while after each day (countedDays: a bug can be found 30 days after its PR merged).
+   * thisWeek is its newest 7 days counted in full, before the 21 before them; counted: the last day of those 7 and the newest 7 days so far.
+   */
+  function countedSums(countedDays, days, { value, newest }) {
+    // Today is not over, and neither is the day countedDays before it.
+    const end = days.length - 1 - countedDays;
+    const span = (from, to) => days.slice(Math.max(0, from), Math.max(0, to)).flatMap((d) => d.items);
+    const sum = (items) => ({ value: value(items), n: items.length });
+    return {
+      thisWeek: sum(span(end - 7, end)),
+      before: sum(span(end - 28, end - 7)),
+      counted: { through: end > 0 ? days[end - 1].day : null, soFar: { value: newest.value, n: newest.n } },
+    };
+  }
+
+  /**
+   * One measure's daily points, the 7 days ending each day, the last four weeks (oldest first) and this week against the three before.
+   * A measure with countedDays compares older weeks (countedSums). One not fully read (isBehind) is not compared.
+   * An item's day is its own when it has one, else its time's.
+   */
   function sumUp(m, list, { days, now }) {
     const value = (these) => {
       const v = AGGREGATES[m.aggregate](these);
@@ -65,12 +85,14 @@
       return { from: new Date(to - 7 * DAY_MS).toISOString(), to: new Date(to - 1).toISOString(), value: value(these), n: these.length };
     });
     const earlier = span(now + 1 - 28 * DAY_MS, now + 1 - 7 * DAY_MS);
-    const thisWeek = weeks[3];
     // A sum over 3 weeks is read per week, so it compares with this week's sum.
-    const before = { value: m.aggregate === "sum" ? round(value(earlier) / 3, m.precision + 2) : value(earlier), n: earlier.length };
-    const change = thisWeek.value === null || before.value === null ? null : round(thisWeek.value - before.value, m.precision);
+    const earlierValue = m.aggregate === "sum" ? round(value(earlier) / 3, m.precision + 2) : value(earlier);
+    const latest = { thisWeek: weeks[3], before: { value: earlierValue, n: earlier.length } };
+    const { thisWeek, before, ...counted } = m.countedDays ? countedSums(m.countedDays, dayList, { value, newest: weeks[3] }) : latest;
+    const isComparable = !m.isBehind && thisWeek.value !== null && before.value !== null;
+    const change = !isComparable ? null : round(thisWeek.value - before.value, m.precision);
     const verdict = change === null ? null : change === 0 ? "same" : (change < 0) === (m.better === "lower") ? "better" : "worse";
-    return { thisWeek, before, change, verdict, weeks, points, rolling };
+    return { thisWeek, before, change, verdict, weeks, points, rolling, ...counted };
   }
 
   /** The picks that filter: { field: [values] } without fields left at All. */

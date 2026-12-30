@@ -60,7 +60,7 @@
 
   /** Messages sent from here (said: the sheet's opened thread) against their copies in the feed: { waiting: the ones not shown yet, as queued entries, oldest first; sent: feed seq -> the said entry it copies }. */
   function pair(said, entries, now = Date.now()) {
-    const mine = (Array.isArray(said) ? said : []).filter((s) => s && s.kind === "message" && (saidWords(s).trim() || count(s.files)) && (!contextCommand(saidWords(s)) || notGone(s))).map((s) => ({ s, at: Date.parse(s.at) || 0, key: key(saidWords(s), s.files), used: false }));
+    const mine = (Array.isArray(said) ? said : []).filter((s) => s && s.kind === "message" && (saidWords(s).trim() || count(s.files)) && (!contextCommand(saidWords(s)) || notGone(s))).map((s) => ({ s, at: Date.parse(s.at) || 0, keys: [saidWords(s), s.lateWords ?? saidWords(s)].map((text) => key(text, s.files)), used: false }));
     const sent = new Map();
     // Newest copy first, each to the newest same-words message at most a queued spell before it: a lost one takes no later copy.
     const copies = (Array.isArray(entries) ? entries : []).filter((e) => e.kind === "you" && e.via === "mobile");
@@ -68,7 +68,7 @@
       const at = Date.parse(copy.at) || 0;
       const k = key(copy.text, copy.files);
       // One that has not gone (queued, failed) has no copy.
-      const fits = mine.filter((m) => !m.used && m.s.delivery !== "failed" && m.s.delivery !== "queued" && m.key === k && m.at <= at + SKEW_MS && at - m.at < QUEUED_MS + SKEW_MS).sort((a, b) => b.at - a.at);
+      const fits = mine.filter((m) => !m.used && m.s.delivery !== "failed" && m.s.delivery !== "queued" && m.keys.includes(k) && m.at <= at + SKEW_MS && at - m.at < QUEUED_MS + SKEW_MS).sort((a, b) => b.at - a.at);
       // The same words in a Chat thread and the main chat: each copy takes the one sent where it landed, else any.
       const match = fits.find((m) => (m.s.parent ?? null) === (copy.parent ?? null)) || fits[0];
       if (!match) continue;
@@ -160,6 +160,11 @@
       if (entry.replies?.count) bubble.replies = entry.replies;
       // The operator's thumbs-up on the Overlord's message (golemd's acked mark).
       if (entry.acked) bubble.acked = true;
+      if (entry.saidYes) bubble.saidYes = true;
+      // The yes or no question a thumbs-up on this message answers now.
+      if (entry.yesNo) bubble.yesNo = entry.yesNo;
+      // How many Yeses to it never reached the Overlord: a new one frees the button this phone pressed.
+      if (entry.yesLost) bubble.yesLost = entry.yesLost;
       if (side === "me") {
         bubble.state = entry.failed ? "failed" : entry.queued || entry.pending ? "queued" : entry.unconfirmed ? "unconfirmed" : "sent";
         bubble.from = entry.via === "mobile" ? "mobile" : "desktop";

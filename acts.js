@@ -128,6 +128,8 @@
         else item.text = words || attachedOnly(body.files);
         // The words as sent (none for files alone): the Orchestrator chat matches them to the feed's copy.
         if (body && body.golemId === golemId) item.words = words;
+        // A thumbs-up that answers a yes or no question: golemd files it as Yes, or as the words sent when the question was no longer open.
+        if (body && body.golemId === golemId && typeof body.yes === "string") Object.assign(item, { text: "Yes", words: "Yes", lateWords: words });
         // A reply in a Chat thread: its first message's seq, so a queued one shows in that thread.
         if (body && body.golemId === golemId && Number.isInteger(body.parent) && body.parent > 0) item.parent = body.parent;
         if (body && Array.isArray(body.files)) item.files = body.files.map((f) => String(f?.name || "file"));

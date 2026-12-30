@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Writing a brief · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-zPqtT0MLNr1z/YAQy3AKXbZ8GW3L4Ukm8fOKT6ihkKOpEEaNdRjb/XrlrP++L1mo">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -93,7 +93,7 @@
 <li>Put the file's full path in &quot;Brief&quot; and leave &quot;Prompt&quot; empty. If you fill in both, the golem gets the prompt instead.</li>
 <li>Pick the workspace and flow, then press &quot;Launch&quot;.</li>
 </ol>
-<p>From a terminal, use <code>gw launch --brief &lt;file&gt; --workspace &lt;name&gt;</code>. To attach a brief to a golem that was launched without one, use <code>gw brief &lt;golem&gt; &lt;path&gt;</code>. A golem attaches one to itself with <code>gw brief self &lt;path&gt;</code>.</p>
+<p>From a terminal, use <code>gw launch --brief &lt;file&gt; --workspace &lt;name&gt;</code>. To attach a brief to a golem that was launched without one, use <code>gw brief &lt;golem&gt; &lt;path&gt;</code>. A golem attaches one to itself with <code>gw brief self &lt;path&gt;</code>. It must be a brief of its own: one that another golem had is refused, even after that golem ended, because what it permits was meant for that golem. It takes the file's real path only: not a network path, and not one that goes through a link. You and the Overlord can still give any golem any brief.</p>
 <p>&quot;Open brief&quot; on a card opens the file beside the golem's terminal.</p>
 <h2>The working rules added to it</h2>
 <p>When you launch a golem with a brief, Golemworks adds a section called &quot;Working rules for golems&quot; to the end of the file, once. It tells the golem to ask before spending money, deleting what it did not make or writing to someone new; to keep its STATUS true; to run heavy jobs in slots; to have its work reviewed before a pull request; and to clean up. Below that are details of this launch, such as other golems on the same repo. Your own words come first and stay as you wrote them.</p>

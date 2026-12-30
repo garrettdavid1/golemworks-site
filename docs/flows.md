@@ -140,13 +140,15 @@ When a pull request merges while the AI judge graded its Risk 3 or lower, or `gw
 
 On that step the golem writes down what would show the risk happening and how to switch the change off, checks those signals every hour or few, and rests in between. If the risk shows up, it switches the change off or opens a fix at once and tells the Overlord.
 
-The step lasts until the next nightly test run has finished and at least a day has passed since the merge. Until then the card says "Watching PR #<n> until <time>", and the golem cannot move past the step. You or the Overlord can move it on early with `gw step <golem> <n>`. To stop adding the step, set `"postMergeWatch": { "enabled": false }` in config.json.
+The step lasts until the next nightly test run has finished and at least a day has passed since the merge. Until then the card says "Watching PR #<n> until <time>", and the golem cannot move past the step. You can move it on early: click the next step in the golem's step bar and press **Move on to this step**. The Overlord can too. To stop adding the step, set `"postMergeWatch": { "enabled": false }` in config.json.
 
 ## Go back or skip a step
 
 A golem that has to redo earlier work, such as a follow-up pull request asked for after merge, moves back with `gw step self <n> --reason "<why>"`. The reason is kept with the flow's history.
 
-A golem can skip only a step it added to its own run. To skip one of the flow's own steps, such as the live check when you close a golem out before its merge, run `gw steps <golem> --skip <n> --reason "<why>"` yourself. The step shows as skipped, not done. Skipping a step behind or ahead of the golem leaves it where it is; skipping the step it is on moves it to the next one. A gate is never skipped: approve or reject it instead.
+A golem can skip only a step it added to its own run. To skip one of the flow's own steps, such as the live check when you close a golem out before its merge, click the step in the golem's step bar, on its card or above its terminal, write why and press **Skip this step**. The step shows as skipped, not done. Skipping a step behind or ahead of the golem leaves it where it is; skipping the step it is on moves it to the next one. A gate is never skipped: approve or reject it instead.
+
+The same window has **Move on to this step** and **Go back to this step**, which move the golem there. Moving on counts the steps in between as done without running their checks, and approves any gate among them: the window names those gates before you press. The golem is told what you did and why, and a parked one starts again when you move it.
 
 ## Share flows
 

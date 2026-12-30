@@ -128,9 +128,11 @@ When the Overlord starts a golem for something you asked in a thread, that golem
 
 The Overlord fills this in for you. To pick the thread yourself, start the golem with `gw launch --thread <n>`, or file the task with `gw task add "<title>" --thread <n>`: a golem started on that task posts in that thread. The number is the one a thread's header shows. To turn the lines off, clear **Post a line in Chat at each milestone** in Settings > Overlord, or run `gw settings --golem-milestones off` (`on` turns them back on).
 
-### Thumbs-up
+### Yes and Acknowledge
 
-Point at any of the Overlord's messages and click 👍 to tell it you saw it, with no answer needed. "Acknowledged" goes in that message's thread, and the 👍 stays on the message, on your phone too. A thumbs-up approves nothing: to say yes to something the Overlord asked, answer it. Clicking 👍 again sends nothing.
+Each of the Overlord's messages has one button under it. **Acknowledge** tells it you saw the message, with no answer needed: "Acknowledged" goes in that message's thread and shows in place of the button, on your phone too. It approves nothing.
+
+When the Overlord asks you one yes or no question, the button on that message reads **Yes** instead. Click it, or tap it on your phone, and "Yes" goes to the Overlord as your answer, for that question only. The button then becomes the words "You said yes". To say no, or anything else, reply to the message. The button goes back to **Acknowledge** once you have written in that thread, or the Overlord has asked something newer there or taken the question back. If you press just as that happens, only "Acknowledged" is sent.
 
 ### Search
 

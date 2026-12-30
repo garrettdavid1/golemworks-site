@@ -20,7 +20,7 @@ Open Settings > Workspaces.
 | Starts in | The folder its golems start in. Empty means the working directory for new golems |
 | Default flow | The flow chosen for a golem launched here with a task. With none set, "Standard task" is used |
 | Most golems working at once | The most golems that may work here at the same time. Empty means no limit |
-| Claude account | Shown when you have more than one. Its golems run on that account. "Automatic" picks the one with the most room for each new golem (see "Plans and AI accounts") |
+| Claude account | Shown when you have more than one. Its golems run on that account. "Automatic" picks the one with the most to use before its reset for each new golem (see "Plans and AI accounts") |
 | Launch defaults | Shown for reading only. They are set with `gw workspace` in your own terminal, or by the Overlord when you ask it |
 
 A golem cannot change the start folder, the account or the launch defaults, or the working, repos, documents and memory folders and the two names (yours and the Overlord's) in Settings. It is told to ask the Overlord.

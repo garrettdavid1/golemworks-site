@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plans and AI accounts · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-zPqtT0MLNr1z/YAQy3AKXbZ8GW3L4Ukm8fOKT6ihkKOpEEaNdRjb/XrlrP++L1mo">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -77,7 +77,7 @@
 </tr>
 <tr>
 <td>Start each new golem on the account with the most room</td>
-<td>&quot;Start new golems on the account with the most of its week left&quot;, see below</td>
+<td>&quot;Start new golems on the account with the most to use before its reset&quot;, see below</td>
 </tr>
 <tr>
 <td>Move every golem and the Overlord to another account</td>
@@ -115,7 +115,7 @@
 <p>The golems that stayed are listed on that account's row in Settings, each with why: Chrome, a workspace's own account, an employer account, an account it cannot run on, or a restart at that moment. Click &quot;Move anyway&quot; to move one. A golem that can never move there, such as one on an employer account, has no button. The Board and <code>gw account list</code> name them too.</p>
 <p>Tick &quot;Automatic&quot; on that rule (or add <code>--auto</code> to <code>gw account failover</code>) to skip the tap. Past the percent, each golem on the account moves, including golems in workspaces set to it. Each moves to the other account when it next gets work. A golem never moves in the middle of a turn or while a deploy runs in the background. New launches that would start on the account start on the other one. The Overlord moves the same way, at its next message.</p>
 <p>Golems that moved stay on the other account, the Overlord too. After the first account's week resets, only new launches start on it again, and a move still waiting is called off. A golem moves again only when the account it is on passes its own rule, or when you move it. If two accounts name each other and both are past their rules, golems stay where they are until one of them has room. The Overlord is told when an account passes its rule and when it is under it again.</p>
-<p>Golemworks' own Claude calls (Chat thread titles, pull request scores, the after-merge follow-up checks and the Stats fix search) run on the account new launches start on, so they follow the override and an automatic rule too. While new golems start on the account with the most of its week left, these calls stay on the account they used before. When no account can take work, they stop with that reason in the log instead of guessing. To put them back on the Overlord's account or your default account, with no failover, clear <strong>Background work uses the account new golems use</strong> in Settings &gt; AI accounts &gt; Claude (shown when you have more than one Claude account), or run <code>gw settings --background-calls-follow-launch off</code>.</p>
+<p>Golemworks' own Claude calls (Chat thread titles, pull request scores, the after-merge follow-up checks and the Stats fix search) run on the account new launches start on, so they follow the override and an automatic rule too. While new golems start on the account with the most to use before its reset, these calls stay on the account they used before. When no account can take work, they stop with that reason in the log instead of guessing. To put them back on the Overlord's account or your default account, with no failover, clear <strong>Background work uses the account new golems use</strong> in Settings &gt; AI accounts &gt; Claude (shown when you have more than one Claude account), or run <code>gw settings --background-calls-follow-launch off</code>.</p>
 <p>A Claude Artifact page opens only for the account that published it. Chrome's Claude extension, too, works only for golems on the account it is signed in to. So pick that one account under &quot;Browser and pages account&quot; (<code>gw account browser &lt;name&gt;</code>). Until you pick one, each golem uses its own account; <code>gw account browser none</code> goes back to that. List the workspaces to keep apart first.</p>
 <ul>
 <li><strong>Browser work.</strong> A golem launched with <code>gw launch --browser</code>, by a routine golem with &quot;Uses the browser&quot; ticked, or on a flow with such a step, starts on that account. A golem that calls Chrome from another account is told the call did not run, moves there when its turn ends, and goes on. Work it has running in the background is never cut off: it is not moved until that is done.</li>
@@ -168,10 +168,10 @@
 </tbody>
 </table></div>
 <h3>Let Golemworks choose the account</h3>
-<p>With more than one Claude account, Golemworks can start each new golem on the one with the most of its weekly limit to spare for this point in the week.</p>
+<p>With more than one Claude account, Golemworks can start each new golem on the one with the most unused weekly limit per day left before its reset, since what is left at a reset is lost. An account that resets tomorrow with a lot unused goes before one with a week to go. Under 12 hours from a reset counts as 12 hours.</p>
 <ol>
 <li>Open Settings &gt; AI accounts &gt; Claude and find &quot;Choose accounts automatically&quot;.</li>
-<li>Tick &quot;Start new golems on the account with the most of its week left&quot;.</li>
+<li>Tick &quot;Start new golems on the account with the most to use before its reset&quot;.</li>
 <li>Under it, tick each account golems may start on. Until one is ticked, new golems start where they did before. An account you can't tick is greyed out, with the reason under it.</li>
 </ol>
 <p>That is all: it is on. The account in &quot;Use for new launches&quot; stays saved, greyed out, and is used again when you untick the box.</p>
@@ -179,10 +179,20 @@
 <ul>
 <li>Only you can tick these or set a workspace or a routine golem to Automatic. Golems and the Overlord are refused.</li>
 <li>An account near its weekly or 5-hour limit is passed over while another has room. When no ticked account can take a golem, the launch is refused and says why. A launch that was already waiting keeps waiting: Golem Priority shows why under &quot;Waiting to launch&quot;. Settings names a ticked account no golem can start on.</li>
-<li>An account's usage is known only once a golem has replied on it. So a ticked account with no usage reading this week goes first: one new golem starts there and brings the reading. Until it does, the next golems go by room as usual. If no reading comes within an hour, one more golem may start there. Settings says so under the account.</li>
+<li>An account's usage is known only once a golem has replied on it. So a ticked account with no usage reading this week goes first: one new golem starts there and brings the reading. Until it does, the next golems go as usual. If no reading comes within an hour, one more golem may start there. Settings says so under the account.</li>
 <li>An account that is off, signed out or not ticked is never chosen. An employer or company account is only chosen in the workspaces it lists.</li>
 <li>Running golems stay where they are, and so do the Overlord and Golemworks' own Claude calls: Settings names their accounts. &quot;Move everything to&quot; an account moves them there too. Golems that use the browser go to your browser and pages account.</li>
 <li>Point at the account's name on a golem to see why it was chosen.</li>
+</ul>
+<h2>Using up a week before it resets</h2>
+<p>What you do not use of a weekly limit is lost at its reset. When a ticked account resets within 36 hours and would leave at least 10% of its week unused, Golemworks tells the Overlord: which account, how much, when it resets, how many more golems fit and which tasks can start. The Overlord writes the briefs and launches them. Golemworks itself starts nothing.</p>
+<ul>
+<li>The expected use is the higher of this week's average rate and the last 24 hours'.</li>
+<li>The tasks are the Overlord's open tasks in the workspace named Golemworks: not waiting on anyone, no golem on them, and no note saying they wait for a PR or a later date. With no such workspace, nothing is sent.</li>
+<li>It is said once before each reset, again when more room opens up, and at most every 2 hours. It goes with the Overlord's routine reports, not to Chat.</li>
+<li>Nothing is said while golems are paused, while token-saving mode is on, during a restart or a hub release, or while this computer or the workspace has no room.</li>
+<li>A company or employer account is never named.</li>
+<li>To turn it off: Settings &gt; Overlord, &quot;Tell the Overlord when part of a week would go unused&quot;. Only you can.</li>
 </ul>
 <h2>Endpoint accounts: other models</h2>
 <p>An endpoint account runs golems on another company's models, through a server that speaks Anthropic's message format. Claude Code works as usual; only the model behind it changes. Golems, their files, tools and worktrees stay on your computer: only the model calls go to the server. You pay that host, not your Claude plan.</p>
@@ -309,9 +319,9 @@ gw launch --account Plus --workspace Codex --title &quot;&lt;App&gt;: &lt;What&g
 <p>The token breaker stops a golem that is burning tokens without getting anywhere. It is set very high, so it never stops a golem that is doing real work.</p>
 <p>It is off until you or the Overlord run <code>gw settings --token-breaker on</code>. Off, it still watches: <code>gw breaker</code> shows each golem's spend, and a golem past its ceiling gets the warning in golemd's log, but nothing is paused.</p>
 <p>Each flow step gets a ceiling: ten times what that step usually takes at most, and never less than 500 million tokens. A golem past its ceiling that is still making progress (changing files, committing, running tests or moving to the next step) only gets a warning in golemd's log and keeps going. It is paused only when it is past the ceiling and has also gone 30 minutes of work without any progress, or has made the same failing call five times.</p>
-<p>A paused golem stops its turn and gets no messages. The Overlord gets one message saying how much it spent, what it was doing, and how to resume it. You are not asked. To see what the breaker sees, run <code>gw breaker</code>; <code>gw breaker ceilings</code> lists each step's ceiling.</p>
+<p>A paused golem stops its turn and gets no messages. Its card says &quot;Paused: used too much&quot;. The Overlord gets one message saying how much it spent, what it was doing, and how to resume it. You are not asked. To see what the breaker sees, run <code>gw breaker</code>; <code>gw breaker ceilings</code> lists each step's ceiling.</p>
 <ul>
-<li><code>gw breaker resume &lt;golem&gt;</code> puts it back to work with another ceiling's worth for that step. <code>--ceiling 2000M</code> sets the ceiling instead, and <code>--note &quot;&lt;text&gt;&quot;</code> is passed to the golem. The Overlord or you can resume a golem; the golem cannot resume itself.</li>
+<li><strong>Let it go on</strong>, on the golem's card, puts it back to work with another ceiling's worth for that step. You can set a new limit instead, in millions of tokens, and add a note the golem gets. The Overlord or you can resume a golem; the golem cannot resume itself.</li>
 <li>Pressing Enter in a paused golem's terminal also puts it back to work. The golem stays paused until you or the Overlord do one of these, or close it, even if it ends its flow or its Claude. Other golems can't close it, and while it's paused a golem is started on an existing conversation only by its session id, not by its title.</li>
 <li><code>gw settings --token-breaker off</code> turns the breaker off and lets go of any golem it paused. You or the Overlord can turn it on. Anyone can turn it off, the Overlord and other golems included, except a golem it paused.</li>
 <li><code>gw breaker backtest</code> replays the last 30 days of golems and says how many it would have paused, and how many of those went on to merge.</li>

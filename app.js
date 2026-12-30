@@ -75,7 +75,9 @@
   let repliesOpen = null; // the Chat thread open over its sheet (openReplies): { key, root, node, panel, form, askedSeen, ... }
   let threadsOpen = null; // the Threads list open over its sheet (openThreadsList): { key, node, list }
   let searchOpen = null; // Search open over its sheet (openChatSearch): { key, g, node, field, status, list, ... }
-  const acksSent = new Set(); // "<workshop>/<seq>": thumbs-ups this phone sent, pressed until golemd's acked mark comes
+  // Thumbs-ups this phone sent, "<workshop>/<seq>" -> the message's yesLost at the press. yesLost is golemd's count of Yeses to that message that never reached
+  // the Overlord (none: 0). The button stays pressed until golemd's acked mark comes; a higher count means this one was lost, so it can be pressed again.
+  const acksSent = new Map();
   let quietSeenFailedAt = 0; // a thread's read mark last failed (a golemd from before Mobile's mark): not tried again for SEEN_RETRY_MS
   const SEEN_RETRY_MS = 10 * 60e3;
   let sheetFocus = null; // the said id a push opened the sheet on: shown even when older than the last five
@@ -175,13 +177,20 @@
   const QUEUED_NOTE = "Waiting for your desktop. Sending when it is back.";
   const failedNote = (error) => `Not sent: ${error || "your desktop stayed offline"}.`;
 
+  /** A refused message's words above what is already typed in its box; once only, when Edit is pressed again. */
+  const withRefused = (text, typed) => {
+    if (!typed?.trim()) return text;
+    return typed === text || typed.startsWith(`${text}\n`) ? typed : `${text}\n${typed}`;
+  };
+
   /** Retry (while it can still go) and Dismiss for a send the hub holds as failed; box: where a message that cannot go again puts its words back. */
   const failedActions = (u, { box = null, text = "" } = {}) => [
     canRetry(u) ? h("button", { type: "button", class: "small", busy: { label: "Retrying…", key: `retry:${u.workshopId}:${u.id}` }, onclick: () => resend(u.workshopId, u.id) }, "Retry") : null,
     !canRetry(u) && box && text ? h("button", { type: "button", class: "small", busy: { key: `edit-send:${u.workshopId}:${u.id}` }, onclick: () => {
-      drafts.set(box, { option: null, text });
+      const words = withRefused(text, drafts.get(box)?.text);
+      drafts.set(box, { option: null, text: words });
       const field = sheet.querySelector(".message textarea");
-      if (field) field.value = text;
+      if (field) field.value = words;
       return dropSend(u.workshopId, u.id);
     } }, "Edit") : null,
     h("button", { type: "button", class: "small", busy: { label: "Dismissing…", key: `drop-send:${u.workshopId}:${u.id}` }, onclick: () => dropSend(u.workshopId, u.id) }, "Dismiss"),
@@ -332,6 +341,7 @@
   // ---------- Chat's mic (public/chat-mic.js) ----------
 
   let phoneMic = null;
+  const goingKeys = new Set(); // message boxes whose words are being sent
   const settlingKeys = new Set(); // boxes whose Send waits on a recording's words
   /** The app's one mic for this source, or null: no way to turn speech into text here, so no mic is drawn. */
   function micFor() {
@@ -2383,6 +2393,8 @@
       if (lead && !closedLead) return sayError(askKeyOf(lead), "Pick an option, or Not now.");
       const text = box.value.trim();
       if (!text && !attached.get(key)?.length) return sayError(key, "Write a message or attach a file first.");
+      if (goingKeys.has(key)) return;
+      goingKeys.add(key);
       for (const control of form.querySelectorAll("button, textarea")) control.disabled = true;
       // Sending: the round Send spins until the message is in (its bubble's Queued, then Sent, takes over).
       form.querySelector(".chat-send")?.setAttribute("aria-busy", "true");
@@ -2393,6 +2405,7 @@
         sentTo(g);
         clearAttached(key);
         drafts.delete(key);
+        goingKeys.delete(key);
         // In the chat the new bubble's own Queued, then Sent, is the note (2026-11-20); a paused fleet or an unconfirmed send still says so.
         if (closedLead) drafts.delete(askKeyOf(answering));
         // Held or unconfirmed says so first; otherwise words for a closed question say where they went.
@@ -2414,11 +2427,17 @@
         if (quiet) chatToEnd();
         return openGolem(g);
       } catch (error) {
+        goingKeys.delete(key);
         forgetUploads(key, error);
         sayError(key, Thread.notSent(error.message));
       }
       form.querySelector(".chat-send")?.removeAttribute("aria-busy");
       for (const control of form.querySelectorAll("button, textarea")) control.disabled = false;
+      // Drawn again while it was going: that box is still locked, so it is drawn once more.
+      if (!form.isConnected && sheetGolem?.workshopId === g.workshopId && sheetGolem?.golemId === g.golemId && !sheet.hidden) {
+        if (parent && repliesOpen?.root === parent) repliesOpen.formMark = null;
+        await openGolem(sheetGolem);
+      }
     } });
     let slash = null; // the / list on this box (public/slash-commands.js), when it has one
     const box = h("textarea", { rows: quiet ? "1" : "3", maxlength: String(MAX_SAY), "aria-label": `Message ${g.label || g.name}`, placeholder: `Message ${g.label || g.name}` });
@@ -2431,13 +2450,13 @@
     if (offline || pickOnly || holding) box.disabled = true;
     // One question of a several-question menu takes no files: they go with a reply.
     const takesFiles = !offline && !g.namesOnly && !pickOnly && !holding && !Number.isInteger(answering?.part);
+    // Words in the box survive a redraw of the sheet (a card's Send, a need settled elsewhere, a failed send, Edit under Not sent).
+    box.value = drafts.get(key)?.text || "";
+    box.addEventListener("input", () => drafts.set(key, { option: null, text: box.value }));
     if (quiet) {
       // A chat's composer: + to attach, the words, a round Send; picked files show above the row.
       const attach = takesFiles ? attachBar(key, { plus: true }) : null;
       form.classList.add("chat-form");
-      // Words typed in the row survive a redraw of the sheet (a card's Send, a need settled elsewhere, a failed send).
-      box.value = drafts.get(key)?.text || "";
-      box.addEventListener("input", () => drafts.set(key, { option: null, text: box.value }));
       if (answering) {
         box.placeholder = boxPlaceholder(answering);
         box.setAttribute("aria-label", `Reply to ${answering.question}`);
@@ -2461,6 +2480,8 @@
     // / lists the golem's own slash commands (its sealed commands record), over the chat's row or under the sheet's box; a picked one runs as a command, not a message.
     // A thread takes words only: golemd turns a command down there.
     if (!offline && !g.namesOnly && !answering && !pickOnly && !parent && sealed && typeof SlashCommands !== "undefined") slash = SlashCommands.attach(box, { load: () => commandsOf(g), place: quiet ? form.querySelector(".chat-composer") : box.nextSibling });
+    // Its words are on their way (the sheet closed and opened, or drawn again, meanwhile): a second tap must not send them twice.
+    if (goingKeys.has(key)) for (const control of form.querySelectorAll("button, textarea")) control.disabled = true;
     // The chat ends at its message row: the feed shows what was sent, so no thread under it. Over the row: the leading question, else the bar for put-off ones and any need it cannot answer.
     if (quiet) {
       // A thread's row stands alone: the Later list and the needs belong to the chat behind it.
@@ -2673,24 +2694,41 @@
     ]);
   }
 
-  /** 👍 on one of the Overlord's messages: pressed once golemd marks it acked or this phone sent one. */
+  /** What a screen reader says for a message's thumbs-up. */
+  function ackLabel({ yesNo }, isYes, pressed) {
+    if (isYes && pressed) return "Yes: you answered this with a thumbs-up";
+    if (isYes) return `Yes: answer "${yesNo}"`;
+    if (pressed) return "You gave this a thumbs-up";
+    return "Thumbs-up: you saw this, no answer needed";
+  }
+
+  /** 👍 on one of the Overlord's messages: pressed once golemd marks it acked or this phone sent one. On an open yes or no question (b.yesNo) it reads Yes and answers those words. */
   function ackButton(b, onAck) {
-    const pressed = Boolean(b.acked || onAck.sent(b.seq));
-    return h("button", { type: "button", class: "bubble-ack", "aria-pressed": pressed ? "true" : "false", disabled: pressed, "aria-label": pressed ? "You gave this a thumbs-up" : "Thumbs-up: you saw this, no answer needed", onclick: (event) => onAck(b.seq, event.currentTarget) }, "👍");
+    const pressed = Boolean(b.acked || onAck.sent(b));
+    const isYes = Boolean(b.acked ? b.saidYes : b.yesNo);
+    const attributes = {
+      type: "button",
+      class: isYes ? "bubble-ack bubble-yes" : "bubble-ack",
+      "aria-pressed": pressed ? "true" : "false",
+      "aria-label": ackLabel(b, isYes, pressed),
+      disabled: pressed,
+      onclick: (event) => onAck(b, event.currentTarget, isYes ? b.yesNo : null),
+    };
+    return h("button", attributes, isYes ? "👍 Yes" : "👍");
   }
 
   /** A golem's chat's thumbs-up: sends one, and says which this phone already sent. */
   function acker(g) {
-    const send = (seq, button) => sendAck(g, seq, button);
-    send.sent = (seq) => acksSent.has(`${g.workshopId}/${seq}`);
+    const send = (b, button, yes) => sendAck(g, b, button, yes);
+    send.sent = (b) => acksSent.get(`${g.workshopId}/${b.seq}`) === (b.yesLost || 0);
     return send;
   }
 
-  /** A thumbs-up on the Overlord's message seq: "Acknowledged" sealed with ack and its thread, so golemd files it there as needing no answer; golemd types nothing for a second one. */
-  async function sendAck(g, seq, button) {
+  /** A thumbs-up on the Overlord's message seq: "Acknowledged" sealed with ack and its thread, so golemd files it there as needing no answer; golemd types nothing for a second one. yes: the question the button answered; golemd sends "Yes" only while those are still the open question's words. */
+  async function sendAck(g, { seq, yesLost = 0 }, button, yes = null) {
     const id = `${g.workshopId}/${seq}`;
-    if (acksSent.has(id)) return;
-    acksSent.add(id);
+    if (acksSent.get(id) === yesLost) return;
+    acksSent.set(id, yesLost);
     const pressed = (on) => button && ((button.disabled = on), button.setAttribute("aria-pressed", on ? "true" : "false"));
     pressed(true);
     const parent = ChatThreads.rootOf(quietShown?.view, seq);
@@ -2698,7 +2736,7 @@
       await withFaceId(async () => {
         const acts = await sealerFor(g.workshopId);
         if (!acts) throw new Error("This computer isn't approved yet.");
-        return api("POST", `/api/golems/${encodeURIComponent(g.workshopId)}/${encodeURIComponent(g.golemId)}/message`, sealedBody(acts, g.workshopId, "message", { golemId: g.golemId, text: ChatThreads.ACK_WORDS, parent, ack: seq }, `ack:${id}`, []));
+        return api("POST", `/api/golems/${encodeURIComponent(g.workshopId)}/${encodeURIComponent(g.golemId)}/message`, sealedBody(acts, g.workshopId, "message", { golemId: g.golemId, text: ChatThreads.ACK_WORDS, parent, ack: seq, ...(yes ? { yes } : {}) }, `ack:${id}`, []));
       });
     } catch (error) {
       acksSent.delete(id);
@@ -2716,7 +2754,7 @@
       if (b.from === "desktop") meta.unshift(h("span", {}, "Desktop"));
       meta.push(h("span", { class: "bubble-state", "data-state": b.state }, BUBBLE_STATE[b.state] || b.state));
     } else if (b.took) meta.push(h("span", { class: "bubble-took" }, tookWords(b.took)));
-    // The Overlord's settled messages take a thumbs-up: one Acknowledged in its thread, then it stays pressed.
+    // The Overlord's settled messages take a thumbs-up: one Acknowledged in its thread, or Yes to its open question, then it stays pressed.
     if (onAck && b.side === "them" && Number.isInteger(b.seq) && (b.kind === "orchestrator" || b.kind === "note")) meta.unshift(ackButton(b, onAck));
     const output = b.kind === "output";
     // Any settled message but a command or its output starts a thread.
@@ -2773,7 +2811,7 @@
     // Each row keyed by what it draws, so a redraw builds only the rows that changed.
     const rows = items.map((item) => (item.day
       ? { key: `day|${item.day}`, make: () => h("div", { class: "chat-day" }, h("span", {}, item.day)) }
-      : { key: JSON.stringify({ ...item, said: item.said?.id, delivery: item.said?.delivery, error: item.said?.error, replied: replied.has(item.said?.id), voiceFrom, threads: Boolean(onReply), ackSent: Boolean(onAck?.sent(item.seq)) }), at: item.at, side: item.side, make: () => bubbleNode(item, name, replied, voiceFrom, onReply, onAck) }));
+      : { key: JSON.stringify({ ...item, said: item.said?.id, delivery: item.said?.delivery, error: item.said?.error, replied: replied.has(item.said?.id), voiceFrom, threads: Boolean(onReply), ackSent: Boolean(onAck?.sent(item)) }), at: item.at, side: item.side, make: () => bubbleNode(item, name, replied, voiceFrom, onReply, onAck) }));
     if (!items.length) rows.push({ key: `empty|${name}`, make: () => h("p", { class: "chat-empty" }, `Nothing between you and ${name} yet.`) });
     if (g.working ?? g.state === "working") rows.push({ key: `typing|${name}`, make: () => h("div", { class: "bubble them first last typing", role: "status", "aria-label": `${name} is working` }, [h("span"), h("span"), h("span")]) });
     // The panel is not live (a redraw would read every bubble again): the newest reply is announced on its own.
@@ -6925,10 +6963,12 @@
       .finally(() => (buildCheck = null));
   }
   let idleWait = null;
-  /** Why a new build must not reload the page yet: the page's own state (AppBuild.pageBusy), or a draft or attachment held off screen, which lives only in memory. */
+  /** Why a new build must not reload the page yet: the page's own state (AppBuild.pageBusy), a message still being sent, or a draft or attachment held off screen, which lives only in memory. */
   function buildBusy() {
-    const unsent = [...drafts.values()].some((d) => Number.isInteger(d?.option) || d?.picks?.some((p) => p?.length) || Boolean(d?.text?.trim()));
-    return AppBuild.pageBusy(document) || (unsent ? "unsent draft" : null) || ([...attached.values()].some((list) => list?.length) ? "unsent attachment" : null);
+    // Words this phone has saved come back after the reload, so they never hold it.
+    const saved = typeof ChatDrafts === "object" ? ChatDrafts.store(localStorage).all() : {};
+    const unsent = [...drafts].some(([key, d]) => Number.isInteger(d?.option) || d?.picks?.some((p) => p?.length) || (Boolean(d?.text?.trim()) && saved[key] !== d.text));
+    return AppBuild.pageBusy(document) || (goingKeys.size ? "sending" : null) || (unsent ? "unsent draft" : null) || ([...attached.values()].some((list) => list?.length) ? "unsent attachment" : null);
   }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") checkBuild();

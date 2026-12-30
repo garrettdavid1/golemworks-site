@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>What runs by itself, and its off switches · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-zPqtT0MLNr1z/YAQy3AKXbZ8GW3L4Ukm8fOKT6ihkKOpEEaNdRjb/XrlrP++L1mo">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -22,7 +22,7 @@
 <li><strong>Terminal:</strong> <code>gw settings &lt;switch&gt; off</code> turns it off and <code>gw settings &lt;switch&gt; on</code> turns it back on. <code>gw settings automatic</code> lists every switch with its state.</li>
 </ul>
 <p>A change applies at once, except where the table says it takes effect when golemd next starts (<code>gw restart</code>).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, <code>output-mask</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, <code>pages-account</code>, <code>browser-account</code> and <code>golem-keys</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, <code>repo-nightly</code>, which runs commands by itself at night, and <code>package-install</code>, which installs packages by itself. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
+You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, <code>output-mask</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, <code>pages-account</code>, <code>browser-account</code> and <code>golem-keys</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, <code>repo-nightly</code>, which runs commands by itself at night, <code>package-install</code>, which installs packages by itself, and <code>use-up-week</code>, which decides whether golems are asked to use up your plan. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
 <h2>Switches in Settings</h2>
 <div class="table"><table>
 <thead>
@@ -54,7 +54,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>golem-temp-sweep</code></td>
-<td>Deletes what Golemworks' own test runs (untouched for a day) and ended <code>gw</code> commands left in the Temp folder of a golem still open. The golem's own files, notes and screenshots stay. Once a day; the first run only lists them in golemd.log.</td>
+<td>Deletes what Golemworks' own test runs (untouched for a day) and ended <code>gw</code> commands left in the Temp folder of a golem still open, or beside it on Windows. The golem's own files, notes and screenshots stay. Once a day; the first run only lists them in golemd.log.</td>
 <td>General</td>
 <td>On</td>
 </tr>
@@ -103,6 +103,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>untasked-report</code></td>
 <td>Tells the Overlord about a golem that has run 30 minutes without a task.</td>
+<td>Overlord</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>use-up-week</code></td>
+<td>Tells the Overlord when a Claude account would lose part of its weekly limit at its reset: how much, how many golems still fit and which tasks can start. It starts nothing. Only you turn it off or on. See <a href="/docs/plans-and-accounts.html">Plans and AI accounts</a>.</td>
 <td>Overlord</td>
 <td>On</td>
 </tr>
@@ -198,7 +204,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>stats</code></td>
-<td>Reads your golems' merged PRs from GitHub once an hour, searches them for reverts and fixes once a day, and has Claude write a short summary of each Stats card once a day, all for the Stats page, and only while golems name PRs and <code>pr-quality-background</code> is on. Where this computer runs your hub, it also sends Stats to Mobile. Off, the Stats page keeps what it has.</td>
+<td>Reads your golems' merged PRs from GitHub once an hour, has Haiku trace each new fix to the pull request that caused the bug once a day, and has Claude write a short summary of each Stats card once a day, all for the Stats page, and only while golems name PRs and <code>pr-quality-background</code> is on. Where this computer runs your hub, it also sends Stats to Mobile. Off, the Stats page keeps what it has.</td>
 <td>Stats</td>
 <td>On</td>
 </tr>

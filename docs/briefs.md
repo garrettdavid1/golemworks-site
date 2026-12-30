@@ -38,7 +38,7 @@ A golem on a flow whose step has run 30 minutes, or that has sat idle 15 minutes
 3. Put the file's full path in "Brief" and leave "Prompt" empty. If you fill in both, the golem gets the prompt instead.
 4. Pick the workspace and flow, then press "Launch".
 
-From a terminal, use `gw launch --brief <file> --workspace <name>`. To attach a brief to a golem that was launched without one, use `gw brief <golem> <path>`. A golem attaches one to itself with `gw brief self <path>`.
+From a terminal, use `gw launch --brief <file> --workspace <name>`. To attach a brief to a golem that was launched without one, use `gw brief <golem> <path>`. A golem attaches one to itself with `gw brief self <path>`. It must be a brief of its own: one that another golem had is refused, even after that golem ended, because what it permits was meant for that golem. It takes the file's real path only: not a network path, and not one that goes through a link. You and the Overlord can still give any golem any brief.
 
 "Open brief" on a card opens the file beside the golem's terminal.
 

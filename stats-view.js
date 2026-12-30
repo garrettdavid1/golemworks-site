@@ -22,6 +22,14 @@
   const text = (v) => (typeof v === "string" ? v : null);
   const dayKey = (since, i) => new Date(Date.parse(`${since}T00:00:00Z`) + i * DAY_MS).toISOString().slice(0, 10);
 
+  /** What a measure still counted for a while after each day carries: how many days, the last day counted in full and the newest 7 days so far. */
+  function countedOf(measure) {
+    const { countedDays, counted } = measure;
+    if (!Number.isSafeInteger(countedDays) || countedDays < 1 || countedDays > MAX_DAYS || !counted || typeof counted !== "object") return {};
+    const through = /^\d{4}-\d{2}-\d{2}$/.test(counted.through) ? counted.through : null;
+    return { countedDays, counted: { through, soFar: { value: num(counted.soFar?.value), n: count(counted.soFar?.n) } } };
+  }
+
   /** The sealed body in the desktop report's shape (days as { day, value, n } from since, points and markers by date), dropping what is not a measure, change or summary; null when not a Stats record. records: what the filters sum again, null when none came. */
   function expand(body) {
     if (!body || typeof body !== "object" || body.v !== 1 || typeof body.since !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.since) || !Array.isArray(body.measures)) return null;
@@ -35,6 +43,9 @@
         label: m.label,
         group: text(m.group) || "Other",
         ...(typeof m.family === "string" ? { family: m.family, window: text(m.window) || "" } : {}),
+        ...countedOf(m),
+        ...(m.isBehind === true ? { isBehind: true } : {}),
+        caveat: text(m.caveat),
         unit: text(m.unit) || "",
         better: m.better === "lower" ? "lower" : "higher",
         ...(num(m.scale) !== null && m.scale > 0 ? { scale: m.scale } : {}),
@@ -158,6 +169,27 @@
     return out;
   }
 
+  /** Whether a day's 7-day value can still change: a measure counted for a while after each day, on a day newer than that. */
+  const isCounting = (measure, day) => Boolean(measure.counted) && !(measure.counted.through && day <= measure.counted.through);
+
+  /** Which 7 days a measure compares: this week, or the newest counted in full. */
+  function weekName(measure) {
+    if (!measure.counted) return "this week";
+    return measure.counted.through ? `week to ${dateOf(measure.counted.through)}` : "no week counted in full yet";
+  }
+  const soFar = (measure) => `This week so far ${shown(measure, measure.counted.soFar.value)}, still counting`;
+
+  /** A measure's 7-day line; one still being counted turns dashed after its last day counted in full. */
+  function measureLines(measure, days, pathOf) {
+    const isLastFull = (i) => i + 1 < days.length && isCounting(measure, days[i + 1].day);
+    const line = (style, isDrawn) => svg("path", { class: `stats-line stats-line-0${style}`, d: pathOf(days.map((d, i) => (isDrawn(d, i) ? d.value : null))) });
+    if (!measure.counted) return [line("", () => true)];
+    return [
+      line("", (d) => !isCounting(measure, d.day)),
+      line(" stats-line-counting", (d, i) => isCounting(measure, d.day) || isLastFull(i)),
+    ];
+  }
+
   /** One measure's chart: its 7-day line, a dot per day with records, its target and its change markers. */
   function detailChart(m, days, hidden) {
     const line = days.map((d) => d.value);
@@ -171,14 +203,14 @@
     const mid = (lo + hi) / 2;
     const real = line.filter((v) => v !== null);
     const marked = m.markers.filter((mk) => days.some((d) => d.day === mk.day)).length;
-    const label = real.length ? `${m.label} over ${days.length} days: the 7-day value is ${shown(m, real[real.length - 1])} now, between ${shown(m, Math.min(...real))} and ${shown(m, Math.max(...real))}; ${marked} days with changes${hidden ? ", their lines hidden" : " marked"}` : `${m.label}: no data in this window`;
+    const label = real.length ? `${m.label} over ${days.length} days: the 7-day value is ${shown(m, real[real.length - 1])} now${m.counted ? " and still counting" : ""}, between ${shown(m, Math.min(...real))} and ${shown(m, Math.max(...real))}; ${marked} days with changes${hidden ? ", their lines hidden" : " marked"}` : `${m.label}: no data in this window`;
     return svg(
       "svg",
       { class: "stats-chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label },
       ...frame(days, [[shown(m, lo), yOf(lo, lo, hi)], [shown(m, mid), yOf(mid, lo, hi)], [shown(m, hi), yOf(hi, lo, hi)]]),
       ...markerLines(days, m.markers, hidden),
       m.target !== null ? svg("line", { class: "stats-target", x1: PAD.left, x2: W - PAD.right, y1: yOf(m.target, lo, hi), y2: yOf(m.target, lo, hi) }) : null,
-      svg("path", { class: "stats-line stats-line-0", d: path(line, lo, hi) }),
+      ...measureLines(m, days, (values) => path(values, lo, hi)),
       ...daily.map((v, i) => (v === null ? null : svg("circle", { class: "stats-dot", cx: xOf(i, days.length), cy: yOf(v, lo, hi), r: 2 }))),
     );
   }
@@ -430,6 +462,9 @@
     return h("div", { class: "stats-markers", role: "group", "aria-label": "Days with changes" }, marked.map(button));
   }
 
+  /** Why a measure reads low; over all work, so a filtered page says so. */
+  const caveatOf = (ui, measure) => `${measure.caveat}${ui.report.matched ? " (over all work)" : ""}.`;
+
   /** A card's row: this week, the 3 weeks before and the change, better or worse. */
   function row(ui, m) {
     const { h } = ui;
@@ -440,8 +475,10 @@
     return h("button", { type: "button", class: "stats-row", "data-key": cardOf(m), onclick: () => openPage(ui, "detail", cardOf(m)) }, [
       h("span", { class: "stats-row-name" }, [cardName(m), m.family ? h("span", { class: "note" }, ` in ${m.window}`) : null]),
       h("span", { class: "stats-row-figure" }, shown(m, m.thisWeek.value)),
-      h("span", { class: "note stats-row-before" }, `before ${shown(m, m.before.value)}`),
+      h("span", { class: "note stats-row-before" }, `${m.counted ? `${weekName(m)}; ` : ""}before ${shown(m, m.before.value)}`),
       change,
+      m.counted ? h("span", { class: "note stats-row-more" }, `${soFar(m)}.`) : null,
+      m.caveat ? h("span", { class: "note stats-row-more" }, caveatOf(ui, m)) : null,
     ]);
   }
 
@@ -470,7 +507,7 @@
     const linesOfDay = (i) => {
       const d = days[i];
       const dot = m.points.find((p) => p.day === d.day);
-      return [dateOf(d.day), { text: `${m.lineLabel}: ${shown(m, d.value)}`, class: "stats-tip-line" }, dot ? { text: `${m.dotLabel}: ${shown(m, dot.value)}`, class: "stats-tip-dot" } : null].filter(Boolean);
+      return [dateOf(d.day), { text: `${m.lineLabel}: ${shown(m, d.value)}`, class: "stats-tip-line" }, dot ? { text: `${m.dotLabel}: ${shown(m, dot.value)}`, class: "stats-tip-dot" } : null, isCounting(m, d.day) ? "Still counting" : null].filter(Boolean);
     };
     return [
       h("div", { class: "stats-head" }, [backButton(ui), h("button", { type: "button", class: "small", "data-action": "compare-with", onclick: () => openPage(ui, "compare", m.key) }, "Compare with…")]),
@@ -478,15 +515,17 @@
       h("p", { class: "note" }, `${m.note}. ${better}.`),
       h("p", { class: "stats-versus" }, [
         h("span", { class: "stats-row-figure" }, shown(m, m.thisWeek.value)),
-        h("span", { class: "note" }, ` this week (n ${m.thisWeek.n}), ${shown(m, m.before.value)} the 3 weeks before (n ${m.before.n})`),
+        h("span", { class: "note" }, ` ${weekName(m)} (n ${m.thisWeek.n}), ${shown(m, m.before.value)} the 3 weeks before (n ${m.before.n})`),
         m.thin ? h("span", { class: "note" }, ", too few to compare") : null,
         m.change === null ? null : h("span", { class: `stats-${m.verdict}` }, ` ${signed(m, m.change)}, ${m.verdict}`),
+        m.counted ? h("span", { class: "note" }, `. ${soFar(m)} (n ${m.counted.soFar.n}).`) : null,
       ]),
+      m.caveat ? h("p", { class: "note" }, caveatOf(ui, m)) : null,
       windows,
       weeksSwitch(ui),
       withPopover(h, detailChart(m, days, ui.lines.hidden), days.length, linesOfDay),
       hideLinesBox(ui),
-      h("p", { class: "note" }, `Line: the ${m.lineLabel.toLowerCase()}. Dots: the ${m.dotLabel.toLowerCase()}, on each day with records. Markers: changes that could have moved it, dashed where they change how it is counted.`),
+      h("p", { class: "note" }, `Line: the ${m.lineLabel.toLowerCase()}. Dots: the ${m.dotLabel.toLowerCase()}, on each day with records. ${m.counted ? `Dashed line: still counting for ${m.countedDays} days after each merge, so bugs can still be added. ` : ""}Markers: changes that could have moved it, dashed where they change how it is counted.`),
       markerButtons(ui, days, m.markers),
       view.day ? dayChanges(ui, view.day, m.markers, [m.key]) : null,
       summarySection(ui, view.key), // a fix family's summary is under the family's key, as golemd keeps it
@@ -591,7 +630,7 @@
       weeksSwitch(ui),
       withPopover(h, chart, days.length, (i) => [dateAt(i), ...valueLines(i)]),
       hideLinesBox(ui),
-      h("ul", { class: "stats-legend-list" }, picked.map((m, i) => h("li", { class: `stats-key stats-key-${i}` }, `${m.label}: ${m.better} is better${view.scale === "own" ? "" : `, 100 = ${hundreds[i]}`}`))),
+      h("ul", { class: "stats-legend-list" }, picked.map((m, i) => h("li", { class: `stats-key stats-key-${i}` }, `${m.label}: ${m.better} is better${m.counted?.through ? `, still counting after ${dateOf(m.counted.through)}` : ""}${view.scale === "own" ? "" : `, 100 = ${hundreds[i]}`}`))),
       slider,
       readout,
       markers.some((marker) => marker.day === readDay) ? dayChanges(ui, readDay, markers, keys) : null,

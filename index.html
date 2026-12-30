@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Golemworks: hand off the work. Step in only when it needs you. Beside it, the Board with sample projects.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-zPqtT0MLNr1z/YAQy3AKXbZ8GW3L4Ukm8fOKT6ihkKOpEEaNdRjb/XrlrP++L1mo">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 <script src="/waitlist/assets/gate.js" integrity="sha384-FumeYV1YxzNzOPXTH+JefnhJAtEII3XM6I9DYpnzvNiQETeN/sUwjATQgbT7chcH"></script>
 </head>
@@ -34,17 +34,19 @@
     <div class="buy" data-hub="https://hub.golemworks.app">
       <a class="btn" href="https://hub.golemworks.app/api/checkout/start" rel="nofollow">Buy now</a>
       <p class="fine sac"><b>On Windows 11, check this before you buy:</b> open Windows Security, then App &amp; browser control, then Smart App Control settings. If it says On, Golemworks cannot install on that PC yet. <a href="#smart-app-control">What you can do</a></p>
+      <p class="places" hidden></p>
       <p class="fine"><span class="early-note">$199 for the first 50, then $399. One-time.</span> Sales tax is added where it applies. Full refund within 14 days.</p>
       <p class="fine">Read the <a href="/docs/terms.html">Terms of Service</a> before you buy. <a href="#pricing">What you get</a></p>
     </div>
     <div class="signup no-checkout" hidden>
+      <p class="places" hidden></p>
       <form method="post" data-post="https://hub.golemworks.app/api/waitlist" data-done="You are on the list." novalidate>
         <label for="email" class="fine">Email</label>
         <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
         <button class="btn" type="submit">Join the waitlist</button>
       </form>
       <p class="result" role="status" aria-live="polite"></p>
-      <p class="fine">Buying is closed right now. We will email you when it opens. <a href="/privacy.html">Privacy policy</a></p>
+      <p class="fine"><span class="closed-note">Buying is closed right now. We will email you when it opens.</span> <a href="/privacy.html">Privacy policy</a></p>
     </div>
   </section>
 
@@ -155,6 +157,7 @@
     <p class="price full-price" hidden>$399 <span class="muted">one-time</span></p>
     <p class="early full-price" hidden>The first 50 places at $199 are taken.</p>
     <p class="tax muted">plus sales tax where it applies</p>
+    <p class="places" hidden></p>
     <p>One license covers up to 5 of your own computers and includes 12 months of updates and the phone app. Renewing after that is optional.</p>
     <div class="buy" data-hub="https://hub.golemworks.app">
       <a class="btn" href="https://hub.golemworks.app/api/checkout/start" rel="nofollow">Buy now</a>
@@ -164,12 +167,12 @@
     </div>
     <div class="signup no-checkout" hidden>
       <form method="post" data-post="https://hub.golemworks.app/api/waitlist" data-done="You are on the list." novalidate>
-        <label for="email-pricing">Join the waitlist to hear when buying opens</label>
+        <label for="email-pricing">Join the waitlist to hear when you can buy</label>
         <input type="email" id="email-pricing" name="email" placeholder="you@example.com" autocomplete="email" required>
         <button class="btn" type="submit">Join the waitlist</button>
       </form>
       <p class="result" role="status" aria-live="polite"></p>
-      <p class="fine">Your Claude plan is separate. Buying is closed right now: the waitlist hears first when it opens. <a href="/privacy.html">Privacy policy</a></p>
+      <p class="fine">Your Claude plan is separate. <span class="closed-note">Buying is closed right now: the waitlist hears first when it opens.</span> <a href="/privacy.html">Privacy policy</a></p>
     </div>
   </section>
 
@@ -195,6 +198,6 @@
   </footer>
 </div>
 <script src="/waitlist/assets/form.js" integrity="sha384-l1j18A7raXP00yGnj13ZCKao4iPsSKrArlBcJ2S8iW7Cugo+S68l5iskZwyfaW1h"></script>
-<script src="/waitlist/assets/buy.js" integrity="sha384-e2FsBh8cRC7UQU8eWbjIb50sBqyStg8pIVB2H8f5s65O2F8ww94CA9E0OCUgsKtu"></script>
+<script src="/waitlist/assets/buy.js" integrity="sha384-huF8xn6MlxWZfAGgzFoslTiXTku36T6OEeTu3p0PgHJhIOtWpF+DwkPkWSf/1FAQ"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Routine Golems · Golemworks guide</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-Nd99wcvcvk9FKhkwlBMkel1vXROKmo6gaHT0/VM94momkTAXs/iBARabCHvlak74">
+<link rel="stylesheet" href="/waitlist/assets/site.css" integrity="sha384-zPqtT0MLNr1z/YAQy3AKXbZ8GW3L4Ukm8fOKT6ihkKOpEEaNdRjb/XrlrP++L1mo">
 <script defer src="/waitlist/assets/visit.js" integrity="sha384-hpQ7yNDatJ1tnaM51mDuT0U3+RNBFJcu+GZKHEm+lxlESvDMOosp+A841DocCo9A" data-hub="https://hub.golemworks.app"></script>
 </head>
 <body>
@@ -72,10 +72,8 @@
 <p>A golem can set up a command routine too, for a job it built (a weekly measure script, say), in its own workspace only:</p>
 <pre><code>gw routine add &quot;Weekly measure&quot; --weekly mon --at 09:00 --command &quot;node measure.js&quot; --cwd &lt;folder&gt;
 </code></pre>
-<p>A scheduled command keeps running after the golem closes, so it starts as a <strong>proposal</strong>. A proposal never runs, on its timetable or with Run now, until you or your Overlord approve it. The Overlord gets a message with the exact command, the folder, the schedule and the golem that saved it, and the Board shows the routine as &quot;waiting for approval&quot;. To approve it, use the proposal number from that message:</p>
-<pre><code>gw routine approve &quot;Weekly measure&quot; --proposal 1
-</code></pre>
-<p>Approving prints what will run again. An approved command runs with your rights, and it runs whatever its files contain at the time, so approve only a folder you trust.</p>
+<p>A scheduled command keeps running after the golem closes, so it starts as a <strong>proposal</strong>. A proposal never runs, on its timetable or with Run now, until you or your Overlord approve it. The Overlord gets a message with the exact command, the folder, the schedule and the golem that saved it, and the Board shows the routine as &quot;waiting for approval&quot;. To answer it, open <strong>Routine Golems</strong> at the bottom of the Board and press <strong>Approve or decline</strong> on its row. The window shows the exact command, its folder, its schedule, who proposed it and what a golem gets when the command finds something. <strong>Approve</strong> lets it run; <strong>Decline</strong> deletes the routine golem.</p>
+<p>An approved command runs with your rights, and it runs whatever its files contain at the time, so approve only a folder you trust.</p>
 <p>Any change the golem makes to the routine afterwards (its command, folder, schedule or instructions) turns it back into a proposal with a new number, and an approval with the old number is refused. Your own changes and your Overlord's do not need approval. A golem can pause, resume or delete its own routine, but cannot approve it or touch another golem's.</p>
 <h2>One golem that stays</h2>
 <p>A new golem for each run starts clean and costs less, and it is the default. For a job that needs to remember earlier runs, or a signed-in browser, pick <strong>One golem that stays</strong> under <strong>Each run goes to</strong> (<code>--standing</code>). Golemworks starts that golem for the first run, then sends it a message for each later one. If you close it, the next run starts a new one. Deleting the routine golem, or switching it back to a new golem each run, closes it.</p>

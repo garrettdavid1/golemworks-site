@@ -135,7 +135,7 @@ If you run the hub, Mobile has an Admin tab, and the desktop app an Admin page i
 - **Ban log**: each ban, unban and delete, when, which account, and which of your devices did it.
 - **Site traffic**: visits to your public site (golemworks.app), counted by your own hub without cookies. Pick Today, 7 days or 30 days to see visitors and page views, a bar for each day, and the top pages, the sites that linked to you, `utm_source` and `utm_campaign` from your links, countries and devices. A visitor counts once a day, so someone who comes back another day counts again. Countries come from the browser's time zone, never its internet address. Nothing is counted from a browser that asks not to be tracked. Days run midnight to midnight UTC.
 
-In Mobile, Admin has an Accounts | Stats switch at the top. Stats there is the same ten cards as the desktop's Stats page, charts, popovers and summaries, read only: your computer sends them to the hub encrypted, every 15 minutes, and Summarize again is on the desktop. With names and steps only on for a workspace, a merge shows as its PR number and the summaries stay on the desktop.
+In Mobile, Admin has an Accounts | Stats switch at the top. Stats there shows the same cards as the desktop's Stats page, charts, popovers and summaries, read only: your computer sends them to the hub encrypted, every 15 minutes, and Summarize again is on the desktop. With names and steps only on for a workspace, a merge shows as its PR number and the summaries stay on the desktop.
 
 The desktop page shows no ban reasons, buyers' names or emails, or appeal words (a bought account you have not named says so): a golem can read what is on the desktop, so those stay in Mobile. Press "Refresh" at the top to read the hub again.
 

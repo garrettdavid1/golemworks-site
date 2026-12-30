@@ -28,7 +28,7 @@ If someone else runs your hub and sent you a sign-up link, they see counts and t
 
 ## Encryption and approving devices
 
-You approve each new computer or phone from a device that is already approved. Both screens show a 12-character code. Choose "They match" only if they are the same.
+You approve each new computer or phone from a device that is already approved. Both screens show a 12-character code. Choose "They match" only if they are the same. If this computer says the approving device has an older key, nothing was taken from it: approve from a device that is up to date, or revoke this computer in Mobile under Settings > Mobile and pair it again.
 
 An approval counts only in the account it was given in. A phone approved before this check was added learns its account the first time it shows a computer of that account. Until then, pressing "Start" on a request makes a new key first, and the new device gets that one. This may ask for Face ID, and it first names any device that must be approved again after. Safari can't pass its key to Golemworks on the same phone's Home Screen until then: open Golemworks on your computer, wait until your golems show in Safari, then press "Start" again. Approve only a device you have in front of you.
 

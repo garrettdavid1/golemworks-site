@@ -38,13 +38,9 @@ A golem can set up a command routine too, for a job it built (a weekly measure s
 gw routine add "Weekly measure" --weekly mon --at 09:00 --command "node measure.js" --cwd <folder>
 ```
 
-A scheduled command keeps running after the golem closes, so it starts as a **proposal**. A proposal never runs, on its timetable or with Run now, until you or your Overlord approve it. The Overlord gets a message with the exact command, the folder, the schedule and the golem that saved it, and the Board shows the routine as "waiting for approval". To approve it, use the proposal number from that message:
+A scheduled command keeps running after the golem closes, so it starts as a **proposal**. A proposal never runs, on its timetable or with Run now, until you or your Overlord approve it. The Overlord gets a message with the exact command, the folder, the schedule and the golem that saved it, and the Board shows the routine as "waiting for approval". To answer it, open **Routine Golems** at the bottom of the Board and press **Approve or decline** on its row. The window shows the exact command, its folder, its schedule, who proposed it and what a golem gets when the command finds something. **Approve** lets it run; **Decline** deletes the routine golem.
 
-```
-gw routine approve "Weekly measure" --proposal 1
-```
-
-Approving prints what will run again. An approved command runs with your rights, and it runs whatever its files contain at the time, so approve only a folder you trust.
+An approved command runs with your rights, and it runs whatever its files contain at the time, so approve only a folder you trust.
 
 Any change the golem makes to the routine afterwards (its command, folder, schedule or instructions) turns it back into a proposal with a new number, and an approval with the old number is refused. Your own changes and your Overlord's do not need approval. A golem can pause, resume or delete its own routine, but cannot approve it or touch another golem's.
 
