@@ -48,12 +48,20 @@
 <td>Run <code>gw restart --force</code>. When golemd still holds its port but has not answered for 30 seconds, it ends that one process (your golems keep running) and starts a fresh golemd. With <code>gw watchdog install</code> and <code>&quot;watchdog&quot;: { &quot;endSilent&quot;: true }</code> in config.json, the watchdog does the same by itself after about 2 minutes of silence and tells the Overlord; that is off by default, and off the watchdog only alerts</td>
 </tr>
 <tr>
+<td>An urgent &quot;could not recover everything&quot; alert from the watchdog</td>
+<td>It means a golem was still down when the watchdog looked again, or had been coming back for more than 5 minutes. A golem that is only waking, parked or closed sets off none. Open it to check, then <code>gw resume &lt;golem&gt;</code></td>
+</tr>
+<tr>
 <td>Still failing</td>
 <td>Settings &gt; golemd shows where the log file is</td>
 </tr>
 <tr>
 <td>Stray processes slow the computer</td>
 <td>Run <code>gw doctor</code></td>
+</tr>
+<tr>
+<td><code>gw doctor</code> says &quot;process numbers: golemd not held&quot; or &quot;broker not held&quot; (Windows)</td>
+<td>Everything works, but a command that ends a stranger's processes could end that program too. When the line names a command, run it: <code>gw restart</code> for golemd, <code>gw restart --broker</code> for the broker. The second closes every golem's terminal and resumes the golems, so pick a quiet moment. A golemd that started when you signed in is always &quot;not held&quot; until a <code>gw restart</code>. &quot;PowerShell refused it&quot; means this computer's rules do not allow it, and a restart will not change that</td>
 </tr>
 <tr>
 <td>A Waiting on you card says Install Claude Code, Claude Code gives an error, Sign in to Claude Code, Install Git, Git gives an error, Free up disk space or Golemworks can't save its data</td>
@@ -228,7 +236,7 @@
 </tr>
 <tr>
 <td>The Overlord says the computer is low on memory</td>
-<td>Memory stayed low for 3 minutes, or nearly ran out for a moment. The message names the golems and programs holding the most memory, including test runs started with <code>gw slot run</code>, which are never ended for it</td>
+<td>Memory stayed low for 3 minutes, or nearly ran out for a moment. The message names the golems and programs holding the most memory, including test runs started with <code>gw slot run</code>, which are never ended for it. It reaches the Overlord before other waiting notes. If memory recovered first, the Overlord reads in its next digest that it is over and how long it lasted</td>
 </tr>
 <tr>
 <td>A golem's worktree lost its node_modules</td>
@@ -240,7 +248,7 @@
 </tr>
 <tr>
 <td>A message or <code>gw task --thread</code> is refused with &quot;a message goes out only under its sender's own name&quot; or &quot;thread #N is the operator's or the Overlord's to give&quot;, or a message reads &quot;From unknown caller&quot;</td>
-<td>A golem sends only under its own name and ties work only to its own Chat thread, and a message nobody proved shows as an unknown caller's, never as yours. A slash command such as <code>/compact</code> runs when you, the Overlord or the golem itself sends it; another golem's arrives as plain words with its name in front. If a tool of yours needs the old way, run <code>gw settings --sender-guard off</code> in a terminal outside Golemworks: a message takes the name it gives and any caller links a thread, as before, and each one is logged; another golem's slash command still arrives as words. <code>gw settings --sender-guard on</code> puts the rule back. Only you can change it; a golem cannot</td>
+<td>A golem sends only under its own name and ties work only to its own Chat thread, and a message nobody proved shows as an unknown caller's, never as yours. A slash command such as <code>/compact</code> runs when you, the Overlord or the golem itself sends it; another golem's arrives as plain words with its name in front. A line in its message that is written like one of Golemworks' own, such as &quot;From the operator&quot;, starts with &quot;(sender's words)&quot;. If a tool of yours needs the old way, run <code>gw settings --sender-guard off</code> in a terminal outside Golemworks: a message takes the name it gives and any caller links a thread, as before, and each one is logged; another golem's slash command still arrives as words. <code>gw settings --sender-guard on</code> puts the rule back. Only you can change it; a golem cannot</td>
 </tr>
 <tr>
 <td>A golem says it can't share how Golemworks is built</td>

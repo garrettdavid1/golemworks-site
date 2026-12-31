@@ -1,7 +1,7 @@
 {
-  "commit": "6c1ea3e95a66845f29243b1c6aa24e5fb6eeb00f",
-  "branch": "main",
-  "copiedAt": "2026-12-26T11:20:34.325Z",
+  "commit": "a531361dfbc59b736bf11b0b0a13682f30fb7e1b",
+  "branch": "cycle-time-no-wait",
+  "copiedAt": "2026-12-29T16:10:25.582Z",
   "files": [
     "src/ui/golems.js",
     "src/ui/golems.css",

@@ -68,6 +68,7 @@
 </tbody>
 </table></div>
 <p>The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once. The command runs with your computer's rights, but gw commands only you can run (see The gw command) are refused inside it.</p>
+<p>On Windows, a command that runs a script or program kept in its own folder needs <code>.\</code> in front: <code>.\check.cmd</code>, not <code>check.cmd</code>. <code>node check.js</code> and programs found on your PATH need no change.</p>
 <h3>When a golem sets up the command</h3>
 <p>A golem can set up a command routine too, for a job it built (a weekly measure script, say), in its own workspace only:</p>
 <pre><code>gw routine add &quot;Weekly measure&quot; --weekly mon --at 09:00 --command &quot;node measure.js&quot; --cwd &lt;folder&gt;
@@ -99,6 +100,10 @@
 <tr>
 <td>failed</td>
 <td>It could not do the job</td>
+</tr>
+<tr>
+<td>waiting</td>
+<td>The golem it starts is in the launch queue, waiting for room. It turns ok once that golem starts, or needs you if the golem leaves the queue without starting</td>
 </tr>
 <tr>
 <td>no report</td>

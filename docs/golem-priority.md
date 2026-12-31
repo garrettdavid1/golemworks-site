@@ -110,6 +110,8 @@ A parked golem that something wakes (a watch, a gate decision, a rule, or anothe
 
 If a workspace stays over its cap for 5 minutes, Golemworks parks its lowest-ranked working golem when its turn ends, never in the middle of one, never one running a test, build, or deploy, and only one that a golem working there outranks. `gw resume` or the Board's parking button calls that park off until the workspace is back within its cap. The parked golem is told why and comes back from the queue when there is room. When Golemworks restarts or a pause ends, golems come back in list order.
 
+From 15 minutes before the daily factory review, the last free place in its workspace is kept for the review. A queued golem that would take that place waits, an Urgent one too, and so does a parked golem that something wakes. So do messages to an open golem whose next turn would take it, except the ones you send. `gw launch --now`, `gw queue start` and your own `gw resume` still start a golem at once. See "Flows and gates".
+
 To stop the parking but keep the waiting, set `caps.parkOverCap` to false in `config.json`. `caps.parkAfterMinutes` changes the 5 minutes.
 
 ## On your phone

@@ -108,7 +108,9 @@
       });
       const items = {};
       let rowsLeft = MOST_ROWS;
-      for (const { key } of measures) {
+      // A measure's second list, its records without the waits on a person, where one was sent.
+      const keys = measures.flatMap(({ key }) => (Object.hasOwn(packed.items, `${key}.noWait`) ? [key, `${key}.noWait`] : [key]));
+      for (const key of keys) {
         const item = Object.hasOwn(packed.items, key) ? packed.items[key] : fail();
         rowsLeft -= item?.days?.length || 0;
         need(rowsLeft >= 0);

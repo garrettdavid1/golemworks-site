@@ -30,6 +30,33 @@
     return { countedDays, counted: { through, soFar: { value: num(counted.soFar?.value), n: count(counted.soFar?.n) } } };
   }
 
+  const dayAt = (since, i) => (Number.isSafeInteger(i) && i >= 0 && i < MAX_DAYS ? dayKey(since, i) : null);
+
+  /** A measure's week against the weeks before, its 7-day line and its dots. */
+  function figuresOf(m, since) {
+    return {
+      thisWeek: { value: num(m.thisWeek?.value), n: count(m.thisWeek?.n) },
+      before: { value: num(m.before?.value), n: count(m.before?.n) },
+      change: num(m.change),
+      verdict: ["better", "worse", "same"].includes(m.verdict) ? m.verdict : null,
+      rolling: m.rolling.map((v, i) => ({ day: dayKey(since, i), value: num(v), n: count(m.rollingN?.[i]) })),
+      points: (Array.isArray(m.points) ? m.points : []).slice(0, MAX_DAYS).filter((p) => Array.isArray(p) && dayAt(since, p[0])).map(([i, value, n]) => ({ day: dayAt(since, i), value: num(value), n: count(n) })),
+    };
+  }
+
+  /** Cycle time again without the waits on a person, where the desktop sent it: its figures, how many PRs it leaves out and the same PRs' whole time. */
+  function noWaitOf(measure, since) {
+    const less = measure.noWait;
+    if (!less || typeof less !== "object" || !Array.isArray(less.rolling) || less.rolling.length > MAX_DAYS) return {};
+    return { noWait: { ...figuresOf(less, since), leftOut: count(less.leftOut), sameWhole: { thisWeek: num(less.sameWhole?.thisWeek), before: num(less.sameWhole?.before) } } };
+  }
+
+  /** The report the screen shows: with waits left out, a measure that has that reading shows it, named for it. */
+  function withoutWaits(report) {
+    const less = (m) => ({ ...m, ...m.noWait, label: `${m.label}, without waiting on you`, thin: m.noWait.thin || false, isWithoutWaits: true });
+    return { ...report, measures: report.measures.map((m) => (m.noWait ? less(m) : m)) };
+  }
+
   /** The sealed body in the desktop report's shape (days as { day, value, n } from since, points and markers by date), dropping what is not a measure, change or summary; null when not a Stats record. records: what the filters sum again, null when none came. */
   function expand(body) {
     if (!body || typeof body !== "object" || body.v !== 1 || typeof body.since !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(body.since) || !Array.isArray(body.measures)) return null;
@@ -56,12 +83,8 @@
         lineLabel: text(m.lineLabel) || "7-day Rolling Average",
         dotLabel: text(m.dotLabel) || "Daily Average",
         target: num(m.target),
-        thisWeek: { value: num(m.thisWeek?.value), n: count(m.thisWeek?.n) },
-        before: { value: num(m.before?.value), n: count(m.before?.n) },
-        change: num(m.change),
-        verdict: ["better", "worse", "same"].includes(m.verdict) ? m.verdict : null,
-        rolling: m.rolling.map((v, i) => ({ day: dayKey(since, i), value: num(v), n: count(m.rollingN?.[i]) })),
-        points: (Array.isArray(m.points) ? m.points : []).slice(0, MAX_DAYS).filter((p) => Array.isArray(p) && at(p[0])).map(([i, value, n]) => ({ day: at(i), value: num(value), n: count(n) })),
+        ...figuresOf(m, since),
+        ...noWaitOf(m, since),
         markers: (Array.isArray(m.markers) ? m.markers : [])
           .slice(0, MAX_DAYS)
           .filter((k) => Array.isArray(k) && at(k[0]))
@@ -402,12 +425,37 @@
     return ui.h("label", { class: "stats-hide-lines" }, [box, " Hide change lines"]);
   }
 
+  /** The switch between a measure's whole time and its time without waits; none where the desktop sent one reading. */
+  function waitSwitch(ui, m) {
+    if (!m.noWait) return null;
+    const choices = [["whole", "Whole time"], ["without", "Without time waiting on you"]];
+    const pick = (value) => {
+      ui.waits.keep(value === "without");
+      ui.redraw({ focus: `[data-action="waits"][data-key="${value}"]` });
+    };
+    return segments(ui, `${m.label}: which time counts`, "waits", choices, ui.waits.without ? "without" : "whole", pick);
+  }
+
+  /** What the reading without waits is, the same PRs' whole time to read it against, and how many PRs it leaves out. */
+  function waitNote(ui, m) {
+    if (!m.isWithoutWaits) return null;
+    const { sameWhole, leftOut } = m.noWait;
+    const whole = `${shown(m, sameWhole.thisWeek)} ${weekName(m)}, ${shown(m, sameWhole.before)} before`;
+    const [verb, whose] = leftOut === 1 ? ["PR is", "its"] : ["PRs are", "their"];
+    const weeks = Math.max(1, Math.round(m.rolling.length / 7));
+    const span = weeks === 1 ? "week" : `${weeks} weeks`;
+    const left = leftOut ? ` ${leftOut.toLocaleString()} ${verb} left out of the last ${span}: no record covers ${whose} time.` : "";
+    return ui.h("p", { class: "note" }, `Each PR less the time it waited on you, where a record says so. The same PRs' whole time: ${whole}.${left}`);
+  }
+
   /** A card's or a compare set's AI summary, under the id golemd keeps it by: the card's key (a fix family's, for all its windows) or compare:<keys>. */
   function summarySection(ui, id) {
     const { h } = ui;
     if (ui.report.matched) return h("p", { class: "note" }, "The AI summary is for all work: clear the filters to read it.");
     const kept = ui.report.summaries[id];
     const out = [h("h3", {}, "AI summary")];
+    const summed = id.replace(/^compare:/, "").split(",");
+    if (ui.report.measures.some((m) => m.isWithoutWaits && summed.includes(m.key))) out.push(h("p", { class: "note" }, "It describes the whole time, waits included."));
     if (kept?.hidden) out.push(h("p", { class: "note" }, "A workspace sends names only, so summaries show on the desktop."));
     else if (kept?.text) {
       const made = `${kept.model || "Sonnet"}, ${stamp(kept.madeAt)}, data as of ${String(kept.dataAsOf || "").slice(0, 10)}`;
@@ -482,11 +530,17 @@
     ]);
   }
 
+  /** A row, with its switch under it when it has one (a button cannot hold another). */
+  function rowSlot(ui, m) {
+    if (!m.noWait) return row(ui, m);
+    return ui.h("div", { class: "stats-row-slot" }, [row(ui, m), waitSwitch(ui, m), waitNote(ui, m)]);
+  }
+
   /** The first page: a row per card, in groups. */
   function listPage(ui) {
     const { h, report } = ui;
     const stale = report.stale ? `; the desktop could not rebuild it: ${report.stale}` : "";
-    const group = (g) => h("section", { class: "stats-group" }, [h("h3", { class: "subgroup" }, g.name), h("div", { class: "stats-rows" }, g.rows.map((m) => row(ui, m)))]);
+    const group = (g) => h("section", { class: "stats-group" }, [h("h3", { class: "subgroup" }, g.name), h("div", { class: "stats-rows" }, g.rows.map((m) => rowSlot(ui, m)))]);
     return [
       h("p", { class: "note" }, `This week against the 3 weeks before, as of ${stamp(report.asOf)}${stale}. Tap one for its chart.`),
       h("button", { type: "button", class: "small", "data-action": "compare", onclick: () => openPage(ui, "compare") }, "Compare measures"),
@@ -520,6 +574,8 @@
         m.change === null ? null : h("span", { class: `stats-${m.verdict}` }, ` ${signed(m, m.change)}, ${m.verdict}`),
         m.counted ? h("span", { class: "note" }, `. ${soFar(m)} (n ${m.counted.soFar.n}).`) : null,
       ]),
+      waitSwitch(ui, m),
+      waitNote(ui, m),
       m.caveat ? h("p", { class: "note" }, caveatOf(ui, m)) : null,
       windows,
       weeksSwitch(ui),
@@ -631,6 +687,7 @@
       withPopover(h, chart, days.length, (i) => [dateAt(i), ...valueLines(i)]),
       hideLinesBox(ui),
       h("ul", { class: "stats-legend-list" }, picked.map((m, i) => h("li", { class: `stats-key stats-key-${i}` }, `${m.label}: ${m.better} is better${m.counted?.through ? `, still counting after ${dateOf(m.counted.through)}` : ""}${view.scale === "own" ? "" : `, 100 = ${hundreds[i]}`}`))),
+      ...picked.flatMap((m) => [waitSwitch(ui, m), waitNote(ui, m)]),
       slider,
       readout,
       markers.some((marker) => marker.day === readDay) ? dayChanges(ui, readDay, markers, keys) : null,
@@ -638,12 +695,13 @@
     ];
   }
 
-  /** The Stats screen for one report, drawn with the app's h(); view ({ page: rows | detail | compare, key, window, weeks, picked, scale, day, menu }) changes in place, then redraw({ top, focus }): top on a new page, focus the control to put focus back on. lines: { hidden, hide(on) }, the viewer's choice to hide the change lines, and filters: { picks: { field: [values] }, keep(picks) }, both kept by the app. */
-  function screen(h, whole, view, redraw, lines = { hidden: false, hide() {} }, filters = { picks: {}, keep() {} }) {
+  /** The Stats screen for one report, drawn with the app's h(); view ({ page: rows | detail | compare, key, window, weeks, picked, scale, day, menu }) changes in place, then redraw({ top, focus }): top on a new page, focus the control to put focus back on. lines: { hidden, hide(on) }, the viewer's choice to hide the change lines, filters: { picks: { field: [values] }, keep(picks) } and waits: { without, keep(on) }, Cycle time without the waits on a person, all kept by the app. */
+  function screen(h, whole, view, redraw, lines = { hidden: false, hide() {} }, filters = { picks: {}, keep() {} }, waits = { without: false, keep() {} }) {
     // A pick kept for a menu these Stats do not have would leave nothing, with no menu to undo it.
     const known = new Set((whole.records?.fields || []).map((field) => field.key));
     const picks = Object.fromEntries(Object.entries(StatsSums.active(filters.picks)).filter(([key]) => known.has(key)));
-    const ui = { h, report: StatsSums.filtered(whole, picks), whole, view, redraw, lines, filters, picks };
+    const summed = StatsSums.filtered(whole, picks);
+    const ui = { h, report: waits.without ? withoutWaits(summed) : summed, whole, view, redraw, lines, filters, picks, waits };
     const pages = { detail: detailPage, compare: comparePage };
     const page = Object.hasOwn(pages, view.page) ? pages[view.page] : listPage;
     return h("div", { class: "stats" }, [filterBar(ui), ...page(ui)]);

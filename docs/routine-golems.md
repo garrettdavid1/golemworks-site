@@ -30,6 +30,8 @@ A job that mostly finds nothing does not need a golem each time. Give the routin
 
 The first line the command prints is the result you see. The same result several times in a row shows as one run, and the Overlord is told once. The command runs with your computer's rights, but gw commands only you can run (see The gw command) are refused inside it.
 
+On Windows, a command that runs a script or program kept in its own folder needs `.\` in front: `.\check.cmd`, not `check.cmd`. `node check.js` and programs found on your PATH need no change.
+
 ### When a golem sets up the command
 
 A golem can set up a command routine too, for a job it built (a weekly measure script, say), in its own workspace only:
@@ -59,6 +61,7 @@ A golem can also put itself on a timetable. Ask it to, and it runs `gw routine a
 | ok | Nothing to do |
 | attention | It needs you or the Overlord |
 | failed | It could not do the job |
+| waiting | The golem it starts is in the launch queue, waiting for room. It turns ok once that golem starts, or needs you if the golem leaves the queue without starting |
 | no report | The golem said nothing within an hour (`--limit` changes this) or closed first |
 | skipped | The previous run's golem was still open |
 | missed | The run did not start in time, for example while the computer was off or asleep |

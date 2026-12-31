@@ -5,6 +5,7 @@
 })(typeof self !== "undefined" ? self : this, () => {
   // What a thumbs-up says in the message's thread, as golemd types it.
   const ACK_WORDS = "Acknowledged";
+  const YES_WORDS = "Yes";
 
   /** Whether the feed came from a golemd that keeps threads: only then does a message offer Reply, since an older one would drop the thread. */
   const threaded = (view) => Boolean(view && view.replies && typeof view.replies === "object");
@@ -20,12 +21,99 @@
     return { entries, waiting: waiting.filter((w) => !inThread(w)), extra: extra.filter((e) => !inThread(e)) };
   }
 
+  /** A thread's summary. The feed's replies cover only threads with messages in the feed; the Threads list and the archived list cover older ones. */
+  function summaryOf(view, root) {
+    const listed = [...(view?.threads || []), ...(view?.archivedThreads || [])];
+    return view?.replies?.[root] || listed.find((t) => t.seq === root) || null;
+  }
+
   /** One thread: its first message (from the feed, or roots when older), its replies, and this phone's queued sends in it. */
   function of(view, root, waiting = []) {
     const entries = view?.entries || [];
     const first = entries.find((e) => e.seq === root) || view?.roots?.[root] || null;
     const replies = entries.filter((e) => e.parent === root);
-    return { first, entries: [first, ...replies].filter(Boolean), waiting: waiting.filter((w) => w.said?.parent === root), summary: view?.replies?.[root] || null };
+    return { first, entries: [first, ...replies].filter(Boolean), waiting: waiting.filter((w) => w.said?.parent === root), summary: summaryOf(view, root) };
+  }
+
+  // The kinds of message golemd counts in a thread's reply count.
+  const COUNTED = new Set(["you", "orchestrator", "note", "ask", "output"]);
+
+  /**
+   * A loaded message with the thumbs-up given since it was loaded.
+   * golemd marks only the messages in the feed (acked, saidYes, yesLost), so for a loaded one the marks are read from the replies in entries that name it (ack).
+   */
+  function withThumbsUp(message, entries) {
+    const thumbs = entries.filter((e) => e.ack === message.seq);
+    if (!thumbs.length) return message;
+    // A Yes that golemd could not deliver can be given again; an Acknowledge counts either way.
+    const isLost = (thumb) => thumb.text === YES_WORDS && thumb.unconfirmed;
+    const given = thumbs.find((thumb) => !isLost(thumb));
+    if (!given) return { ...message, yesLost: Math.max(message.yesLost || 0, thumbs.length) };
+    return { ...message, acked: true, ...(given.text === YES_WORDS ? { saidYes: true } : {}) };
+  }
+
+  /**
+   * The feed (view) with the loaded pages of thread root (fetched, from join) added.
+   * Only messages older or newer than the feed's are added: one from inside its range that the feed lacks was deleted.
+   * lastSummary is used when the feed no longer has a summary of the thread.
+   */
+  function withFetched(view, root, fetched, lastSummary = fetched?.summary) {
+    if (!view || !fetched) return view;
+    const entries = view.entries || [];
+    const oldest = entries[0]?.seq ?? Infinity;
+    const newest = entries.at(-1)?.seq ?? 0;
+    const older = fetched.entries.filter((e) => e.seq < oldest);
+    const newer = fetched.entries.filter((e) => e.seq > newest && e.seq >= oldest);
+    const joined = [...older, ...entries, ...newer];
+    const marked = (message) => withThumbsUp(message, joined);
+    // golemd's Threads list has every thread that is unread or has an open question, so a thread missing from it has neither.
+    const keptSummary = lastSummary && Array.isArray(view.threads) ? { ...lastSummary, asking: false, unread: 0 } : lastSummary;
+    return {
+      ...view,
+      entries: [...older.map(marked), ...entries, ...newer],
+      roots: fetched.first ? { [root]: marked(fetched.first), ...view.roots } : view.roots,
+      replies: summaryOf(view, root) || !keptSummary ? view.replies : { ...view.replies, [root]: keptSummary },
+    };
+  }
+
+  const countReplies = (entries) => entries.filter((e) => COUNTED.has(e.kind)).length;
+
+  /**
+   * Whether this phone's copy of a thread (from of) differs from golemd's, going by golemd's summary: replies are missing here,
+   * or a page loaded earlier (fetched) holds a reply deleted since or a question answered since.
+   */
+  function isOutOfDate(thread, fetched) {
+    if (!thread.first) return true;
+    const count = thread.summary?.count || 0;
+    const held = countReplies(thread.entries.filter((e) => e !== thread.first)) + (fetched?.earlier || 0);
+    if (held < count) return true;
+    if (!fetched) return false;
+    const isAskingChanged = Boolean(thread.summary?.asking) !== Boolean(fetched.summary?.asking);
+    return held > count || isAskingChanged;
+  }
+
+  /** Whether the thread's newest reply is here, going by golemd's summary. */
+  function holdsNewest(thread) {
+    const newestHeld = thread.entries.filter((e) => COUNTED.has(e.kind)).at(-1)?.seq || 0;
+    return newestHeld >= (thread.summary?.lastSeq || 0);
+  }
+
+  /** The oldest reply of thread root in the feed, or null. golemd is asked only for replies older than this one. */
+  const oldestReply = (view, root) => (view?.entries || []).find((e) => e.parent === root)?.seq ?? null;
+
+  /**
+   * Joins a page golemd sent to the pages already loaded (held).
+   * isEarlier: page comes just before them, so it goes in front.
+   * Otherwise page is newer. The loaded replies older than it are kept only when their number matches what golemd says comes before it; if not, page replaces them.
+   */
+  function join(held, page, { isEarlier = false } = {}) {
+    if (!held) return page;
+    if (isEarlier) return { ...held, first: page.first || held.first, entries: [...page.entries, ...held.entries], earlier: page.earlier };
+    const older = held.entries.filter((e) => e.seq < page.entries[0]?.seq);
+    if (!page.earlier || countReplies(older) + held.earlier !== page.earlier) return page;
+    // No question is open in the thread now, so an older page that still shows one open is out of date.
+    if (!page.summary?.asking && older.some((e) => e.kind === "ask" && e.open)) return page;
+    return { ...page, entries: [...older, ...page.entries], earlier: held.earlier };
   }
 
   /** The thread a message is in: a reply's first message, else its own seq. */
@@ -64,12 +152,15 @@
 
   /** The record as it reads once thread root is seen: no unread replies on it, in its summary, the Threads list and the Threads count, before golemd's next record says so. */
   function read(view, root) {
-    if (!threaded(view) || !view.replies[root]?.unread) return view;
-    const out = { ...view, replies: { ...view.replies, [root]: { ...view.replies[root], unread: 0 } } };
+    const summary = threaded(view) ? summaryOf(view, root) : null;
+    if (!summary?.unread) return view;
+    const out = { ...view };
+    if (view.replies[root]) out.replies = { ...view.replies, [root]: { ...view.replies[root], unread: 0 } };
     if (Array.isArray(view.threads)) out.threads = view.threads.map((t) => (t.seq === root ? { ...t, unread: 0 } : t));
     if (Array.isArray(view.archivedThreads)) out.archivedThreads = view.archivedThreads.map((t) => (t.seq === root ? { ...t, unread: 0 } : t));
     // The count leaves archived threads out already.
-    if (Number.isInteger(view.threadsUnread) && !view.replies[root].archived) out.threadsUnread = Math.max(0, view.threadsUnread - 1);
+    const isArchived = summary.archived || (view.archivedThreads || []).some((t) => t.seq === root);
+    if (Number.isInteger(view.threadsUnread) && !isArchived) out.threadsUnread = Math.max(0, view.threadsUnread - 1);
     return out;
   }
 
@@ -146,5 +237,5 @@
     };
   }
 
-  return { threaded, main, of, rootOf, landing, count, newest, read, list, unread, arrange, viewPrefs, stateOf, archivable, archiveQuestion, held, ACK_WORDS };
+  return { threaded, main, of, withFetched, isOutOfDate, holdsNewest, oldestReply, join, rootOf, landing, count, newest, read, list, unread, arrange, viewPrefs, stateOf, archivable, archiveQuestion, held, ACK_WORDS };
 });

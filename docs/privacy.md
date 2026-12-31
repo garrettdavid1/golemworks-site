@@ -34,6 +34,10 @@ An approval counts only in the account it was given in. A phone approved before 
 
 When you remove a device, your other devices get a new key, but only those that prove they hold the current one. A hub that never had your key can't make that proof, so it can't add a device of its own and get the new one. Stopping a request that was already sent the key, with "Cancel" or "They don't match", makes a new key too, so it may ask for Face ID.
 
+A service that files encrypted tasks for you, such as a voicemail intake, has a secret of its own. Settings > Mobile lists these services on your computer. If one says it needs a new secret, press **New secret** there, then copy the value from the user variable it names to where the service runs. Do it on the computer that should open what the service sends, which has to be a Windows one. Until the date shown, the old secret still works; if you remove a device before then, it stops at once, and Golemworks files a task that says so.
+
+If a service's secret leaked, press **New secret**, put the new value where the service runs, then press **End earlier secrets**. If the leaked one was made on another computer, press both buttons there too, and leave that new value unused. Without **End earlier secrets**, an earlier secret ends by itself 14 days after a new one was made on the same computer.
+
 See "Phone".
 
 Once this computer is approved, it encrypts what your phone reads, so the hub stores it without being able to read it. The hub can still tell that your computer is connected and when it sends. Tasks are encrypted when your account requires encryption.

@@ -33,10 +33,23 @@
         const live = fresh(read());
         return Object.fromEntries(Object.entries(live).map(([key, d]) => [key, d.text]));
       },
-      set(key, text) {
+      /** The kept drafts as the app's map holds them: the words, the slash command they were picked from, and whether they were typed here (slash-commands.js). */
+      drafts() {
+        const live = Object.entries(fresh(read()));
+        return live.map(([key, saved]) => {
+          const draft = { option: null, text: saved.text };
+          if (typeof saved.command === "string") draft.command = saved.command;
+          if (saved.typed === true) draft.typed = true;
+          return [key, draft];
+        });
+      },
+      set(key, text, command = null, typed = false) {
         const all = fresh(read());
-        if (String(text || "").trim()) all[key] = { text: String(text).slice(0, MAX_CHARS), at: now() };
-        else delete all[key];
+        if (String(text || "").trim()) {
+          all[key] = { text: String(text).slice(0, MAX_CHARS), at: now() };
+          if (command) all[key].command = command;
+          if (typed) all[key].typed = true;
+        } else delete all[key];
         write(all);
       },
       clear(key) {
@@ -51,11 +64,13 @@
   function persistedMap(storage, now = Date.now) {
     const saved = store(storage, now);
     const map = new Map();
-    for (const [key, text] of Object.entries(saved.all())) if (key.startsWith(PREFIX)) Map.prototype.set.call(map, key, { option: null, text });
+    for (const [key, draft] of saved.drafts()) {
+      if (key.startsWith(PREFIX)) map.set(key, draft);
+    }
     const set = map.set.bind(map);
     const del = map.delete.bind(map);
     map.set = (key, value) => {
-      if (String(key).startsWith(PREFIX)) saved.set(key, value?.text);
+      if (String(key).startsWith(PREFIX)) saved.set(key, value?.text, value?.command, value?.typed === true);
       return set(key, value);
     };
     map.delete = (key) => {

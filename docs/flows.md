@@ -45,7 +45,7 @@ Open the Flows page. Use "New flow" or "New step", or "Edit", "Duplicate" and "D
 | Instructions | What to do. For a gate, what you are approving |
 | Done when | How the golem knows the step is finished |
 | Warn after | Minutes before the step's time is highlighted. Empty means 30 |
-| Check command | Optional. The step is done only when this command succeeds. Run from the golem's starting folder, it runs in the golem's worktree. Not for gates |
+| Check command | Optional. The step is done only when this command succeeds. Run from the golem's starting folder, it runs in the golem's worktree. Not for gates. On Windows, a command that runs a script or program kept in its own folder needs `.\` in front: `.\check.cmd`, not `check.cmd`. `node check.js` and programs found on your PATH need no change. |
 
 After a gate that waits for the merge, a check looks at the pull request that passed the gate, also when the worktree is gone. To check another one, the golem names it: `gw step self <n> --pr <number>`.
 
@@ -156,7 +156,7 @@ The same window has **Move on to this step** and **Go back to this step**, which
 
 ## How the daily review changes flows
 
-The factory review reads what slowed golems down and proposes fixes. It is off until you turn it on, because it uses Claude: tick **Review my golems' work every day** at the end of setup, turn on **Daily factory review** in Settings > Flows, or run `gw settings factory-review on`. `gw settings factory-review off` stops it. It runs at 5:15 each day, or when the computer next wakes, and you can change the time under Routine Golems on the Board. To run it once, use `gw factory-review run`.
+The factory review reads what slowed golems down and proposes fixes. It is off until you turn it on, because it uses Claude: tick **Review my golems' work every day** at the end of setup, turn on **Daily factory review** in Settings > Flows, or run `gw settings factory-review on`. `gw settings factory-review off` stops it. It runs at 5:15 each day, or when the computer next wakes, and you can change the time under Routine Golems on the Board. To run it once, use `gw factory-review run`. When the workspace is at its cap of golems, the review's golem waits in the launch queue (`gw queue list`) instead of failing, and only one review a day waits there. From 15 minutes before its time, Golemworks keeps the workspace's last free place for it. Queued golems wait, and `gw queue list` says what the place is kept for and until when. An open golem finishes the turn it is in, but messages to it wait if its next turn would take that place, and its card on the Board says so. The hold ends when the review starts, or 15 minutes after its time, and the messages then go in by themselves. These open golems never wait: the Overlord, a merge steward, a golem at a nightly, a release or a merge, one that holds a test slot, and one you wrote to, answered, or gave a gate decision in the last hour. They can still fill the workspace, so the review may wait a few minutes.
 
 Each run has a token limit of 3,000,000 tokens, about twice the largest run of its first month. A review that reaches it is asked to stop and write up what it has, and is closed five minutes later. Its report then says the limit was hit.
 

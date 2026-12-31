@@ -120,14 +120,30 @@
     const isMatch = matching(records, picks);
     const days = records.days;
     const now = Date.parse(report.asOf);
-    const measures = report.measures.map((m) => {
-      const { aggregate, rows } = records.items[m.key];
+    /** A measure's sums over the matching rows of one list (of the records in only, when given), how many rows matched and their records. */
+    const summed = (measure, key, only = null) => {
+      const { aggregate, rows } = records.items[key];
       const list = [];
-      for (const [rec, at, day, value, den] of rows) if (isMatch[rec]) list.push(aggregate === "ratio" ? { at, day: days[day], num: value, den } : { at, day: days[day], value });
-      const sums = sumUp({ ...m, aggregate }, list, { days, now });
+      const seen = new Set();
+      for (const [rec, at, day, value, den] of rows) {
+        if (!isMatch[rec] || (only && !only.has(rec))) continue;
+        seen.add(rec);
+        list.push(aggregate === "ratio" ? { at, day: days[day], num: value, den } : { at, day: days[day], value });
+      }
+      const sums = sumUp({ ...measure, aggregate }, list, { days, now });
       // A week with no merges is a real 0, so a count needs enough only before.
       const thin = sums.before.n < THIN || (aggregate !== "sum" && sums.thisWeek.n < THIN);
-      return { ...m, ...sums, ...(thin ? { change: null, verdict: null, thin } : {}) };
+      return { n: list.length, seen, sums: { ...sums, ...(thin ? { change: null, verdict: null, thin } : {}) } };
+    };
+    const measures = report.measures.map((m) => {
+      const whole = summed(m, m.key);
+      const { noWait: kept, ...rest } = m;
+      const items = records.items[`${m.key}.noWait`];
+      if (!kept || !items) return { ...rest, ...whole.sums };
+      const less = summed(m, `${m.key}.noWait`);
+      const same = summed(m, m.key, less.seen).sums;
+      const sameWhole = { thisWeek: same.thisWeek.value, before: same.before.value };
+      return { ...rest, ...whole.sums, noWait: { ...less.sums, leftOut: whole.n - less.n, sameWhole } };
     });
     return { ...report, measures, matched: { ...tally(records.list, (i) => isMatch[i]), of: tally(records.list) } };
   }

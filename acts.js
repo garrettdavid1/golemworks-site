@@ -11,17 +11,21 @@
   /** The refusal of a device with no account key in an account with encryption on. */
   const notApproved = () => Object.assign(new Error(NOT_APPROVED), { code: "no-key" });
 
-  /** One phone's sealing without the page. account() is GET /api/devices; shown() is the account id on the page, not compared when left out; newKeys() are the keys this device made and the hub has not answered for (enroll.js), if any. */
-  function create({ E, store, account, shown = null, newKeys = () => null, memo = memoryMemo(), now = () => Date.now(), uuid = () => crypto.randomUUID() }) {
+  /** One phone's sealing without the page. account() is GET /api/devices; shown() is the account id on the page, not compared when left out; newKeys() are the keys this device made and the hub has not answered for (enroll.js), if any; mayNeedNewKey: whether a removal on this device waits for its new key or may still need one. */
+  function create({ E, store, account, shown = null, newKeys = () => null, mayNeedNewKey = () => false, memo = memoryMemo(), now = () => Date.now(), uuid = () => crypto.randomUUID() }) {
     let keys = null;
+    // With the keys this device made and the hub has not answered for.
+    let savedKeys = null;
     let accountId = null;
     const newest = () => KeyAccount.newestFor(keys, accountId);
     const where = (workshopId, kind, id) => ({ accountId, workshopId, kind, id: String(id) });
 
     /** Null only for an account with encryption off. With it on, a phone that holds the account key always seals, whatever the hub says, and one that holds none throws. */
     async function sealing() {
-      const saved = await store.load();
       const list = await account();
+      // After the list: the hub can hold that back until this phone has a newer key.
+      const saved = await store.load();
+      savedKeys = saved;
       keys = KeyAccount.withoutUntaken(saved, newKeys(), list);
       const firstUsedFor = memo.get("account");
       if (!KeyAccount.newestHeld(keys)) return withoutKey(list, firstUsedFor);
@@ -93,25 +97,51 @@
       return { ref, blob: E.encryptFile(key, where(workshopId, "attachment", ref), bytes, { epoch }) };
     }
 
-    /** What a sealed record holds, or null when it does not open here (another key, moved, or changed). */
-    function open(workshopId, kind, id, envelope) {
-      if (!envelope || !keys) return null;
+    function openWith(accountKeys, context, envelope) {
+      if (!envelope) return null;
       try {
-        return E.decryptRecord(keys.accountKeys, where(workshopId, kind, id), envelope).body;
+        return E.decryptRecord(accountKeys, context, envelope).body;
       } catch {
         return null;
       }
     }
 
+    /** What a sealed record holds, or null when it does not open here (another key, moved, or changed). */
+    function open(workshopId, kind, id, envelope) {
+      return keys ? openWith(KeyAccount.keysFor(keys, accountId), where(workshopId, kind, id), envelope) : null;
+    }
+
+    /** As open, under this account's newest key alone: a removed device still holds the older ones. Null while a newer one is not made or not in use yet. */
+    function openNewest(workshopId, kind, id, envelope) {
+      const held = newest();
+      const isInUse = Boolean(held) && KeyAccount.newestFor(savedKeys, accountId)?.epoch === held.epoch;
+      return isInUse && !mayNeedNewKey() ? openWith({ [held.epoch]: held.key }, where(workshopId, kind, id), envelope) : null;
+    }
+
     // accountId and epoch: the account this key seals for and its newest key, for the task reader's memo (public/task-merge.js).
-    const api = { seal, sealFile, open, uuid, accountId: () => accountId, epoch: () => newest()?.epoch ?? null };
+    const api = { seal, sealFile, open, openNewest, uuid, accountId: () => accountId, epoch: () => newest()?.epoch ?? null };
     return { sealing, api };
   }
 
-  /** Opens a golem's thread in place (a reply only under its own message and golem); with a key held, unsealed items are marked unverified. */
-  function openThread(acts, workshopId, golemId, items) {
-    if (!acts) return items;
+  /** Opens a golem's thread in place (a reply only under its own message and golem); with a key held, or none on an account known to be encrypted, unsealed words are marked unverified. */
+  function openThread(acts, workshopId, golemId, items, { encrypted = false } = {}) {
     const list = items || [];
+    // Edit acts on these: whose thread it is comes from the page, and a command or a thread only from the sealed words, never from the hub.
+    for (const item of list) {
+      delete item.command;
+      delete item.parent;
+      delete item.words;
+      if (item.kind !== "link") Object.assign(item, { workshopId, golemId });
+    }
+    if (!acts) {
+      // A hub that keeps this page from its key must not pass its own words off as the operator's; a sealed item has none here.
+      if (!encrypted) return items;
+      const messagesAndReplies = list.flatMap((item) => [item, ...(item.replies || [])]);
+      for (const entry of messagesAndReplies) {
+        if (entry.text) entry.text = `${NOT_SEALED} ${entry.text}`;
+      }
+      return items;
+    }
     const lastMessage = list.filter((t) => t.kind === "message").at(-1);
     for (const item of list) {
       if (item.kind === "link") {
@@ -123,7 +153,8 @@
       else {
         const body = acts.open(workshopId, item.kind, item.id, item.sealed);
         const words = typeof body?.text === "string" ? body.text : "";
-        if (!body || body.golemId !== golemId) item.text = NOT_OPENED;
+        // No Edit on it: the box would get this note, and the words held for a device that can open them would go.
+        if (!body || body.golemId !== golemId) Object.assign(item, { text: NOT_OPENED, unopened: true });
         else if (item.kind === "answer" && typeof body.label === "string" && Number.isInteger(body.option)) item.text = words ? `${body.label}: ${words}` : body.label;
         else item.text = words || attachedOnly(body.files);
         // The words as sent (none for files alone): the Orchestrator chat matches them to the feed's copy.
@@ -132,6 +163,8 @@
         if (body && body.golemId === golemId && typeof body.yes === "string") Object.assign(item, { text: "Yes", words: "Yes", lateWords: words });
         // A reply in a Chat thread: its first message's seq, so a queued one shows in that thread.
         if (body && body.golemId === golemId && Number.isInteger(body.parent) && body.parent > 0) item.parent = body.parent;
+        // Sent as one of the golem's slash commands: Edit under Not sent puts it back as one.
+        if (body && body.golemId === golemId && body.command === true) item.command = true;
         if (body && Array.isArray(body.files)) item.files = body.files.map((f) => String(f?.name || "file"));
       }
       for (const reply of item.replies || []) {

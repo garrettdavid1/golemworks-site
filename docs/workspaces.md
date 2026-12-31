@@ -60,3 +60,5 @@ Golems with a project go by the project's priority instead. See "Golem priority"
 ## Move a golem
 
 Run `gw move <golem> --workspace <name>`. The golem keeps running.
+
+Only you or the Overlord can move a golem into or out of a workspace whose pages stay apart.

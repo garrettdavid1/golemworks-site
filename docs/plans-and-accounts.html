@@ -123,7 +123,7 @@
 <li><strong>When Chrome does not answer.</strong> One item on Waiting on you names the account to sign in to, and closes once Chrome works. Chrome answers the same when it is closed, has no extension or is signed in to another account, so Golemworks cannot say which. A routine golem's run whose browser work did not run counts as &quot;needs you&quot;, never as OK.</li>
 <li><strong>Usage.</strong> Golems using the browser never move to another account at a limit, since Chrome would not work there. You are warned at 85% and again at 95% of that account's week.</li>
 </ul>
-<p>Golems on your other accounts hand their pages to it, so every link opens in the same browser. Each page handed over uses a little of that account's usage. An update keeps the page's link.</p>
+<p>Golems on your other accounts hand their pages to it, so every link opens in the same browser. Each page handed over uses a little of that account's usage. An update keeps the page's link. A golem you move to another account can still change the pages it made with <code>gw artifacts publish</code>: Golemworks keeps the newest files of each on this computer for 30 days after its last change (1 GB in all), and <code>gw artifacts source &lt;link&gt; &lt;new folder&gt;</code> gives a golem a copy.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -247,7 +247,7 @@
 <h2>A Codex account</h2>
 <p>A golem can also run on OpenAI's Codex, signed in with a ChatGPT plan.</p>
 <ol>
-<li>Open Settings &gt; AI accounts &gt; Codex. If Codex is not installed on this computer, press &quot;Install Codex&quot;. Golemworks runs OpenAI's own installer, shows how far it is, and finds Codex when it ends. If it cannot, the page says why, with &quot;Try again&quot; and the command to run yourself. For a Codex too old for Golemworks, the button says &quot;Update Codex&quot;. On Linux there is no button: copy the command and run it in a terminal, then press &quot;Check again&quot;.</li>
+<li>Open Settings &gt; AI accounts &gt; Codex. If Codex is not installed on this computer, press &quot;Install Codex&quot;. Golemworks runs OpenAI's own installer, shows how far it is, and finds Codex when it ends. The button works whoever restarted Golemworks last, you or a golem. On a Mac that reaches the internet only through a proxy set in your shell, start Golemworks yourself first. If it cannot, the page says why, with &quot;Try again&quot; and the command to run yourself. For a Codex too old for Golemworks, the button says &quot;Update Codex&quot;. On Linux there is no button: copy the command and run it in a terminal, then press &quot;Check again&quot;.</li>
 <li>Under &quot;Add a Codex account&quot;, type a name, tick the workspaces it may run in and press &quot;Add a Codex account&quot;.</li>
 <li>A tab opens for the sign-in. Finish it in your browser. The page then says &quot;signed in&quot;. Codex does not tell Golemworks which ChatGPT account it is, so pick a name that says so.</li>
 <li>Start a golem on it by picking the account in Launch Golem, or by naming it in <code>gw launch</code>.</li>

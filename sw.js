@@ -1,7 +1,7 @@
 "use strict";
 // Service worker: shows pushes, opening golemd's sealed ones with the account key (push-open.js), and opens the app on a tap. No offline cache in phase 1.
 try {
-  importScripts("/vendor/e2e/libsodium.js", "/vendor/e2e/libsodium-wrappers.js", "/vendor/e2e/e2e.js");
+  importScripts("/vendor/e2e/libsodium.js", "/vendor/e2e/libsodium-wrappers.js", "/vendor/e2e/e2e.js", "/key-account.js");
 } catch {
   // Without the encryption core a sealed push still shows, as the generic note.
 }

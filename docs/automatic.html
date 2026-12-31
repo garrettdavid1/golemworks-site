@@ -22,7 +22,7 @@
 <li><strong>Terminal:</strong> <code>gw settings &lt;switch&gt; off</code> turns it off and <code>gw settings &lt;switch&gt; on</code> turns it back on. <code>gw settings automatic</code> lists every switch with its state.</li>
 </ul>
 <p>A change applies at once, except where the table says it takes effect when golemd next starts (<code>gw restart</code>).
-You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, <code>output-mask</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, <code>pages-account</code>, <code>browser-account</code> and <code>golem-keys</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, <code>repo-nightly</code>, which runs commands by itself at night, <code>package-install</code>, which installs packages by itself, and <code>use-up-week</code>, which decides whether golems are asked to use up your plan. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
+You or the Overlord flip these switches. Only you flip the switches that guard golems (<code>golem-marker</code>, <code>merge-head-check</code>, <code>post-merge-watch</code>, <code>output-mask</code>, the seven guards, <code>ask-guard</code> to <code>env-guard</code>, <code>timeout-guard</code>, <code>pages-account</code>, <code>browser-account</code> and <code>golem-keys</code>), the two that decide how golems' PRs are graded (<code>pr-quality-judge</code>, <code>pr-quality-background</code>), <code>stats</code>, which measures golems' work, <code>hub-machine-hours</code>, which sends this computer's figures off it, <code>repo-nightly</code>, which runs commands by itself at night, <code>package-install</code>, which installs packages by itself, and <code>use-up-week</code>, which decides whether golems are asked to use up your plan. The Overlord cannot flip these, so a golem cannot get a guard turned off by asking it. While Golemworks is paired with your phone, <code>auto-update</code> is switched in Settings &gt; Account (with Windows Hello or Touch ID) or in Mobile.</p>
 <h2>Switches in Settings</h2>
 <div class="table"><table>
 <thead>
@@ -222,7 +222,7 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 </tr>
 <tr>
 <td><code>ask-guard</code></td>
-<td>Sends a golem's question back when it has no context, an option with no description, or no one option marked (Recommended). Each question a golem asks you. Off, the Overlord's word cap (<code>reply-cap</code>) still applies.</td>
+<td>Sends a golem's question to the Overlord first, and back when context, a description or the (Recommended) pick is missing. Each question a golem asks you. Off, the Overlord's word cap (<code>reply-cap</code>) still applies.</td>
 <td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>
@@ -265,6 +265,12 @@ You or the Overlord flip these switches. Only you flip the switches that guard g
 <tr>
 <td><code>env-guard</code></td>
 <td>Stops a command that would print every environment variable, or a file known to hold keys, and says how to list names only. Each shell command a golem or the Overlord runs.</td>
+<td>AI accounts &gt; Claude</td>
+<td>On</td>
+</tr>
+<tr>
+<td><code>timeout-guard</code></td>
+<td>On Windows, stops a command that uses Git Bash's timeout, which can end other golems' commands when its limit runs out. Each Bash or Monitor command a golem or the Overlord runs.</td>
 <td>AI accounts &gt; Claude</td>
 <td>On</td>
 </tr>

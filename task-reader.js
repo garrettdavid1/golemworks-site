@@ -40,11 +40,11 @@
       save();
     }
 
-    /** GET /api/feed's encryption.stop: clears the mark only when it opens under a key held here, says required: false, and is not older than the mark. */
+    /** GET /api/feed's encryption.stop: clears the mark only when it opens under the newest key held here, says required: false, and is not older than the mark. */
     function acceptStop(acts, envelope) {
       const accountId = acts?.accountId?.() || null;
       if (!envelope || !sticky(accountId)) return false;
-      const body = acts.open("tasks", "encryption-stop", "stop", envelope);
+      const body = acts.openNewest("tasks", "encryption-stop", "stop", envelope);
       if (!TaskMerge.stopClears(body, memo[accountId].sealedAt)) return false;
       stopRequiring(accountId);
       return true;

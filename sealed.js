@@ -1,8 +1,8 @@
 // Encrypted feed on the phone (README "Encrypted feed"): opens the sealed records a keyed workshop sends and fills in what the hub can no longer read.
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./run-order"));
-  else root.GolemworksSealed = factory(root.RunOrder);
-})(typeof self !== "undefined" ? self : this, ({ BUCKETS, ofWorkshop, byRunOrder }) => {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./run-order"), () => require("./key-account"));
+  else root.GolemworksSealed = factory(root.RunOrder, () => root.KeyAccount);
+})(typeof self !== "undefined" ? self : this, ({ BUCKETS, ofWorkshop, byRunOrder }, keyAccount) => {
   const SEEN = "golemworks-sealed-seen";
   // As src/waiting.js sections: Waiting on you, golems' needs and overlords' posts above every task, then priority, kind, due or since.
   const RANK = { urgent: 0, high: 1, normal: 2, low: 3 };
@@ -142,8 +142,8 @@
     }
   }
 
-  /** E: GolemworksE2E; loadKeys: async () => keys or null; storage: localStorage, keeping each record's newest seq so an older copy is caught after a reload. */
-  function create({ E, loadKeys, nameKey = null, storage = null, now = () => Date.now() }) {
+  /** E: GolemworksE2E; loadKeys: async () => keys or null; newestEpoch(keys, accountId): the epoch of this account's newest key in use, or null; storage: localStorage, keeping each record's newest seq so an older copy is caught after a reload. */
+  function create({ E, loadKeys, nameKey = null, newestEpoch = null, storage = null, now = () => Date.now() }) {
     let seen = {};
     try {
       seen = JSON.parse(storage?.getItem(SEEN) || "{}") || {};
@@ -161,9 +161,9 @@
       return held;
     }
 
-    /** One record's body. Refuses a changed or moved record (E2EError forged) and one older than this phone has opened (rolled-back); the same seq again is the same record fetched again. */
+    /** One record's body, opened only with a key that may be this account's. Refuses a changed or moved record (E2EError forged) and one older than this phone has opened (rolled-back); the same seq again is the same record fetched again. */
     function open(held, accountId, workshopId, kind, id, record) {
-      const { body, seq } = E.decryptRecord(held.accountKeys, { accountId, workshopId, kind, id }, record);
+      const { body, seq } = E.decryptRecord(keyAccount().keysFor(held, accountId), { accountId, workshopId, kind, id }, record);
       const keyOf = (one) => JSON.stringify([accountId, workshopId, kind, one]);
       const key = keyOf(id);
       if (kind === "stats" && seen[keyOf(OTHER_STATS[id])] - seq > STATS_PAIR_MS) throw Object.assign(new Error(`an older copy of stats, in its ${id} form`), { code: "rolled-back" });
@@ -216,6 +216,7 @@
         }
         let summary = null;
         let problem = null;
+        let isOldCopy = false;
         if (w.sealed.summary) {
           try {
             if (keyError) throw keyError;
@@ -225,12 +226,15 @@
             await nameKey?.(held, w.sealed.summary.epoch, view.accountId).catch(() => {});
           } catch (error) {
             problem = why(error);
+            isOldCopy = error.code === "rolled-back";
           }
         } else if (wasSealed(w.id)) problem = "the hub sent no summary Mobile here can check";
         const s = summary || {};
         const filled = {
           ...w,
           stale: problem || w.stale,
+          // An older copy says nothing about the key the computer uses now. One that does not open for another reason still counts: a new device may not have the old key.
+          usesOldKey: Boolean(w.sealed.summary && held && !isOldCopy && w.sealed.summary.epoch < newestEpoch?.(held, view.accountId)),
           overlord: s.overlord || null,
           paused: s.paused || null,
           version: s.version || null,
@@ -288,7 +292,9 @@
               ...(Array.isArray(body.archivable) ? { archivable: body.archivable.filter(Number.isInteger) } : {}),
             }
           : {};
-        return { ...(body.voice === true ? { voice: true } : {}), golemId: typeof body.golemId === "string" ? body.golemId : null, entries: body.entries.filter(entry), last: body.last ?? null, ...threads };
+        // readsThreads: golemd answers asks for older threads (chatThread). It is read here, not with the threads, because a full record leaves those out.
+        const readsThreads = body.readsThreads === true ? { readsThreads: true } : {};
+        return { ...(body.voice === true ? { voice: true } : {}), ...readsThreads, golemId: typeof body.golemId === "string" ? body.golemId : null, entries: body.entries.filter(entry), last: body.last ?? null, ...threads };
       } catch {
         return null;
       }
@@ -412,6 +418,30 @@
       return { query: words(body?.query), words: list(body?.words).filter((w) => typeof w === "string" && w), results, more: body?.more === true };
     }
 
+    /**
+     * Opens golemd's answer (answer.sealed, sealed under id) to an ask for the Chat thread that message askedSeq is in.
+     * Returns { thread, first, entries, earlier, summary }; earlier is how many replies come before entries.
+     * Returns { gone: true } when golemd's Chat no longer has the message, and null from an older golemd, which takes the ask for an empty search.
+     */
+    async function chatThread(accountId, workshopId, id, answer, askedSeq) {
+      if (!answer?.sealed) throw new Error("the hub sent this thread in a form Mobile here can't check");
+      const body = open(await keys(), accountId, workshopId, "chat-found", id, answer.sealed);
+      if (body?.askedSeq === undefined) return null;
+      if (body.askedSeq !== askedSeq) throw new Error("the computer sent another thread; try again");
+      if (body.gone === true) return { gone: true };
+      const isEntry = (e) => e && typeof e === "object" && Number.isSafeInteger(e.seq) && e.seq > 0 && typeof e.kind === "string";
+      if (!Number.isSafeInteger(body.thread) || body.thread < 1) throw new Error("the computer sent this thread in a form Mobile here can't read");
+      const entries = list(body.entries).filter((e) => isEntry(e) && e.parent === body.thread).sort((a, b) => a.seq - b.seq);
+      return {
+        thread: body.thread,
+        first: isEntry(body.first) ? body.first : null,
+        entries,
+        // An earlier page is asked for from the oldest reply here, so with no replies there is nothing to ask from.
+        earlier: entries.length && Number.isSafeInteger(body.earlier) && body.earlier > 0 ? body.earlier : 0,
+        summary: body.summary && Number.isInteger(body.summary.count) ? body.summary : null,
+      };
+    }
+
     /** Waiting on you with the sealed workshops' items (from the opened feed) ranked in among the hub's. */
     function waiting(view, opened) {
       const sealedOnes = list(opened?.workshops).filter((w) => w.sealed && w.waiting?.length);
@@ -423,7 +453,7 @@
       return { ...view, ...sections(items) };
     }
 
-    return { feed, history, quiet, commands, projects, priority, priorityPreview, stats, readsPackedStats, artifacts, artifactText, speech, chatFound, waiting, wasSealed };
+    return { feed, history, quiet, commands, projects, priority, priorityPreview, stats, readsPackedStats, artifacts, artifactText, speech, chatFound, chatThread, waiting, wasSealed };
   }
 
   return { create, sections, fromTasks, withTasks, cleanMerged };

@@ -13,6 +13,7 @@
 | `gw usage` | Shows plan usage |
 | `gw chrome` | Says which golem is using Chrome and which are waiting their turn |
 | `gw waiting` | Lists what is waiting on you |
+| `gw ok` | Lists the OKs golems asked for, such as one production count. See "Asks and approvals" |
 
 ## Work with golems
 
@@ -110,6 +111,8 @@ For anything else, run `gw analytics target #714 "slot wait" --guardrail "succes
 
 ## See whether golems are getting better
 
+`gw stats queue` shows what Golemworks' own merged pull requests waited for between ready and merged over the last 14 days (`--days`): grades, a fix, a shared run or nightly, their turn, or a hold. A wait whose start or end has no record is shown as not known. `--prs` lists each one.
+
 `gw stats` shows how well golems work tasks and pull requests: how long work takes from the golem starting to the merge, how many golems on a flow finished, how many pull requests golems merged (a sum per day and week, compared with the average of the 3 weeks before), how many review rounds a golem needed before its pull request, the AI judge's grade, how big pull requests are, and the tokens each pull request and each changed line took. Each line compares the last 7 days with the 3 weeks before and says whether that is better or worse. `gw stats tokensPerPr` shows one measure week by week and day by day. Add `--json` for every number, 26 weeks back. It reads what Golemworks already recorded, so a pull request appears once its golem's record or its quality card does. Pull requests merged is the exception: Golemworks reads GitHub's merged pull requests by your GitHub sign-in, in the repos golems have worked in, once an hour (and the Board's Merged today, which counts the same way, reads the last day and a half every minute), so it matches GitHub within the hour; `gw stats merges` reads them now. Its chart line is the 7-day total, not an average.
 
 It also shows bugs per 1,000 lines of product code, with each bug counted against the pull request that caused it, the share of pull requests that are fixes, and how many the merge steward found ready on its first look. A bug counts when it is fixed within 30 days, so that line compares the newest week that has had its 30 days, names it, and marks later days as still counting. Golemworks traces new fixes once a day; `gw stats bugs` traces them now. The merge steward's verdict counts when its line starts `ready: gw:<number> ... at <commit>` or `fix: gw:<number> ... at <commit>`.
@@ -170,7 +173,7 @@ On a merged PR the card also has lines 15 to 18 from Golemworks' own copy of the
 
 `gw pr check [<PR link>] [--ack "<why>"] [--json]` answers before a merge: exit 1 when the PR needs a person's review that nobody acknowledged at its current commit, or adds or changes a changelog/ entry that fails the changelog tests (`--ack` does not waive that, and the text names the file and what is wrong), or has a `Merge after: <PR link>` line naming a pull request that is not merged yet (`--ack` does not waive that either; see PR quality), 0 when it may merge, 2 when GitHub can't be read. It scores the PR first, without Claude, when its card is older than its head. With no PR it checks the current branch's. `--ack` records who reviewed it and what they decided, and whether an agent (gw run in a golem's or the Overlord's pane) or a person did; the check's text and `--json` say which. Golemworks' merge guard runs it on every `gh pr merge` into Golemworks or its hub, and only a 0 merges. Those two repos take a merge only as a command of its own: `gh pr merge <number>`, with at most one `cd <folder> &&` before it. In those two repos it also exits 1 while any of the AI judge's grades but Risk is under 4 or missing at the PR's head, and prints each one's reason and lines; there `--ack "<why>" --reviewer "<who read it>"` works only for the Overlord and the operator. Before it passes a PR there, it reads GitHub again: a push or a new base during the check fails it, so merge with `gh pr merge <number> --match-head-commit <head>`, the head `--json` gives. When no golem run is recorded as the maker of one of your pull requests it says that too, without holding the merge.
 
-Risk is graded and shown, but holds no merge: a change's risk is part of it, so the PR merges once that risk is named and limited. In these two repos `gw pr score --judge` judges no open PR: Golemworks does, once per commit, after the PR is reported ready.
+Risk is graded and shown, but holds no merge: a change's risk is part of it, so the PR merges once that risk is named and limited. In these two repos `gw pr score --judge` judges no open PR: Golemworks does, once per commit, after the PR is reported ready. Low grades go to the golem that made the PR, also when it set up the branch or worktree itself; when no open golem is known to have made it, the Overlord is told.
 
 `gw pr rounds [owner/repo] [--json]` lists each graded PR's rounds: the grades, what was fixed, the tokens spent judging and fixing, and who accepted what.
 

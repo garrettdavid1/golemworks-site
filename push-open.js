@@ -59,7 +59,7 @@
     if (!label || !keys || !/^A sign-up link was used/.test(note.body)) return note;
     try {
       const { accountId, linkId, sealed } = label;
-      const name = line(E.decryptRecord(keys.accountKeys, { accountId, workshopId: "operator", kind: "signup-label", id: String(linkId) }, sealed).body?.name, 60);
+      const name = line(E.decryptRecord(root.KeyAccount.keysFor(keys, accountId), { accountId, workshopId: "operator", kind: "signup-label", id: String(linkId) }, sealed).body?.name, 60);
       return name ? { ...note, body: note.body.replace(/^A sign-up link was used/, `${name}'s sign-up link was used`) } : note;
     } catch {
       return note;
@@ -81,7 +81,7 @@
       if (!data?.sealed) return !keys || HUB_TAGS.test(String(data?.tag || "")) ? named(plainNote(data), data?.label, E, keys) : FALLBACK;
       if (!keys) return FALLBACK;
       const { accountId, workshopId, envelope } = data.sealed;
-      const { body, seq } = E.decryptRecord(keys.accountKeys, { accountId, workshopId, ...CONTEXT }, envelope);
+      const { body, seq } = E.decryptRecord(root.KeyAccount.keysFor(keys, accountId), { accountId, workshopId, ...CONTEXT }, envelope);
       const key = JSON.stringify([accountId, workshopId]);
       const seqs = await seen.load(key);
       if (seqs.includes(seq) || seq < Math.max(0, ...seqs) - SEEN_SPAN) return FALLBACK;

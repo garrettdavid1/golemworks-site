@@ -88,6 +88,12 @@ If you still have another approved device:
 1. In Mobile, open Settings > Account > Your devices and press "Remove" beside the lost phone.
 2. Leave "Also remove the passkey it signs in with" checked and press "Remove". The lost phone is signed out and can't sign in with that passkey again.
 
+The "Remove" sheet names the devices that stay. If one of them is not yours, press "Cancel" and remove that one first.
+
+If Mobile then says "The removal is not finished", the lost phone may still read what you send. Press "Try again" and confirm with Face ID. Until it is finished, a line above the message box says "A removed device may still read what you send"; press it to open the sheet again. If it is still not finished after a few tries, press "Start over" under Settings > Account.
+
+After a removal, a device may say "Has not confirmed the new key yet: a removed device may still read what it sends" in Your devices. That ends once you open Mobile on it, or once that computer is on and connected. If it stays, update Golemworks on that computer.
+
 If another of your devices uses the same passkey, for example through a password manager, it is signed out too. Sign in there with another passkey. If it has none, press "Invite a device" under Settings > Account, choose "Phone or tablet" and open the link on it.
 
 "Remove" may first name a device that must be approved again after this. That is a computer on an older Golemworks, or a phone that has not opened Mobile since the update. To avoid it, press "Cancel", update the computer or open Mobile on that phone, then press "Remove" again. If the lost phone can still open your account, remove it at once instead: the computer asks for approval again by itself, and the phone shows "Ask for approval".

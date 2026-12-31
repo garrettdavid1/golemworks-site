@@ -78,6 +78,7 @@
   // Thumbs-ups this phone sent, "<workshop>/<seq>" -> the message's yesLost at the press. yesLost is golemd's count of Yeses to that message that never reached
   // the Overlord (none: 0). The button stays pressed until golemd's acked mark comes; a higher count means this one was lost, so it can be pressed again.
   const acksSent = new Map();
+  const REPLIES_MS = 60e3; // how long to wait for a page of a thread: longer than the hub itself waits for the computer
   let quietSeenFailedAt = 0; // a thread's read mark last failed (a golemd from before Mobile's mark): not tried again for SEEN_RETRY_MS
   const SEEN_RETRY_MS = 10 * 60e3;
   let sheetFocus = null; // the said id a push opened the sheet on: shown even when older than the last five
@@ -126,6 +127,8 @@
   const MAX_SAY = 2000;
 
   // ---------- helpers ----------
+
+  const isErrorShown = () => !toastNode.hidden && toastNode.classList.contains("error");
 
   let toastExpire = null; // what an action toast does when it goes unanswered
   /** What a tap just did, for a few seconds above the tab bar; errors stay a little longer. An action adds one button. */
@@ -183,20 +186,50 @@
     return typed === text || typed.startsWith(`${text}\n`) ? typed : `${text}\n${typed}`;
   };
 
-  /** Retry (while it can still go) and Dismiss for a send the hub holds as failed; box: where a message that cannot go again puts its words back. */
-  const failedActions = (u, { box = null, text = "" } = {}) => [
+  // Null when public/slash-commands.js did not load.
+  const slashCommands = typeof SlashCommands === "undefined" ? null : SlashCommands;
+  /** A message box's draft. command: the slash command its words were filled in from, dropped once they no longer start with it; typed: the words were typed here, so a lone /name runs as a command. */
+  const boxDraft = (text, { command = null, typed = false } = {}) => {
+    const draft = { option: null, text };
+    if (slashCommands?.startsWithCommand(text, command)) draft.command = command;
+    if (typed) draft.typed = true;
+    return draft;
+  };
+  /** The draft after a change made in the box itself. */
+  const typedDraft = (text, before) => boxDraft(text, { command: before?.command, typed: slashCommands?.countsAsTyped(before, text) });
+
+  /** Retry (while it can still go) and Dismiss for a send the hub holds as failed; box: where a message that cannot go again puts its words back; command: it was sent as a slash command. */
+  const failedActions = (u, { box = null, text = "", command = false } = {}) => [
     canRetry(u) ? h("button", { type: "button", class: "small", busy: { label: "Retrying…", key: `retry:${u.workshopId}:${u.id}` }, onclick: () => resend(u.workshopId, u.id) }, "Retry") : null,
     !canRetry(u) && box && text ? h("button", { type: "button", class: "small", busy: { key: `edit-send:${u.workshopId}:${u.id}` }, onclick: () => {
+      // The box is emptied when the send going from it lands: words put in now would go with it.
+      if (goingKeys.has(box)) return toast("A message is still being sent from this box. Tap Edit once it is sent.");
       const words = withRefused(text, drafts.get(box)?.text);
-      drafts.set(box, { option: null, text: words });
-      const field = sheet.querySelector(".message textarea");
+      // Still a command only as it was sent: with other words below it, those would run as part of it.
+      const stillCommand = command && words === text;
+      drafts.set(box, stillCommand ? boxDraft(words, { command: slashCommands?.commandWithWords(text), typed: true }) : boxDraft(words));
+      const field = [...sheet.querySelectorAll("textarea")].find((el) => el.dataset.draft === box);
       if (field) field.value = words;
+      // An open thread keeps its row when the sheet is drawn again: made again here, from its draft.
+      if (repliesOpen && box.endsWith(`#${repliesOpen.root}`)) repliesOpen.formMark = null;
       return dropSend(u.workshopId, u.id);
     } }, "Edit") : null,
     h("button", { type: "button", class: "small", busy: { label: "Dismissing…", key: `drop-send:${u.workshopId}:${u.id}` }, onclick: () => dropSend(u.workshopId, u.id) }, "Dismiss"),
   ].filter(Boolean);
   /** What a said entry (a message the hub holds or could not send) offers: its sealed copy's age counts as the hub counts it. */
-  const saidActions = (s) => failedActions({ workshopId: s.workshopId, id: s.id, refused: s.refused, retryUntil: (feed?.unsent || []).find((u) => u.id === s.id)?.retryUntil }, { box: s.kind === "message" ? `message:${s.workshopId}/${s.golemId}` : null, text: s.text });
+  const saidActions = (s) => {
+    const retryUntil = (feed?.unsent || []).find((u) => u.id === s.id)?.retryUntil;
+    const send = { workshopId: s.workshopId, id: s.id, refused: s.refused, retryUntil };
+    // Only a message has a box to go back to.
+    if (s.kind !== "message") return failedActions(send);
+    const chatBox = `message:${s.workshopId}/${s.golemId}`;
+    const inOpenThread = s.parent && repliesOpen?.root === s.parent;
+    return failedActions(send, {
+      box: inOpenThread ? `${chatBox}#${s.parent}` : chatBox,
+      text: s.unopened ? "" : s.text,
+      command: s.command === true,
+    });
+  };
 
   function fillErrors(slot) {
     const rows = JSON.parse(slot.dataset.keys).flatMap((key) => {
@@ -260,13 +293,30 @@
   }
 
   let heldMark = "[]";
-  /** A held send changed: error rows are filled again, and a golem's sheet with nothing being typed is drawn again (the chat redraws itself). */
+  /** A held send changed, or an answer came back: error rows are filled again, and a golem's sheet is drawn again, only its questions while words are in a box (the chat redraws itself). */
   function redrawHeld() {
-    const mark = JSON.stringify((feed?.unsent || []).map((u) => [u.id, u.state]));
+    const mark = JSON.stringify([...(feed?.unsent || []).map((u) => [u.id, u.state]), ...(feed?.reopened || []).map((r) => [unsentKey(r), r.at])]);
     if (mark === heldMark) return;
     heldMark = mark;
     for (const slot of document.querySelectorAll(".send-errors")) fillErrors(slot);
-    if (sheetGolem && !sheet.hidden && !sheet.querySelector(".chat-sheet") && ![...sheet.querySelectorAll("textarea")].some((box) => box.value)) openGolem(sheetGolem).catch(() => {});
+    if (!sheetGolem || sheet.hidden || sheet.querySelector(".chat-sheet")) return;
+    if ([...sheet.querySelectorAll("textarea")].some((box) => box.value)) redrawNeeds();
+    else openGolem(sheetGolem).catch(() => {});
+  }
+
+  /** An answer went or came back: the open sheet's questions are drawn again, and nothing else on it, so words in the message box and the cursor stay. */
+  function redrawNeeds() {
+    const node = sheetGolem && !sheet.hidden ? sheet.querySelector(".sheet-needs") : null;
+    if (!node) return;
+    // Typing in another question's box meanwhile: its words are in its draft, and the cursor goes back where it was.
+    const typing = document.activeElement;
+    const card = typing?.tagName === "TEXTAREA" && node.contains(typing) ? typing.closest("[data-ask]")?.dataset.ask : null;
+    const { selectionStart, selectionEnd } = typing || {};
+    node.replaceChildren(...sheetNeeds(allPanes(feed).find((p) => quietKey(p) === quietKey(sheetGolem)) || sheetGolem));
+    const box = card ? [...node.querySelectorAll("[data-ask]")].find((item) => item.dataset.ask === card)?.querySelector("textarea") : null;
+    if (!box) return;
+    box.focus({ preventScroll: true });
+    box.setSelectionRange(selectionStart, selectionEnd);
   }
 
   async function redrawSends() {
@@ -307,8 +357,16 @@
   const golemMeta = (g) => metaLine([g.workshop, g.workspace, g.flow, g.model === "default" ? "model default" : g.model, g.effort && `effort ${g.effort}`], g.account);
 
   // Sealed records from keyed workshops (public/sealed.js): opened here with this device's keys, never by the hub.
-  const sealed = typeof GolemworksSealed !== "undefined" && typeof GolemworksE2E !== "undefined" ? GolemworksSealed.create({ E: GolemworksE2E, loadKeys: () => GolemworksE2E.phoneKeyStore().load(), nameKey: nameKeyFromSummary, storage: localStorage }) : null;
+  const sealed = typeof GolemworksSealed !== "undefined" && typeof GolemworksE2E !== "undefined" ? GolemworksSealed.create({ E: GolemworksE2E, loadKeys: () => GolemworksE2E.phoneKeyStore().load(), nameKey: nameKeyFromSummary, newestEpoch: newestEpochInUse, storage: localStorage }) : null;
   const opened = (what, ...args) => (sealed ? sealed[what](...args) : args.at(-1));
+
+  /** The epoch of this account's newest key, without one this device made that the hub may not have taken: no computer has that one. */
+  function newestEpochInUse(keys, accountId) {
+    // A script that did not load must not stop the feed.
+    if (typeof Enroll === "undefined" || typeof KeyAccount === "undefined") return null;
+    const made = Enroll.localMemo(localStorage).get(Enroll.NEW_KEYS);
+    return KeyAccount.newestNamedEpoch(KeyAccount.withoutUntaken(keys, made, null), accountId);
+  }
 
   /** Saves which account a key belongs to, once a computer's summary for that account opened with it. A key this phone already sends with in one account is not given to another. */
   async function nameKeyFromSummary(keys, epoch, accountId) {
@@ -372,7 +430,8 @@
     const before = value.slice(0, at);
     const after = value.slice(to);
     const words = `${before && !/\s$/.test(before) ? " " : ""}${text}${after && !/^\s/.test(after) ? " " : ""}`;
-    drafts.set(key, { ...(drafts.get(key) || { option: null }), text: before + words + after });
+    // The hub may have written these words: a lone /name among them is a message.
+    drafts.set(key, { ...(drafts.get(key) || { option: null }), text: before + words + after, typed: false });
     if (!box) return;
     box.value = before + words + after;
     const cursor = before.length + words.length;
@@ -464,9 +523,9 @@
   let actsMade = null;
   async function sealer() {
     // Without them nothing here can tell whether encryption is on.
-    if (typeof Acts === "undefined" || typeof GolemworksE2E === "undefined") throw new Error("Mobile did not load completely, so it can't send. Reload it");
+    if (typeof Acts === "undefined" || typeof GolemworksE2E === "undefined" || typeof Enroll === "undefined") throw new Error("Mobile did not load completely, so it can't send. Reload it");
     noteEncryption();
-    actsMade ||= GolemworksE2E.init().then((E) => Acts.create({ E, store: E.phoneKeyStore(), account: () => api("GET", "/api/devices"), shown: accountShown, newKeys: () => Enroll.localMemo(localStorage).get(Enroll.NEW_KEYS), memo: actsMemo() }));
+    actsMade ||= GolemworksE2E.init().then((E) => Acts.create({ E, store: E.phoneKeyStore(), account: () => api("GET", "/api/devices"), shown: accountShown, newKeys: () => Enroll.localMemo(localStorage).get(Enroll.NEW_KEYS), mayNeedNewKey: () => Enroll.mayNeedNewKey(localStorage), memo: actsMemo() }));
     // Null only in an account with encryption off; with it on a send seals or fails, never goes plain.
     const acts = await (await actsMade).sealing().catch((error) => {
       throw error.code === "no-key" ? cannotSend() : error;
@@ -491,9 +550,25 @@
   /** Each step of this phone's enrollment: what depends on it is drawn again. */
   function enrollmentStep(view) {
     noteEncryption();
+    refillMayStillReadLines();
     if (view.otherAccount && toastNode.textContent === ACCOUNT_READY) toastNode.hidden = true;
     const emptyFleet = screen === "fleet" && feed && !overlordRows().length;
     if (emptyFleet || (screen === "start" && view.otherAccount)) quietRender();
+  }
+
+  /** The line above a message box that says a removed device may still read. Empty when no removal is unfinished, and filled again at each step of the enrollment. */
+  function mayStillReadLine() {
+    const slot = h("div", { "data-may-still-read": true });
+    fillMayStillReadLine(slot);
+    return slot;
+  }
+
+  const refillMayStillReadLines = () => document.querySelectorAll("[data-may-still-read]").forEach(fillMayStillReadLine);
+
+  function fillMayStillReadLine(slot) {
+    if (!enroll?.unfinishedRemoval()) return slot.replaceChildren();
+    const openSheet = () => enroll.openUnfinished();
+    slot.replaceChildren(h("button", { type: "button", class: "may-still-read", onclick: openSheet }, Enroll.MAY_STILL_READ));
   }
 
   /** The account id this phone's devices list says is encrypted, or null. */
@@ -749,11 +824,29 @@
     }
   }
 
+  const CHECK_ANSWER_MS = 20000;
+  /** A request of a passkey check, with a time limit: a hub that never answers must not leave the tap that waits for it without a word. */
+  async function checkStep(url, body) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), CHECK_ANSWER_MS);
+    let answer;
+    try {
+      answer = await api("POST", url, body, { signal: stop.signal });
+    } catch (error) {
+      if (!stop.signal.aborted) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+    // Asked after an answer too: one that stopped halfway reads as an empty one.
+    if (stop.signal.aborted) throw new Error("the hub did not answer in time. Try again");
+    return answer;
+  }
+
   /** One passkey check (for the change `key` names, on a desktop), then send(). A check the device refuses (it never reaches the hub) throws with faceId set and the browser's reason. */
   async function checkThenSend(send, key = null) {
     const held = ticket && Date.now() - ticket.at < TICKET_MS ? ticket : null;
     ticket = null;
-    const { options, challengeId } = held || (await api("POST", "/api/auth/confirm/options"));
+    const { options, challengeId } = held || (await checkStep("/api/auth/confirm/options"));
     let response;
     const began = Date.now();
     try {
@@ -766,7 +859,7 @@
       throw Object.assign(new Error(`${CHECK_START} did not go through (${why.name}${why.message ? `: ${why.message}` : ""}). Nothing was sent.`), { faceId: true });
     }
     // took: how long the sheet was up, so the hub logs a check iOS refused once and then let through.
-    const out = await api("POST", "/api/auth/confirm/verify", { challengeId, response, took: Date.now() - began, ...(key ? { for: key } : {}) });
+    const out = await checkStep("/api/auth/confirm/verify", { challengeId, response, took: Date.now() - began, ...(key ? { for: key } : {}) });
     freshUntil = Date.parse(out.freshUntil) || 0;
     prepareConfirm();
     return send();
@@ -776,7 +869,7 @@
   /** A refused check waits here for its Try again button, named for the check (Face ID, a fingerprint or a password manager on a phone): a new tap, so Safari opens the passkey sheet, with a fresh challenge. */
   function retryFaceId(send, failed, key = null) {
     return new Promise((resolve, reject) => {
-      const giveUp = () => reject(new Error(`${CHECK_START} did not go through; nothing was sent`));
+      const giveUp = () => reject(Object.assign(new Error(`${CHECK_START} did not go through; nothing was sent`), { faceId: true }));
       toast(failed.message, true, { label: `Try ${CHECK} again`, ms: RETRY_MS, onExpire: giveUp, run: () => {
         checkThenSend(send, key).then(resolve, (error) => (error.faceId ? retryFaceId(send, error, key).then(resolve, reject) : reject(error)));
       } });
@@ -1328,6 +1421,7 @@
       AskContext.about(h, context.about, { key }),
       options,
       ...AskContext.after(h, context),
+      mayStillReadLine(),
       box,
       errorSlot(key),
       h("div", { class: "ask-first-actions" }, [send, drop].filter(Boolean)),
@@ -1457,7 +1551,7 @@
       ])
       : null;
     const send = h("button", { type: "submit", class: "primary small", disabled: busy || (!ready && !box) }, busy ? "Sending" : "Send");
-    form.append(...[options, ...AskContext.after(h, context), bare, box, attach, later, errorSlot(key), h("div", { class: "answer-foot" }, [send])].filter(Boolean));
+    form.append(...[options, ...AskContext.after(h, context), bare, box ? mayStillReadLine() : null, box, attach, later, errorSlot(key), h("div", { class: "answer-foot" }, [send])].filter(Boolean));
     return form;
   }
 
@@ -1468,7 +1562,7 @@
     // The option or a menu's ticks, with the words beside them; without words, every question needs its pick.
     const { body, error } = Thread.answerBody(draft, AskContext.menu(ask), { files: (attached.get(files) || []).length });
     if (error) return sayError(askKeyOf(ask), error), false;
-    sendErrors.delete(askKeyOf(ask));
+    clearError(askKeyOf(ask));
     // In flight: the 10-second refresh keeps this form disabled, so a second tap cannot send it again.
     sending.add(key);
     inFlight.add(askKeyOf(ask));
@@ -1477,6 +1571,7 @@
     answeredAsks.set(askKey, new Date().toISOString());
     markAnswered();
     render();
+    redrawNeeds();
     refreshQuiet().catch(() => {});
     let sent = false;
     try {
@@ -1518,6 +1613,9 @@
     inFlight.delete(askKey);
     await load();
     refreshQuiet().catch(() => {});
+    // With no new feed (offline), the marks above still decide which questions are open.
+    markAnswered();
+    redrawNeeds();
     if (sendErrors.has(askKey)) sayError(askKey, sendErrors.get(askKey));
     return sent;
   }
@@ -2187,8 +2285,9 @@
 
   /** One question at a time (the question queue): the first, or the one with a pick or words on it, then the rest under See all. */
   function queueBody(g, asks) {
-    if (!asks.length) return [];
-    const items = AskFirst.queue(asks, { workspaces: queueSpaces(g.workshopId) });
+    // One question of a menu answered here is out before golemd says it holds it.
+    const items = AskFirst.queue(asks, { workspaces: queueSpaces(g.workshopId) }).filter((a) => !answeredAsks.has(askKeyOf(a)));
+    if (!items.length) return [];
     const lead = items.find((a) => startedOn(`${a.workshopId}:${a.id}`)) || items[0];
     return [askBody(lead), items.length > 1 ? queueList(items, lead) : null].filter(Boolean);
   }
@@ -2315,6 +2414,24 @@
     const ask = (feed?.asks || []).find((a) => a.workshopId === g.workshopId && a.golemId === g.golemId && (a.answeredAt || a.snoozedUntil));
     if (!ask) return null;
     return ask.answeredAt ? `You answered ${ago(ask.answeredAt)}; waiting for it to go on` : `Snoozed until ${clockTime(ask.snoozedUntil)}`;
+  }
+
+  /** What a plain sheet (no Chat) shows it needs: an overlord's question queue, or what a golem asked its overlord. */
+  function sheetNeeds(g) {
+    if (g.type === "overlord") {
+      const queue = queueBody(g, queuedOn(g));
+      return [
+        g.needsYou ? h("p", { class: "card-attention" }, ["Needs you: ", ...linked(g.needsYou)]) : null,
+        // A sheet opened from a push leads with the question queue's first, to answer here as on its card (See all for the rest).
+        ...(queue.length ? [h("h3", {}, "Needs you"), h("div", { class: "stack" }, queue)] : []),
+      ].filter(Boolean);
+    }
+    // A golem's needs went to its overlord: its controls stay here as a fallback, under the overlord's name.
+    const asks = asksOf(g);
+    return [
+      g.needsYou ? h("p", { class: "card-status" }, [`Waiting on ${overlordOf(g)}: `, ...linked(g.needsYou)]) : null,
+      ...(asks.length ? [h("h3", {}, `Asked of ${overlordOf(g)}`), h("p", { class: "note" }, `${overlordOf(g)} handles this or asks you. Answer here only if it can't.`), h("div", { class: "stack" }, asks.map(askItem))] : []),
+    ].filter(Boolean);
   }
 
   /** A golem's own asks in the feed, open or answered. */
@@ -2452,7 +2569,8 @@
     const takesFiles = !offline && !g.namesOnly && !pickOnly && !holding && !Number.isInteger(answering?.part);
     // Words in the box survive a redraw of the sheet (a card's Send, a need settled elsewhere, a failed send, Edit under Not sent).
     box.value = drafts.get(key)?.text || "";
-    box.addEventListener("input", () => drafts.set(key, { option: null, text: box.value }));
+    box.dataset.draft = key;
+    box.addEventListener("input", () => drafts.set(key, typedDraft(box.value, drafts.get(key))));
     if (quiet) {
       // A chat's composer: + to attach, the words, a round Send; picked files show above the row.
       const attach = takesFiles ? attachBar(key, { plus: true }) : null;
@@ -2463,10 +2581,9 @@
       } else if (pickOnly) box.placeholder = "Pick an option above, or Not now";
       else if (parent) (box.placeholder = "Reply in thread"), box.setAttribute("aria-label", "Reply in thread");
       if (holding) box.placeholder = "Sending your answer";
-      box.dataset.draft = key;
       // A mic only where the phone can turn speech into text (the hub's Whisper or its own); the words land in the box, never sent.
       const mic = !offline && !pickOnly && !holding ? micFor() : null;
-      form.append(...[errorSlot(key, lead && askKeyOf(lead)), attach?.bar, h("div", { class: "chat-composer" }, [attach?.button, box, mic?.button(key, { h }), h("button", { type: "submit", class: "primary chat-send", "data-tour": "chat-send", disabled: offline || pickOnly || holding, "aria-label": answering ? "Send answer" : "Send" }, "➤")].filter(Boolean)), foot ? h("span", { class: "item-foot" }, foot) : null].filter(Boolean));
+      form.append(...[errorSlot(key, lead && askKeyOf(lead)), attach?.bar, mayStillReadLine(), h("div", { class: "chat-composer" }, [attach?.button, box, mic?.button(key, { h }), h("button", { type: "submit", class: "primary chat-send", "data-tour": "chat-send", disabled: offline || pickOnly || holding, "aria-label": answering ? "Send answer" : "Send" }, "➤")].filter(Boolean)), foot ? h("span", { class: "item-foot" }, foot) : null].filter(Boolean));
       // As tall as its words up to the CSS cap of five lines, then it scrolls.
       const grow = () => {
         box.style.height = "auto";
@@ -2476,10 +2593,19 @@
       box.addEventListener("input", grow);
       // A draft put back by a redraw is sized once the row is on screen.
       if (box.value) requestAnimationFrame(grow);
-    } else form.append(...[box, takesFiles ? attachBar(key) : null, errorSlot(key)].filter(Boolean), h("div", { class: "answer-foot" }, [h("span", { class: "item-foot" }, foot ? foot : g.namesOnly ? "Arrives as a message from you; its workspace takes attachments only at the desktop" : "Arrives as a message from you"), h("button", { type: "submit", class: "primary small", "data-tour": "chat-send", disabled: offline }, "Send")]));
+    } else form.append(...[mayStillReadLine(), box, takesFiles ? attachBar(key) : null, errorSlot(key)].filter(Boolean), h("div", { class: "answer-foot" }, [h("span", { class: "item-foot" }, foot ? foot : g.namesOnly ? "Arrives as a message from you; its workspace takes attachments only at the desktop" : "Arrives as a message from you"), h("button", { type: "submit", class: "primary small", "data-tour": "chat-send", disabled: offline }, "Send")]));
     // / lists the golem's own slash commands (its sealed commands record), over the chat's row or under the sheet's box; a picked one runs as a command, not a message.
     // A thread takes words only: golemd turns a command down there.
-    if (!offline && !g.namesOnly && !answering && !pickOnly && !parent && sealed && typeof SlashCommands !== "undefined") slash = SlashCommands.attach(box, { load: () => commandsOf(g), place: quiet ? form.querySelector(".chat-composer") : box.nextSibling });
+    const takesCommands = !offline && !g.namesOnly && !answering && !pickOnly && !parent && sealed;
+    if (takesCommands && slashCommands) {
+      slash = slashCommands.attach(box, {
+        load: () => commandsOf(g),
+        picked: () => drafts.get(key)?.command,
+        typed: () => drafts.get(key)?.typed === true,
+        onPick: (c) => drafts.set(key, boxDraft(box.value, { command: c.name, typed: true })),
+        place: quiet ? form.querySelector(".chat-composer") : box.nextSibling,
+      });
+    }
     // Its words are on their way (the sheet closed and opened, or drawn again, meanwhile): a second tap must not send them twice.
     if (goingKeys.has(key)) for (const control of form.querySelectorAll("button, textarea")) control.disabled = true;
     // The chat ends at its message row: the feed shows what was sent, so no thread under it. Over the row: the leading question, else the bar for put-off ones and any need it cannot answer.
@@ -2694,27 +2820,19 @@
     ]);
   }
 
-  /** What a screen reader says for a message's thumbs-up. */
-  function ackLabel({ yesNo }, isYes, pressed) {
-    if (isYes && pressed) return "Yes: you answered this with a thumbs-up";
-    if (isYes) return `Yes: answer "${yesNo}"`;
-    if (pressed) return "You gave this a thumbs-up";
-    return "Thumbs-up: you saw this, no answer needed";
-  }
-
-  /** 👍 on one of the Overlord's messages: pressed once golemd marks it acked or this phone sent one. On an open yes or no question (b.yesNo) it reads Yes and answers those words. */
+  /** The one button on the Overlord's message: Yes on an open yes or no question (b.yesNo), answering those words, else Acknowledge. Once golemd marks it given (acked), plain words stay in its place. */
   function ackButton(b, onAck) {
-    const pressed = Boolean(b.acked || onAck.sent(b));
-    const isYes = Boolean(b.acked ? b.saidYes : b.yesNo);
+    if (b.acked) return h("span", { class: "bubble-acked" }, b.saidYes ? "You said yes" : "Acknowledged");
+    const isYes = Boolean(b.yesNo);
     const attributes = {
       type: "button",
       class: isYes ? "bubble-ack bubble-yes" : "bubble-ack",
-      "aria-pressed": pressed ? "true" : "false",
-      "aria-label": ackLabel(b, isYes, pressed),
-      disabled: pressed,
+      "aria-label": isYes ? `Yes: answer "${b.yesNo}"` : "Acknowledge: you saw this, no answer needed",
+      // Tapped on this phone: held until golemd says which of the two it was.
+      disabled: onAck.sent(b),
       onclick: (event) => onAck(b, event.currentTarget, isYes ? b.yesNo : null),
     };
-    return h("button", attributes, isYes ? "👍 Yes" : "👍");
+    return h("button", attributes, isYes ? "Yes" : "Acknowledge");
   }
 
   /** A golem's chat's thumbs-up: sends one, and says which this phone already sent. */
@@ -2729,9 +2847,10 @@
     const id = `${g.workshopId}/${seq}`;
     if (acksSent.get(id) === yesLost) return;
     acksSent.set(id, yesLost);
-    const pressed = (on) => button && ((button.disabled = on), button.setAttribute("aria-pressed", on ? "true" : "false"));
-    pressed(true);
-    const parent = ChatThreads.rootOf(quietShown?.view, seq);
+    const hold = (on) => button && (button.disabled = on);
+    hold(true);
+    // With a thread open, the tapped message is in that thread. The feed is no help then: it may not hold a reply of an older thread.
+    const parent = repliesOpen?.root ?? ChatThreads.rootOf(quietShown?.view, seq);
     try {
       await withFaceId(async () => {
         const acts = await sealerFor(g.workshopId);
@@ -2740,8 +2859,8 @@
       });
     } catch (error) {
       acksSent.delete(id);
-      pressed(false);
-      toast(`Thumbs-up not sent. ${error.message}`, true);
+      hold(false);
+      toast(`${yes ? "Your Yes" : "Acknowledge"} was not sent. ${error.message}`, true);
     }
   }
 
@@ -2754,7 +2873,7 @@
       if (b.from === "desktop") meta.unshift(h("span", {}, "Desktop"));
       meta.push(h("span", { class: "bubble-state", "data-state": b.state }, BUBBLE_STATE[b.state] || b.state));
     } else if (b.took) meta.push(h("span", { class: "bubble-took" }, tookWords(b.took)));
-    // The Overlord's settled messages take a thumbs-up: one Acknowledged in its thread, or Yes to its open question, then it stays pressed.
+    // The Overlord's settled messages have one button: Acknowledge, or Yes on its open question; one reply in its thread, then words in its place.
     if (onAck && b.side === "them" && Number.isInteger(b.seq) && (b.kind === "orchestrator" || b.kind === "note")) meta.unshift(ackButton(b, onAck));
     const output = b.kind === "output";
     // Any settled message but a command or its output starts a thread.
@@ -2866,21 +2985,177 @@
     node.addEventListener("keydown", (e) => {
       if (e.key === "Escape") (e.preventDefault(), closeReplies());
     });
-    repliesOpen = { key: quietKey(g), root, node, panel, news, title, form: null, formMark: null, heard: null, askedSeen: 0 };
+    repliesOpen = {
+      key: quietKey(g), root, node, panel, news, title, form: null, formMark: null, heard: null, askedSeen: 0,
+      fetched: null, // the pages golemd sent of this thread, joined (ChatThreads.join)
+      summary: null, // the thread's newest summary, kept for when the feed no longer has one
+      load: null, // the load under way, or why the last one failed: { state, isEarlier, isHeldUp, message }
+      askedFor: null, // the state of the thread that was last asked for (fetchReplies)
+      landOn: null, // the reply a search result opened, until it is scrolled to
+      movedFrom: null, // the first message before golemd moved the thread, until its unsent words have moved too
+      waitingCount: null, // how many sends were waiting at the last draw
+      messages: null, // what the last draw showed, without the line over the replies
+    };
     sheet.append(node);
     // The chat behind it is out of reach while it is open.
     const body = sheet.querySelector(":scope > .sheet-body");
     if (body) body.inert = true;
     repliesForm(g, shownNow?.said || []);
-    if (shownNow) {
-      const view = drawReplies(g, shownNow.view, shownNow.said);
-      if (view !== shownNow.view) {
-        shownNow.view = view;
-        paintThreadsToggle(view, g);
-        drawThreadsList(g, view);
-      }
-    }
+    redrawReplies(g);
     back.focus({ preventScroll: true });
+  }
+
+  /** Draws the open thread again from the chat this phone holds. Drawing can mark the thread read, so the Threads button and list are painted again then too. */
+  function redrawReplies(g) {
+    const shownNow = quietShown?.key === quietKey(g) ? quietShown : null;
+    if (!shownNow) return;
+    const view = drawReplies(g, shownNow.view, shownNow.said);
+    if (view !== shownNow.view) {
+      shownNow.view = view;
+      paintThreadsToggle(view, g);
+      drawThreadsList(g, view);
+    }
+  }
+
+  /**
+   * Loads the open thread from golemd when this phone's copy is out of date.
+   * It asks once for each state of the thread, so a failed load is not repeated on every draw.
+   * An offline computer or an older golemd is not asked at all; the ask goes out once that changes.
+   */
+  function fetchReplies(g, view, held) {
+    const open = repliesOpen;
+    if (open.load?.state === "loading" || open.load?.state === "gone") return;
+    const thread = ChatThreads.of(held, open.root);
+    if (!ChatThreads.isOutOfDate(thread, open.fetched)) {
+      if (!open.load?.isEarlier) open.load = null;
+      return;
+    }
+    if (g.online === false) {
+      open.load = { state: "offline", isHeldUp: true };
+      return;
+    }
+    if (!view.readsThreads) {
+      open.load = { state: "old", isHeldUp: true };
+      return;
+    }
+    const oldestHeld = ChatThreads.oldestReply(view, open.root);
+    const { lastSeq = 0, count = 0, asking = false } = thread.summary || {};
+    const askedFor = JSON.stringify([lastSeq, count, asking, oldestHeld]);
+    if (askedFor === open.askedFor && !open.load?.isHeldUp) return;
+    open.askedFor = askedFor;
+    loadReplies(g, { before: oldestHeld });
+  }
+
+  /**
+   * Loads one page of the open thread from golemd. The ask and the answer are sealed, as a chat search is.
+   * before: load the replies older than this message; null loads the newest ones.
+   * isEarlier: the page was asked for with Load earlier replies, so it goes in front of the pages already loaded.
+   */
+  async function loadReplies(g, { before = null, isEarlier = false } = {}) {
+    const open = repliesOpen;
+    const askedRoot = open.root;
+    open.load = { state: "loading", isEarlier };
+    let problem = null; // why the page did not load, as open.load keeps it; null when it did
+    try {
+      const acts = await sealerFor(g.workshopId);
+      if (!acts) throw new Error("This device isn't approved yet: approve it from another device.");
+      const id = acts.uuid();
+      const ask = before ? { thread: askedRoot, before } : { thread: askedRoot };
+      const body = { id, sealed: acts.seal(g.workshopId, "chat-search", id, ask) };
+      const answer = await api("POST", `/api/quiet/${encodeURIComponent(g.workshopId)}/search`, body, { signal: AbortSignal.timeout(REPLIES_MS) });
+      const page = await sealed.chatThread(feed?.accountId, g.workshopId, id, answer, askedRoot);
+
+      if (!page) problem = { state: "old" };
+      else if (page.gone) problem = { state: "gone" };
+      else {
+        open.fetched = ChatThreads.join(open.fetched, page, { isEarlier });
+        open.summary = page.summary || open.summary;
+        if (repliesOpen === open && page.thread !== askedRoot) moveReplies(g, page.thread);
+      }
+    } catch (error) {
+      const message = error.name === "TimeoutError" ? "the hub did not answer" : error.message;
+      // "cut": this phone itself is offline, so the page is asked for again when its connection is back.
+      problem = navigator.onLine === false ? { state: "cut", isEarlier } : { state: "failed", isEarlier, message };
+    }
+    open.load = problem;
+    if (repliesOpen !== open) return;
+    // Older replies are added above the ones on screen; drawReplies then keeps the scroll position on what was being read.
+    open.isAddingAbove = !problem && (isEarlier || before !== null);
+    redrawReplies(allPanes(feed).find((p) => quietKey(p) === open.key) || g);
+  }
+
+  window.addEventListener("online", () => {
+    if (repliesOpen?.load?.state === "cut" && sheetGolem) askReplies(sheetGolem, { isEarlier: repliesOpen.load.isEarlier });
+  });
+
+  /** The Try again and Load earlier replies buttons. */
+  function askReplies(g, { isEarlier = false } = {}) {
+    const open = repliesOpen;
+    if (!open || open.load?.state === "loading") return;
+    const view = quietShown?.key === open.key ? quietShown.view : null;
+    if (isEarlier) open.landed = true;
+    const before = isEarlier ? open.fetched?.entries[0]?.seq : ChatThreads.oldestReply(view, open.root);
+    loadReplies(g, { isEarlier, before });
+    redrawReplies(g);
+  }
+
+  /** golemd answered that the open thread's first message is another one (root): the thread is shown, and replied to, under that one. */
+  function moveReplies(g, root) {
+    Object.assign(repliesOpen, { movedFrom: repliesOpen.root, root, formMark: null });
+    moveUnsentWords(g);
+  }
+
+  /**
+   * After moveReplies: moves the unsent text, files and send error from the old reply box to the new one.
+   * While a send from the old box is on its way nothing moves; drawReplies calls this again, so what a failed send puts back still moves.
+   */
+  function moveUnsentWords(g) {
+    const open = repliesOpen;
+    if (!open.movedFrom) return;
+    const boxKey = (root) => `message:${quietKey(g)}#${root}`;
+    const oldBox = boxKey(open.movedFrom);
+    const newBox = boxKey(open.root);
+    if (goingKeys.has(oldBox)) return;
+
+    // The new box may hold something already: the moved text and files go in front of it.
+    const draft = drafts.get(oldBox);
+    if (draft) {
+      const inNewBox = drafts.get(newBox);
+      // Two drafts joined are plain words, even when one was a slash command.
+      const joined = draft.text && inNewBox?.text ? boxDraft(`${draft.text}\n${inNewBox.text}`) : null;
+      drafts.set(newBox, joined || (inNewBox?.text ? inNewBox : draft));
+    }
+    const files = attached.get(oldBox);
+    if (files) attached.set(newBox, [...files, ...(attached.get(newBox) || [])]);
+    const sendError = sendErrors.get(oldBox);
+    if (sendError) sendErrors.set(newBox, sendError);
+
+    if (draft || files || sendError) open.formMark = null; // the box is made again, with what moved
+    for (const store of [drafts, attached, sendErrors]) store.delete(oldBox);
+    open.movedFrom = null;
+  }
+
+  /** The line over the replies when some are missing: loading, why they did not load with Try again, or Load earlier replies. null when the whole thread is here. */
+  function repliesNote(g, thread) {
+    const { load, fetched } = repliesOpen;
+    const note = (words, button = null) => h("div", { class: "replies-note", role: "status" }, [h("p", {}, words), button].filter(Boolean));
+    if (load?.state === "loading") {
+      if (load.isEarlier) return note("Loading earlier replies…");
+      return note(thread.first ? "Loading the rest of this thread…" : "Loading this thread from your computer…");
+    }
+    if (load?.state === "gone") return note("That message is no longer in the chat.");
+    if (load) {
+      const missing = load.isEarlier ? "Earlier replies" : thread.first ? "The rest of this thread" : "This thread";
+      const reasons = {
+        offline: `Your computer is offline. ${missing} will load when it is back.`,
+        old: `${missing} can't load here yet: Golemworks on your computer needs an update.`,
+        cut: `This device is offline. ${missing} will load when it is back.`,
+        failed: `${missing} did not load: ${load.message}`,
+      };
+      return note(reasons[load.state], h("button", { type: "button", class: "small", onclick: () => askReplies(g, { isEarlier: Boolean(load.isEarlier) }) }, "Try again"));
+    }
+    if (fetched?.earlier) return h("div", { class: "replies-note" }, h("button", { type: "button", class: "small", onclick: () => askReplies(g, { isEarlier: true }) }, "Load earlier replies"));
+    return thread.first ? null : note("This thread's first message is no longer in the chat.");
   }
 
   /** The thread's row: made again only when what it depends on changes (the workshop offline, an answer going), else kept with its words and focus. */
@@ -2899,37 +3174,57 @@
     const open = repliesOpen;
     if (!open || open.key !== quietKey(g) || !view) return view;
     landSoon();
+    moveUnsentWords(g);
     repliesForm(g, said);
-    const { waiting, sent, stray } = QuietChat.pair(said, view.entries);
-    const thread = ChatThreads.of(view, open.root, waiting);
+    const held = ChatThreads.withFetched(view, open.root, open.fetched, open.summary);
+    open.summary = ChatThreads.of(held, open.root).summary;
+    fetchReplies(g, view, held);
+    const { waiting, sent, stray } = QuietChat.pair(said, held.entries);
+    const thread = ChatThreads.of(held, open.root, waiting);
     // Sent from here, never confirmed: kept in its thread, as the main chat keeps its own.
     const extra = stray.filter((e) => e.said?.parent === open.root);
+    // A message just sent from here is scrolled to, even while earlier replies are being read.
+    if (open.waitingCount !== null && thread.waiting.length > open.waitingCount) open.landed = false;
+    open.waitingCount = thread.waiting.length;
     const n = thread.summary?.count || 0;
     open.title.textContent = n ? `Thread · ${ChatThreads.count(n)}` : "Thread";
     const working = Boolean(thread.summary?.working);
     // Mark unread: only a golemd that takes quiet-unread says marksUnread (an older one drops it unanswered), and it marks only a thread with replies.
     const unreadable = Boolean(view.marksUnread) && n > 0;
-    const drawn = JSON.stringify([new Date().toDateString(), view.voice, thread.entries, working, unreadable, thread.waiting.map((w) => [w.at, w.text, w.said?.id, w.said?.delivery]), extra.map((e) => [e.at, e.said?.id, e.said?.delivery]), [...sent].map(([seq, s]) => [seq, s.id])]);
+    const messages = JSON.stringify([new Date().toDateString(), view.voice, thread.entries, working, unreadable, thread.waiting.map((w) => [w.at, w.text, w.said?.id, w.said?.delivery]), extra.map((e) => [e.at, e.said?.id, e.said?.delivery]), [...sent].map(([seq, s]) => [seq, s.id])]);
+    const drawn = JSON.stringify([messages, open.load, open.fetched?.earlier]);
     if (open.panel.dataset.drawn !== drawn) {
       open.panel.dataset.drawn = drawn;
       const name = g.label || g.name;
-      const voiceFrom = view.voice && typeof VoicePlay !== "undefined" ? g.workshopId : null;
+      const voice = view.voice && typeof VoicePlay !== "undefined" ? g.workshopId : null;
+      // golemd's voice can play only the replies in the feed; the phone's own voice reads an older one.
+      const playable = new Set(view.entries.map((e) => e.seq));
       // The first message at the top, full width and named, then a line with the reply count, then the replies (2026-12-01: it should be obvious what the thread is about).
       const head = thread.first ? QuietChat.conversation([thread.first], [], { dayOf: dayHeading, sent }).filter((item) => !item.day) : [];
       const items = QuietChat.conversation(thread.entries.slice(thread.first ? 1 : 0), thread.waiting, { dayOf: dayHeading, sent, extra });
-      const bubble = (item) => bubbleNode(item, name, new Set(), voiceFrom, null, acker(g), unreadable ? (seq, button) => markUnread(g, seq, button) : null);
+      const bubble = (item) => {
+        const voiceFrom = playable.has(item.seq) ? voice : null;
+        return bubbleNode(item, name, new Set(), voiceFrom, null, acker(g), unreadable ? (seq, button) => markUnread(g, seq, button) : null);
+      };
       const pinned = head.map((item) => {
         const node = bubble(item);
         node.classList.add("thread-root");
         return node;
       });
       const divider = h("div", { class: "thread-divider", role: "separator" }, h("span", {}, n ? ChatThreads.count(n) : "No replies yet"));
-      const rows = thread.first ? [...pinned, divider, ...items.map((item) => (item.day ? h("div", { class: "chat-day" }, h("span", {}, item.day)) : bubble(item)))] : [h("p", { class: "chat-empty" }, "That message is no longer in the chat.")];
+      const replies = items.map((item) => (item.day ? h("div", { class: "chat-day" }, h("span", {}, item.day)) : bubble(item)));
+      const rows = [...pinned, thread.first ? divider : null, repliesNote(g, thread), ...replies].filter(Boolean);
       if (working) rows.push(h("div", { class: "bubble them first last typing", role: "status", "aria-label": `${name} is working` }, [h("span"), h("span"), h("span")]));
       // A push's message landed here stays in view on a redraw until he scrolls back to the end.
       const atEnd = open.panel.scrollHeight - open.panel.scrollTop - open.panel.clientHeight < QuietChat.NEAR_END;
+      // When only the part above the replies grows or shrinks, the distance to the end is kept, so the reply being read does not move.
+      const isChangeAbove = open.isAddingAbove || messages === open.messages;
+      const distanceToEnd = open.panel.scrollHeight - open.panel.scrollTop;
+      Object.assign(open, { isAddingAbove: false, messages });
       open.panel.replaceChildren(...rows);
       if (!open.landed || atEnd) open.panel.scrollTop = open.panel.scrollHeight;
+      if (isChangeAbove) open.panel.scrollTop = open.panel.scrollHeight - distanceToEnd;
+      landOnReply(g, thread);
       player?.paint();
       const newest = items.filter((i) => i.side === "them").at(-1);
       const heard = newest ? `${newest.at}|${newest.text.length}` : null;
@@ -2939,10 +3234,26 @@
     return readOpenThread(g, view, thread);
   }
 
+  /** Scrolls to the reply a search result opened and marks it. When the thread does not hold it yet, asks for earlier pages until one does. */
+  function landOnReply(g, thread) {
+    const open = repliesOpen;
+    if (!open.landOn) return;
+    if (revealBubble(open.panel, open.landOn)) {
+      Object.assign(open, { landOn: null, landed: true });
+      return;
+    }
+    if (open.load) return;
+    const oldest = thread.entries.find((e) => e !== thread.first)?.seq;
+    if (open.fetched?.earlier && open.landOn < oldest) queueMicrotask(() => askReplies(g, { isEarlier: true }));
+    else open.landOn = null;
+  }
+
   /** The open thread seen the moment it shows with the app in view, up to the newest reply it holds or sums up, so closing it at once still leaves it read. Returns the record to draw: that thread read in it while it shows, also while a refused mark waits SEEN_RETRY_MS to be asked again. */
   function readOpenThread(g, view, thread) {
     const open = repliesOpen;
     if (!thread.summary?.unread || open.markedUnread) return view;
+    // The newest reply has not loaded yet, so the thread has not been read.
+    if (!thread.entries.length || (open.load && !ChatThreads.holdsNewest(thread))) return view;
     if (!open.node.isConnected || sheet.hidden || document.visibilityState !== "visible") return view;
     const read = ChatThreads.read(view, open.root);
     const seq = ChatThreads.newest(thread);
@@ -2956,10 +3267,12 @@
     return read;
   }
 
-  /** Posts a read mark (what: seen or unread): sealed for a golemd that archives, whose archives go by no plain one; an older golemd takes only the plain one. */
+  /** Posts a read mark (what: seen or unread), sealed whenever golemd can open a sealed one, since a plain one tells the hub which thread it is for. */
   function postMark(g, view, what, plain, move) {
+    // golemd can when it archives, sends older threads, or sent the open one. An older golemd takes only the plain mark.
+    const takesSealed = view?.archives || view?.readsThreads || repliesOpen?.fetched;
     const post = (body) => api("POST", `/api/quiet/${encodeURIComponent(g.workshopId)}/${what}`, body);
-    return view?.archives ? sealedMove(g, move).then(post) : post(plain);
+    return takesSealed ? sealedMove(g, move).then(post) : post(plain);
   }
 
   /** Mark unread on a message in the open thread: golemd's read state, so the computer agrees; the thread closes, so no seen mark from this view spends it. */
@@ -3461,11 +3774,11 @@
   /** A result tapped: read here when this phone's chat does not hold it, else its thread or the chat, scrolled to it and marked a moment. */
   function openSearchResult(open, r) {
     const { g } = open;
-    const where = ChatSearch.target(r);
+    const where = ChatSearch.target(r, { readsThreads: quietShown?.view?.readsThreads === true });
     if (where === "reader") return readSearchResult(open, r);
     if (where === "thread") {
       openReplies(g, r.parent);
-      if (repliesOpen) revealBubble(repliesOpen.panel, r.seq);
+      if (repliesOpen && !revealBubble(repliesOpen.panel, r.seq)) repliesOpen.landOn = r.seq;
       return;
     }
     const panel = document.getElementById("sheet-quiet");
@@ -3684,7 +3997,9 @@
   /** A golem's thread as the hub keeps it, its sealed messages, answers, replies and relays opened with this device's key. */
   async function openSaid(g, list) {
     if (!Array.isArray(list) || typeof Acts === "undefined") return list;
-    return Acts.openThread(await openerOrNull(), g.workshopId, g.golemId, list);
+    const acts = await openerOrNull();
+    // By this golem's own computer too, as sealerFor asks: a false feed may name another account and leave the computer out.
+    return Acts.openThread(acts, g.workshopId, g.golemId, list, { encrypted: accountEncrypted() || Acts.wasEncrypted(actsMemo(), g.workshopId) });
   }
 
   /** A reply that lands while the sheet is open shows without reopening it. */
@@ -3780,13 +4095,7 @@
       ]),
       // The chat's needs sit over its message row (messageForm); a line only for a need with no card.
       ...(parts.chat ? [g.needsYou && !asks.length ? h("p", { class: "card-attention chat-attention" }, ["Needs you: ", ...linked(g.needsYou), ". No card here: answer on the desktop."]) : null]
-        : g.type === "overlord"
-        ? [g.needsYou ? h("p", { class: "card-attention" }, ["Needs you: ", ...linked(g.needsYou)]) : null,
-          // A sheet opened from a push leads with the question queue's first, to answer here as on its card (See all for the rest).
-          ...(queuedOn(g).length ? [h("h3", {}, "Needs you"), h("div", { class: "stack" }, queueBody(g, queuedOn(g)))] : [])]
-        // A golem's needs went to its overlord: its controls stay here as a fallback, under the overlord's name.
-        : [g.needsYou ? h("p", { class: "card-status" }, [`Waiting on ${overlordOf(g)}: `, ...linked(g.needsYou)]) : null,
-          ...(asks.length ? [h("h3", {}, `Asked of ${overlordOf(g)}`), h("p", { class: "note" }, `${overlordOf(g)} handles this or asks you. Answer here only if it can't.`), h("div", { class: "stack" }, asks.map(askItem))] : [])]),
+        : [h("div", { class: "sheet-needs" }, sheetNeeds(g))]),
       // The Orchestrator's chat as its desktop Quiet view shows it, when its workshop sends the feed (sealed only).
       ...(quiet ? [carried || h("div", { class: "chat", id: "sheet-quiet", "data-golem": quietKey(g), role: "log", "aria-live": "off", "aria-label": `Conversation with ${g.label || g.name}` }), h("div", { class: "sr-only", id: "sheet-quiet-news", "aria-live": "polite" })] : []),
       ...messageForm(g, said, { quiet: Boolean(quiet), split }),
@@ -3850,7 +4159,12 @@
   // { key, g, seq, until }: a push's message waiting for its chat or thread to draw it (openGolem).
   let pushLanding = null;
   // His own move in the sheet (a tap, a scroll, a key) wins over a landing still waiting.
-  for (const type of ["pointerdown", "wheel", "keydown"]) sheet.addEventListener(type, () => (pushLanding = null), { capture: true, passive: true });
+  for (const type of ["pointerdown", "wheel", "keydown"]) sheet.addEventListener(type, (event) => {
+    pushLanding = null;
+    // Except the buttons over the replies: after those, the thread still scrolls to the search result.
+    const isRetry = type !== "wheel" && event.target?.closest?.(".replies-note button");
+    if (repliesOpen && !isRetry) repliesOpen.landOn = null;
+  }, { capture: true, passive: true });
   /** Lands a push's message once the drawing in progress is done, so a draw's own placing never moves the chat off it after. */
   function landSoon() {
     if (!pushLanding || pushLanding.queued) return;
@@ -3869,7 +4183,9 @@
       pushLanding = null;
       return;
     }
-    const at = ChatThreads.landing(quietShown.view, want.seq);
+    // The feed may be too short to hold the push's message; the open thread may have loaded it from golemd.
+    const fetched = repliesOpen?.key === want.key && repliesOpen.fetched?.entries.some((e) => e.seq === want.seq);
+    const at = fetched ? { thread: repliesOpen.root, seq: want.seq } : ChatThreads.landing(quietShown.view, want.seq);
     if (!at) return;
     pushLanding = null;
     if (at.thread && !(repliesOpen?.key === want.key && repliesOpen.root === at.thread)) openReplies(want.g, at.thread);
@@ -4310,6 +4626,27 @@
     },
   };
 
+  // Cycle time without the time waiting on the operator, or the whole time: kept on this phone for every workshop.
+  const STATS_WAITS_KEY = "gwh-stats-without-waits";
+  let statsWaitsHere = null; // the choice while the app is open, where storage fails
+  const statsWaits = {
+    get without() {
+      if (statsWaitsHere !== null) return statsWaitsHere;
+      try {
+        return storage()?.getItem(STATS_WAITS_KEY) === "1";
+      } catch {
+        return false;
+      }
+    },
+    keep(on) {
+      statsWaitsHere = Boolean(on);
+      try {
+        if (on) storage()?.setItem(STATS_WAITS_KEY, "1");
+        else storage()?.removeItem(STATS_WAITS_KEY);
+      } catch {}
+    },
+  };
+
   const STATS_FILTERS_KEY = "gwh-stats-filters";
   let statsPicksHere = null; // the picks while the app is open, where storage fails
   const statsFilters = {
@@ -4382,7 +4719,7 @@
       else {
         if (w.online === false) out.append(h("p", { class: "note" }, `${w.name} is offline: these are the Stats it sent last.`));
         statsShown[w.id] ||= StatsView.newView();
-        const box = h("div", { "data-workshop": w.id }, [StatsView.screen(h, workshopStats.report, statsShown[w.id], (to = {}) => statsRedraw(w.id, to), statsLines, statsFilters)]);
+        const box = h("div", { "data-workshop": w.id }, [StatsView.screen(h, workshopStats.report, statsShown[w.id], (to = {}) => statsRedraw(w.id, to), statsLines, statsFilters, statsWaits)]);
         out.append(box);
       }
     }
@@ -4485,6 +4822,13 @@
     return "If this computer still says it isn't paired after a minute, revoke it here, then press Pair a workshop for a new code and enter it on the computer again.";
   }
 
+  /** A computer whose newest summary is under an older key than this device's. It may just be off, so this never says that something is wrong. */
+  function oldKeyAdvice(w, info) {
+    // Only public/sealed.js sets the mark, on a computer that sends sealed: the hub's own word on a plain one does not count.
+    if (!info?.sealed || !info.usesOldKey) return null;
+    return `${w.name} has not used the new key yet. It may just be off. If it is on, revoke it and pair it again.`;
+  }
+
   function workshopsPanel() {
     const panel = h("div", { class: "panel stack" });
     if (pairing && Date.parse(pairing.expiresAt) > Date.now()) {
@@ -4506,6 +4850,7 @@
             h("span", { class: "rank-name" }, w.name),
             h("span", { class: "note" }, `${workshopLink(w)} · paired ${new Date(w.createdAt).toLocaleDateString()}`),
             neverConnectedAdvice(w) && h("span", { class: "note", "data-never-connected": "" }, neverConnectedAdvice(w)),
+            oldKeyAdvice(w, info) && h("span", { class: "note", "data-old-key": "" }, oldKeyAdvice(w, info)),
             h("span", { class: "note version-line" }, versionLine(info)),
             autoUpdateSwitch(w, info),
             namesOnlySwitches(w, info),
@@ -5177,7 +5522,20 @@
   }
 
   async function revoke(w) {
-    if (!confirm(`Revoke ${w.name}? It stops sending until it is paired again.`)) return;
+    // Null when Your devices has no Remove for this computer: then it is only unpaired, below.
+    const removing = enroll?.revokeComputer(w.id);
+    if (removing) {
+      await removing;
+      await refreshLists();
+      return load();
+    }
+    const view = enroll?.view();
+    const isOnPage = view?.accountId === holder.account;
+    const mayStillReadWarning = view?.holdsKey && isOnPage
+      ? "Your devices has no Remove for it. If you approved it before, it may still read what you send: press Start over under Settings > Account."
+      : "If it was approved before, it may still read what you send. Remove it in Mobile on an approved device instead: Settings > Account > Your devices.";
+    const warning = accountEncrypted() ? `\n\n${mayStillReadWarning}` : "";
+    if (!confirm(`Revoke ${w.name}? It stops sending until it is paired again.${warning}`)) return;
     try {
       await withFaceId(() => api("DELETE", `/api/workshops/${w.id}`));
       toast(`${w.name} revoked.`);
@@ -6261,6 +6619,7 @@
     const body = showSheet([
       h("h2", { id: "sheet-title" }, item.title),
       h("p", {}, item.ask),
+      mayStillReadLine(),
       box,
       errorSlot(key),
       h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: cancel }, "Cancel"), h("button", { type: "button", class: "primary", busy: { label: "Sending…", key: `waiting:${item.workshopId || ""}:${item.id}:text` }, onclick: () => box.value.trim() && answerPost(item, { text: box.value.trim() }, box) }, "Send")]),
@@ -6459,6 +6818,7 @@
       field("Waiting on", h("input", { name: "person", value: startValues.waitingOn?.person || "", placeholder: "nobody" })),
       field("Follow up", h("input", { name: "followUp", type: "date", value: startValues.waitingOn?.followUp || "" })),
       field("Notes", h("textarea", { name: "notes", rows: "6" }, startValues.notes || "")),
+      mayStillReadLine(),
       problem,
       h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: cancel }, "Cancel"), h("button", { type: "submit", class: "primary" }, task ? "Save" : "Add")]),
     ]);
@@ -6869,7 +7229,16 @@
     tabs.hidden = DESKTOP;
     route();
     // This phone's encryption keys (public/enroll.js); the desktop's Account view enrolls nothing.
-    if (!DESKTOP && typeof Enroll !== "undefined") enroll ||= Enroll.mount({ homeScreen: onHomeScreen, api, h, showSheet, closeSheet, withFaceId, toast, skip: () => Boolean(me?.strict), onReset: () => taskReader?.reset(myAccount()), onView: enrollmentStep });
+    if (!DESKTOP && typeof Enroll !== "undefined") {
+      enroll ||= Enroll.mount({
+        api, h, showSheet, closeSheet, withFaceId, toast, isErrorShown,
+        homeScreen: onHomeScreen,
+        skip: () => Boolean(me?.strict),
+        onReset: (accountId) => taskReader?.reset(accountId),
+        pageAccount: () => holder.account,
+        onView: enrollmentStep,
+      });
+    }
     enroll?.refresh();
     if (!DESKTOP) syncPush().then(() => screen === "overlords" && render());
     listen();
@@ -6963,12 +7332,18 @@
       .finally(() => (buildCheck = null));
   }
   let idleWait = null;
-  /** Why a new build must not reload the page yet: the page's own state (AppBuild.pageBusy), a message still being sent, or a draft or attachment held off screen, which lives only in memory. */
+  /** Why a new build must not reload the page yet: the page's own state (AppBuild.pageBusy), a message still being sent, or what lives only in memory: a draft or attachment held off screen, or a removal that is not finished. */
   function buildBusy() {
     // Words this phone has saved come back after the reload, so they never hold it.
     const saved = typeof ChatDrafts === "object" ? ChatDrafts.store(localStorage).all() : {};
     const unsent = [...drafts].some(([key, d]) => Number.isInteger(d?.option) || d?.picks?.some((p) => p?.length) || (Boolean(d?.text?.trim()) && saved[key] !== d.text));
-    return AppBuild.pageBusy(document) || (goingKeys.size ? "sending" : null) || (unsent ? "unsent draft" : null) || ([...attached.values()].some((list) => list?.length) ? "unsent attachment" : null);
+    const isAnyAttached = [...attached.values()].some((list) => list?.length);
+    return AppBuild.pageBusy(document)
+      || (goingKeys.size ? "sending" : null)
+      || (unsent ? "unsent draft" : null)
+      || (isAnyAttached ? "unsent attachment" : null)
+      || (enroll?.isRemovalUnsaved() ? "unsaved removal" : null)
+      || (isErrorShown() ? "an error on screen" : null);
   }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") checkBuild();

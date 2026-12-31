@@ -32,6 +32,14 @@ A web address in a question, in what an option does or in its background is a li
 
 Every question has Listen, in Chat and under Waiting on you, on the computer and on your phone: it reads the question, what it is about and each option, and says which one is recommended. Pause and Stop show while it reads.
 
+## An OK for one count
+
+A golem that needs a number from a production database asks for an OK for that one query. Golemworks keeps the whole query and the golem's reason, and your Overlord reads both and brings them to you. After your yes the golem can run exactly that query, once, within 7 days. A changed query needs a new OK. This works with a plugin whose count command asks Golemworks first.
+
+In a terminal, `gw ok` lists what is waiting and what is given, `gw ok show 4` prints the whole query of number 4 and the command that gives the OK, with a short code in it, and `gw ok refuse 4 --why "<why>"` says no. Refuse also takes back an OK that is not used yet. No golem can give one, only you and your Overlord.
+
+## More about answers
+
 A golem never approves its own gate. A golem only proposes your tasks as done. The Overlord closes one when you tell it to.
 
 A question can wait: press **Later** on its card in the Overlord's Chat, on the computer or your phone, to set it aside and answer it from the Later list when you choose. "The Overlord and Chat" explains it under Answer later.

@@ -40,8 +40,8 @@
     return `/${name} ${rest}`;
   }
 
-  /** Wires a message box: / opens the list before `place`, filtered as the words change, from load() ([{ name, description, kind }]); a tap or Enter/Tab fills one in. */
-  function attach(box, { load, place, onPick = () => {} }) {
+  /** Wires a message box: / opens the list before `place`, filtered as the words change, from load() ([{ name, description, kind }]); a tap or Enter/Tab fills one in. picked: the command the box's words were filled in from, kept with its draft, so a box drawn again still has it; typed: whether those words were typed here (countsAsTyped). */
+  function attach(box, { load, place, onPick = () => {}, picked = () => null, typed = () => false }) {
     const doc = box.ownerDocument;
     const list = doc.createElement("ul");
     list.className = "slash-list";
@@ -58,7 +58,6 @@
     let shown = [];
     let chosen = 0;
     let closedFor = null; // Escape closes the list until the command word changes
-    let picked = null; // the name last filled in from the list, while the words still start with it
 
     const close = () => {
       list.hidden = true;
@@ -85,7 +84,6 @@
       const end = box.value.length;
       box.setSelectionRange?.(end, end);
       box.dispatchEvent(new Event("input", { bubbles: true }));
-      picked = command.name;
       onPick(command);
     };
     const draw = () => {
@@ -133,7 +131,6 @@
 
     box.addEventListener("input", () => {
       chosen = 0;
-      if (picked && !startsWith(box.value, picked)) picked = null;
       draw();
     });
     box.addEventListener("focus", draw);
@@ -153,17 +150,37 @@
         close();
       }
     });
-    /** Whether words sent now run as one of the golem's commands: its first word is one, filled in from the list or sent alone ("/compact is broken" typed by hand is a message). */
+    /** Whether words sent now run as one of the golem's commands: they start with the one picked from the list, or are a lone name typed here. "/compact is broken" typed by hand is a message, and so is a lone name the hub or speech to text put here. */
     const isCommand = (text) => {
       const name = /^\/([\w.:-]+)(?:\s|$)/.exec(String(text || "").trim())?.[1];
-      if (!name || !commands?.some((c) => c.name === name)) return false;
-      return name === picked || String(text).trim() === `/${name}`;
+      if (!name) return false;
+      if (name === picked()) return true;
+      const alone = String(text).trim() === `/${name}`;
+      if (!alone || !typed()) return false;
+      // The list need not be here yet: golemd sends a name it does not know as a message.
+      return commands === null || commands.some((c) => c.name === name);
     };
     return { list, close, refresh: draw, isCommand };
   }
 
-  /** Whether the words still start with the command name /name (alone or followed by a space). */
-  const startsWith = (text, name) => text === `/${name}` || text.startsWith(`/${name} `);
+  /** Whether the words start with this command's whole name: alone, or with a space or new line after it. */
+  function startsWithCommand(text, name) {
+    const words = String(text || "");
+    if (!name || !words.startsWith(`/${name}`)) return false;
+    return /^(\s|$)/.test(words.slice(name.length + 1));
+  }
 
-  return { typing, matches, fill, attach, MAX_SHOWN };
+  /** Whether a box's words count as typed by its operator after a change made in it. before: its draft until then; text: its words now. */
+  function countsAsTyped(before, text) {
+    if (before?.typed) return true;
+    const wasEmpty = !before?.text?.trim();
+    // Down to one character, at most the slash is left: the name after it is typed.
+    const cutToOne = String(text || "").trim().length <= 1;
+    return wasEmpty || cutToOne;
+  }
+
+  /** The command a sent message holds when words follow its name, else null. A lone name may have been typed, not picked, and words added to it later are a message. */
+  const commandWithWords = (text) => /^\/([\w.:-]+)\s+\S/.exec(String(text || ""))?.[1] || null;
+
+  return { typing, matches, fill, attach, startsWithCommand, countsAsTyped, commandWithWords, MAX_SHOWN };
 });

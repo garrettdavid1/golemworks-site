@@ -33,6 +33,18 @@
     return newestHeld(keys).epoch > newest.epoch ? null : newest;
   }
 
+  /** The epoch of the newest key that names this account, or null. A key whose account is not known may be another account's. */
+  function newestNamedEpoch(keys, accountId) {
+    const epochs = Object.keys(keys?.accountKeys || {}).filter((epoch) => isNamedFor(keys, epoch, accountId));
+    return epochs.length ? Math.max(...epochs.map(Number)) : null;
+  }
+
+  /** Whether a key held here names another account than this one. */
+  function holdsOthers(keys, accountId) {
+    const isOthers = (epoch) => Boolean(keys.accountIds?.[epoch]) && !isNamedFor(keys, epoch, accountId);
+    return Object.keys(keys?.accountKeys || {}).some(isOthers);
+  }
+
   /** The keys without those this device made itself, until the hub's list shows this device stored them: no other device can read what such a key seals before then. made: { [epoch]: { accountId, from } } or nothing. */
   function withoutUntaken(keys, made, list) {
     if (!made || !keys?.accountKeys) return keys;
@@ -63,5 +75,5 @@
     return store.nameKey(epoch, key, accountId);
   }
 
-  return { OTHER_ACCOUNT, otherAccount, newestHeld, isNamedFor, keysFor, newestFor, withoutUntaken, isTaken, holdsOnlyOthers, isLinkForAnother, nameFromSummary };
+  return { OTHER_ACCOUNT, otherAccount, newestHeld, isNamedFor, keysFor, newestFor, newestNamedEpoch, withoutUntaken, isTaken, holdsOnlyOthers, holdsOthers, isLinkForAnother, nameFromSummary };
 });

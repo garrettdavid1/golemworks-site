@@ -26,8 +26,15 @@
     return runs;
   }
 
-  /** Where a result opens: its words in a reader when this phone's chat does not hold it, its thread for a reply, else the chat. */
-  const target = (r) => (typeof r.text === "string" ? "reader" : r.parent ? "thread" : "chat");
+  /**
+   * Where a search result opens: "thread" for a reply, "chat" for any other message.
+   * A result with its text is one this phone's chat does not hold, so it opens in the "reader"; a reply does so only when golemd can't send older threads (readsThreads).
+   */
+  const target = (r, { readsThreads = false } = {}) => {
+    if (r.parent && readsThreads) return "thread";
+    if (typeof r.text === "string") return "reader";
+    return r.parent ? "thread" : "chat";
+  };
 
   /** Who wrote it, as the result list names them. */
   const who = (r, name) => (r.kind === "you" ? (r.note ? "Your note" : "You") : name);
