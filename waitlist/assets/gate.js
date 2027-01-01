@@ -1,5 +1,5 @@
 "use strict";
-// The front page: an invite or setup link, a notification, the Home Screen icon, the desktop or a browser that signed in before goes to the app.
+// The front page: an invite or setup link, a paid renewal, a notification, the Home Screen icon, the desktop or a browser that signed in before goes to the app.
 (() => {
   const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
   let signedIn = false;
@@ -11,5 +11,6 @@
   // The front page's own sections; any other #hash is the app's.
   const OWN = ["#join", "#demo", "#jobs", "#how", "#machines", "#routine", "#for", "#pricing", "#faq", "#smart-app-control"];
   const asked = location.hash.length > 1 && !OWN.includes(location.hash);
-  if (asked || standalone || signedIn || new URLSearchParams(location.search).has("surface")) location.replace(`/app.html${location.search}${location.hash}`);
+  const query = new URLSearchParams(location.search);
+  if (asked || standalone || signedIn || query.has("surface") || query.has("renewed")) location.replace(`/app.html${location.search}${location.hash}`);
 })();

@@ -71,6 +71,20 @@
 <p>golemd picks up settings such as PATH and saved keys from the program that started it, and keeps them through an ordinary restart. &quot;Restart with clean settings&quot;, next to &quot;Restart golemd&quot;, drops them: golemd starts again with the settings Windows keeps for you. Use it when golemd still has an old PATH, or a key you removed. A key you set only in a terminal is not there afterwards.</p>
 <p>It works in the Golemworks app only. It shows what each golem is doing, then asks once more. golemd waits up to 5 minutes for turns the restart would cut, and golems keep running where they can. Afterwards the window says whether the settings are clean. If Windows does not start golemd within half a minute, Golemworks starts it the ordinary way and tells you.</p>
 <p>On a Mac there is no button: open a new Terminal window and run <code>gw restart</code>. Settings shows the command with a Copy button. To turn the button off, set <code>&quot;restart&quot;: { &quot;clean&quot;: false }</code> in config.json and restart golemd.</p>
+<h2>Daily copies of your data</h2>
+<p>Your tasks, Chat, projects, notes, flows and routines are in one file, <code>golemworks.db</code>. Once a day, while golemd runs, Golemworks copies it into <code>database-copies</code> in its data folder (Settings &gt; golemd shows the folder), opens the copy and checks it. It keeps the last three, fewer when they are large (2 GB in all), and for a month also the one from before the file lost more than half its size. It makes none when less than 10 GB would be left on the disk.</p>
+<ul>
+<li>The copies are on the same disk as the data. They help when the file is damaged, not when the disk dies or the computer is lost: for that, include the data folder in your own backups.</li>
+<li>A copy holds everything the file held that day. What you delete in Golemworks is gone from the copies about three days later, or up to a month when it was most of the data.</li>
+<li>When no copy could be made for two days, or the file is found damaged, a Waiting on you card says so.</li>
+</ul>
+<p>To put a copy back, which loses what changed since it was made:</p>
+<ol>
+<li>Settings &gt; golemd &gt; &quot;Stop Golemworks&quot;, then &quot;Stop golems too&quot;. On a Mac, or when the file is so damaged that Golemworks doesn't start, close the Golemworks window and run <code>gw stop --all</code> in a terminal.</li>
+<li>In the data folder, move <code>golemworks.db</code>, <code>golemworks.db-wal</code> and <code>golemworks.db-shm</code> (those that are there) to a new folder, and keep it. Move all three: a log left beside another file damages it.</li>
+<li>Copy the newest file from <code>database-copies</code> into the data folder, and name the new one <code>golemworks.db</code>.</li>
+<li>Open Golemworks.</li>
+</ol>
 <h2>What the app tells you</h2>
 <div class="table"><table>
 <thead>

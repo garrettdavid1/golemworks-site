@@ -29,6 +29,7 @@
   const NOT_LISTED = "the hub does not list this device as approved, so it can't make the new key";
   // Another device may make the next key first. This phone then tries again, up to this many times in all.
   const MAX_TRIES = 3;
+  const BEHIND_GIVES_NO_KEY = "this device doesn't have your account's newest key, so it can't approve another one. Approve it from another device you use";
   const NO_NEW_KEY = "the hub names a different account than this device's key belongs to; no new key was made";
 
   /** Runs one step at a time in this page, in the order asked. */
@@ -167,8 +168,9 @@
       const isReplaced = heldKey && b64(heldKey) !== b64(key);
       if (isReplaced && !KeyAccount.isNamedFor(keys, epoch, state.accountId)) throw KeyAccount.otherAccount();
       if (made) noteMade(epoch);
-      keys.accountKeys = { ...keys.accountKeys, [epoch]: key };
-      await store.save(keys, named ? { [epoch]: state.accountId } : {});
+      // A key that could not be saved is not held: what this page sends reads the saved ones.
+      const withKey = { ...keys, accountKeys: { ...keys.accountKeys, [epoch]: key } };
+      await store.save(withKey, named ? { [epoch]: state.accountId } : {});
       if (!made) dropNote(epoch);
       keys = await store.load();
     }
@@ -208,6 +210,22 @@
     const inUse = () => KeyAccount.withoutUntaken(keys, madeHere(), state);
     const newestKey = () => KeyAccount.newestFor(inUse(), state?.accountId);
     const forOtherAccount = () => KeyAccount.holdsOnlyOthers(inUse(), state?.accountId);
+    /** Whether the account's newest key is missing here, by the list and the keys in memory. Another tab may have saved that key since: sure only once the saved keys were read after the list. */
+    const lacksNewestKey = () => KeyAccount.isBehind(inUse(), state, state?.accountId);
+    /** The same, with no Start over that lets this phone make a new key. Its old key must then not become the account's again. */
+    const holdsOnlyAnOldKey = () => lacksNewestKey() && !(state.floor > newestKey().epoch);
+    // What the last sync found, once it had read the saved keys after the list. The page goes by this, so that it never says "can't send" while a sync is still about to take the newer key.
+    const lastSync = { lackedNewestKey: false, epochNotTaken: null };
+    /** The epoch of the newer key that waits on the hub for this phone, or null. */
+    const waitingKeyEpoch = () => (state?.on && KeyAccount.isNewerKeyWaiting(inUse(), state, state.accountId) ? KeyAccount.approvedRecord(state).rotation.epoch : null);
+    /** Whether a newer key still waits that the last sync could not take. */
+    const couldNotTakeNewerKey = () => lastSync.epochNotTaken !== null && waitingKeyEpoch() === lastSync.epochNotTaken;
+    /** Whether the page says that this phone can't send: the newest key is missing here, or waits and could not be taken. */
+    const isBehind = () => (lastSync.lackedNewestKey && lacksNewestKey()) || couldNotTakeNewerKey();
+    /** For approving another device. This goes by the list as it is now, also before a sync has ended. */
+    function refuseWhileBehind() {
+      if (lacksNewestKey() || couldNotTakeNewerKey()) throw new Error(BEHIND_GIVES_NO_KEY);
+    }
     /** Once the hub's list shows this device stored a key it made, that key is in use for good, whatever a later list says. */
     const noteTaken = () => {
       for (const [epoch, note] of Object.entries(madeHere())) {
@@ -255,17 +273,26 @@
     }
 
     async function syncStep() {
+      try {
+        await bringOn();
+      } finally {
+        lastSync.epochNotTaken = waitingKeyEpoch();
+      }
+      return view();
+    }
+
+    async function bringOn() {
       state = await api("GET", "/api/devices");
       if (state.on) {
         noteTaken();
         await readAgain();
       }
+      lastSync.lackedNewestKey = state.on && lacksNewestKey();
       compareRemovals({ isNewList: true });
-      if (!state.on) return view();
-      if (forOtherAccount()) return view();
+      if (!state.on || forOtherAccount()) return;
       const publicKey = b64(keys.device.publicKey);
       let own = mine();
-      if (!own && !state.devices.some((d) => d.state === "active")) {
+      if (!own && !state.devices.some((d) => d.state === "active") && !holdsOnlyAnOldKey()) {
         // A key this phone already holds is never replaced: a hub that hides or lost its devices gets this one back, sealed. After Reset encryption (a floor), the new key starts above every older epoch.
         const newest = newestKey();
         const { accountId } = state;
@@ -294,10 +321,10 @@
       // A device left and no phone has made the next epoch yet: this one does (any phone that holds the key).
       // This phone waits while the list has devices that were approved after a removal, because a new key would end their approval. The sheet for the unfinished removal names them, and the person makes the key there.
       const isThisPageApproved = mine()?.state === "active" && isThisPage(mine());
-      const canMakeNextKey = isThisPageApproved && newestKey() && hubKeepsProofs();
+      const cannotCatchUp = lacksNewestKey() && hasNewerHolder();
+      const canMakeNextKey = isThisPageApproved && newestKey() && hubKeepsProofs() && !cannotCatchUp;
       if (state.rotationDue && canMakeNextKey && !approvedSinceRemoval().length) await rotate();
       await proveSelf();
-      return view();
     }
 
     /** Opens a new key that another phone made. The sender proves who it is with the newest key that this phone held before. If this phone already holds a different key for the epoch, the new one is refused. */
@@ -308,16 +335,17 @@
       if (removals.isRemoved(b64(from))) throw new Error("the new key came from a device that was removed");
       const adk = E.openBoxedAccountKey(raw(boxed), from, keys.device, { epoch });
       const held = inUse().accountKeys[epoch];
-      if (held && b64(held) !== b64(adk)) throw new Error(`two different account keys arrived for epoch ${epoch}: a removed device may be acting through the hub; use Settings > Account > Lost all your devices?`);
+      if (held && b64(held) !== b64(adk)) throw Object.assign(new Error(`two different account keys arrived for epoch ${epoch}: a removed device may be acting through the hub; use Settings > Account > Lost all your devices?`), { code: "two-keys" });
       return { adk, isAlreadyHeld: Boolean(held), named: KeyAccount.isNamedFor(keys, newest, state.accountId) };
     }
 
-    /** Opens a new key that another phone made, or returns null to skip it. While this phone must make its own key after a removal, it skips a key that does not open or that a removed device sent. Otherwise the hub could block the removal by offering such a key. */
+    /** Opens a new key that another phone made, or returns null to skip it. While this phone must make its own key after a removal, it skips a key that does not open or that a removed device sent. Otherwise the hub could block the removal by offering such a key. A phone that is behind skips it too: the sender's proof is under the key this phone lost. */
     function openOrSkip(rotation) {
       try {
         return openRotation(rotation);
       } catch (error) {
-        if (removals.neededKeyFor(state.accountId)) return null;
+        const isSenderUnknown = lacksNewestKey() && error.code !== "two-keys";
+        if (removals.neededKeyFor(state.accountId) || isSenderUnknown) return null;
         throw error;
       }
     }
@@ -387,8 +415,7 @@
 
       const listed = approvedOthers();
       // If another phone's key is still offered here, this phone skipped it (openOrSkip). The devices that took it then hold a newer key, but that must not stop the removal. They must ask for approval again.
-      const isOfferSkipped = Boolean(removals.neededKeyFor(accountId) && mine()?.rotation);
-      if (!isOfferSkipped) refuseNewerHolder(listed, previous.epoch);
+      if (!isOfferSkipped()) refuseNewerHolder(listed, previous.epoch);
       const remaining = listed.filter(getsNextKey);
       const leftOut = listed.filter((d) => !remaining.includes(d)).map((d) => d.id);
       const unansweredKey = keyToSendAgain(epoch, remaining);
@@ -407,6 +434,8 @@
         if (!holdsNextKey || state.rotationDue) throw error;
       }
     }
+
+    const isOfferSkipped = () => Boolean(removals.neededKeyFor(state.accountId) && mine()?.rotation);
 
     /** Whether a device gets the next key. It must hold the newest key or have been sent it, and no removal may rule it out (removals.js). */
     const getsNextKey = (device) => hasKeyProof(device) && removals.mayGetNextKey(device.publicKey, state.accountId);
@@ -452,9 +481,13 @@
 
     /** Throws when the hub lists a device with a newer key than this phone has. This phone is then behind and must not make the next key. The message leaves out the device's name, because the hub chooses it and could write there that a removal is done. */
     function refuseNewerHolder(devices, newestEpoch) {
-      const device = devices.find((d) => (d.epoch || 0) > newestEpoch);
+      const device = newerHolder(devices, newestEpoch);
       if (device) throw new Error(`another of your devices holds an account key this one does not have (epoch ${Number(device.epoch)}); open Mobile on another of your devices to finish, or use Settings > Account > Lost all your devices?`);
     }
+
+    const newerHolder = (devices, newestEpoch) => devices.find((d) => (d.epoch || 0) > newestEpoch);
+    /** Whether a newer key on another device keeps this phone from making the next one. */
+    const hasNewerHolder = () => !isOfferSkipped() && Boolean(newerHolder(approvedOthers(), newestKey().epoch));
 
     const publicKeysById = (devices) => Object.fromEntries(devices.map((d) => [d.id, d.publicKey]));
 
@@ -604,14 +637,37 @@
       memo.set(READ_REFUSALS, [...(memo.get(READ_REFUSALS) || []), id].slice(-READ_REFUSALS_MAX));
     }
 
+    const otherPhones = () => others().filter((d) => d.kind === "phone");
+    const hasOtherPhone = () => otherPhones().some((d) => d.state === "active");
+    const hasOtherPhoneThatAsks = () => otherPhones().some((d) => d.state !== "active" && d.held);
+
+    /** The one thing to do on a phone that is behind, by its name in BEHIND_STEPS, or null. A phone with no approved record that another phone can approve asks as any new one does (canAsk). */
+    function behindStep() {
+      if (!isBehind()) return null;
+      if (mine() && mine().state !== "active") return ours(mine()) ? "asked" : "otherAsks";
+      if (!mine()) return hasOtherPhone() ? null : withoutOtherPhone();
+      const canTryAgain = Boolean(removals.neededKeyFor(state.accountId)) && isThisPage(mine()) && !hasNewerHolder();
+      if (canTryAgain) return "tryAgain";
+      if (hasOtherPhone()) return "ask";
+      return withoutOtherPhone();
+    }
+
+    /** The same where no other phone is approved right now. */
+    function withoutOtherPhone() {
+      if (hasOtherPhoneThatAsks()) return "otherWaits";
+      return isTakenOver() ? "otherPage" : "startOver";
+    }
+
     /** What the page shows: this phone's own step and code, and the one device this phone should act on. */
     function view() {
       const unfinished = unfinishedRemoval();
       if (!state?.on) return { on: false, ...(unfinished ? { unfinished } : {}) };
       const own = mine();
       const holdsKey = holdsKeyNow();
-      const handing = handsOver(own);
-      const waiting = actable().filter((d) => PENDING.includes(d.state)).map((d) => ({ ...d, mineToConfirm: comparesCodesWith(d), check: d.state !== "committed" && d.publicKey ? check(d) : null }));
+      const behind = behindStep();
+      const handing = handsOver(own) && !isBehind();
+      // A phone that is behind takes on no device: it has no key that it may give.
+      const waiting = (isBehind() ? [] : actable()).filter((d) => PENDING.includes(d.state)).map((d) => ({ ...d, mineToConfirm: comparesCodesWith(d), check: d.state !== "committed" && d.publicKey ? check(d) : null }));
       const pending = own && PENDING.includes(own.state) && !handing;
       const otherAccount = forOtherAccount();
       rememberShownDevices();
@@ -624,10 +680,11 @@
         otherAccount,
         holdsOtherKey: KeyAccount.holdsOthers(keys, state.accountId),
         unfinished,
+        behind,
         isTakenOver: isTakenOver(),
-        canAsk: !own && !holdsKey && !otherAccount,
+        canAsk: !own && !holdsKey && !otherAccount && !behind,
         // The hub knows this passkey's device, but the key is not on this page (a Home Screen app keeps its own storage): it asks again, approved by another phone.
-        rekey: own?.state === "active" && own.kind === "phone" && !newestKey() && !otherAccount && others().some((d) => d.state === "active" && d.kind === "phone"),
+        rekey: ASKS_FROM_HERE.includes(behind) || (own?.state === "active" && own.kind === "phone" && !newestKey() && !otherAccount && hasOtherPhone()),
         approverChanged: !handing && changed(own),
         confirmed: Boolean(pending && isConfirmed(own)),
         // A new phone's code: the approver it pinned and its own key.
@@ -722,6 +779,7 @@
     /** Takes a committed device on: remembers its commitment first, so a key it reveals later must match it. send wraps the request (Face ID), for a Start that ends an approval. */
     const take = (id, send = (request) => request()) => send(() => turn(async () => {
       await ownAccountKeys();
+      refuseWhileBehind();
       const waiting = () => actable().find((d) => d.id === id && d.state === "committed");
       if (!waiting()) throw new Error("that device is no longer waiting");
       if (needsNamedKey()) await renewForStart(waiting());
@@ -747,6 +805,7 @@
       const compared = ready().code;
       await send(() => turn(async () => {
         await ownAccountKeys();
+        refuseWhileBehind();
         const { device, code } = ready();
         // The code belongs to the two keys compared: either one changing since means nobody compared these.
         if (code !== compared) throw new Error("the safety code changed since it was shown: compare the new one");
@@ -836,7 +895,7 @@
     // given: a ready enrollment (tests); the page makes its own from the phone's keys.
     let enrollment = given;
     let shown = "";
-    let running = false;
+    let running = null; // the sync under way, as a promise
     let again = false;
     let lastError = "";
     let acting = 0;
@@ -858,12 +917,16 @@
       return enrollment;
     }
 
-    /** One sync at a time; an account change during one runs another after it, so no step is missed. */
+    /** One sync at a time; an account change during one runs another after it, so no step is missed. Ends once no sync is left to run. */
     async function refresh() {
       // A computer's browser signs in strict and is no phone: it neither enrolls nor confirms.
       if (skip()) return showUnfinishedWithoutSync();
-      if (running) return void (again = true);
-      running = true;
+      if (running) again = true;
+      else running = syncUntilDone();
+      return running;
+    }
+
+    async function syncUntilDone() {
       try {
         do {
           again = false;
@@ -886,7 +949,7 @@
         showUnfinished();
         showRefused();
       } finally {
-        running = false;
+        running = null;
         replaces = null;
       }
     }
@@ -967,17 +1030,49 @@
     const TAKEN_OVER_HELP = "Another page of this device, such as the app on its Home Screen, took over its approval. This page must be approved again before it can make the key, and the other page must then ask again too, under Settings > Account.";
 
     /** The sheet for a removal whose new key is not made yet. It comes back each time Mobile opens until the key is made. */
-    function unfinishedSheet({ unfinished, isTakenOver, unproven, approvedSinceRemoval }) {
-      const notNow = h("button", { type: "button", onclick: closeSheet }, "Not now");
+    function unfinishedSheet(view) {
+      if (cannotTryAgain(view)) return behindSheet(view);
+      const { unfinished, isTakenOver } = view;
+      const leftOut = view.behind ? leftOutByTryAgain(view) : leftOutWords(view);
+      const notNow = closeButton("Not now");
       return once("unfinished", [
         title("The removal is not finished"),
         h("p", {}, `${inWords(unfinished.names)} may still read what you send. Mobile has not made the new key that stops it yet.`),
-        ...leftOutWords({ unproven, approvedSinceRemoval }).map((words) => h("p", {}, words)),
+        ...leftOut.map((words) => h("p", {}, words)),
         unfinished.isSaved ? null : h("p", {}, "This browser can't save this. Keep Mobile open until the removal is finished."),
         isTakenOver ? h("p", {}, TAKEN_OVER_HELP) : null,
         h("p", { class: "note" }, "Still not finished after a few tries? Press Start over under Settings > Account."),
         row(notNow, isTakenOver ? askApprovalButton() : tryAgainButton()),
       ].filter(Boolean));
+    }
+
+    const closeButton = (label, options = {}) => h("button", { type: "button", ...options, onclick: closeSheet }, label);
+    const cannotTryAgain = ({ behind }) => Boolean(behind) && behind !== "tryAgain";
+
+    /** The sheet of a phone that is behind, with the removal that is not finished, if there is one: Try again can't finish it from here. */
+    function behindSheet(view) {
+      const { behind, unfinished } = view;
+      const button = behindSheetButton(behind);
+      const buttons = button ? [closeButton("Not now"), button] : [closeButton("OK", { class: "primary" })];
+      return once(`behind-${behind}`, [
+        title(BEHIND_TITLE),
+        unfinished ? h("p", {}, `${inWords(unfinished.names)} may still read what your other devices send: the removal is not finished.`) : null,
+        h("p", {}, BEHIND_WHY),
+        h("p", {}, behindWords(view)),
+        row(...buttons),
+      ].filter(Boolean));
+    }
+
+    /** The button for a step, or null where the person can only wait. */
+    function behindSheetButton(step) {
+      if (ASKS_FROM_HERE.includes(step)) return askApprovalButton();
+      if (step === "asked") return h("button", { type: "button", class: "primary", onclick: reopen }, "Show the request");
+      if (step === "otherWaits") return null;
+      const openSettings = () => {
+        closeSheet();
+        location.hash = "#settings/account";
+      };
+      return h("button", { type: "button", class: "primary", onclick: openSettings }, "Open Settings");
     }
 
     /** Opens that sheet when the person taps a button in another sheet. */
@@ -997,10 +1092,12 @@
       const isReadingUnfinished = shown === "unfinished" && ownSheet();
       if (view.unfinished && (isReadingUnfinished || !hasToldUnfinished)) {
         unfinishedSheet(view);
-        hasToldUnfinished = shown === "unfinished";
+        hasToldUnfinished = /^(unfinished|behind-)/.test(shown);
         return;
       }
       if (view.otherAccount) return once("other-account", [title(KeyAccount.OTHER_ACCOUNT.title), h("p", {}, KeyAccount.OTHER_ACCOUNT.text), row(h("button", { type: "button", class: "primary", onclick: closeSheet }, "OK"))]);
+      // The sheets below have the button for tryAgain (the unfinished removal) and for asked (the request).
+      if (view.behind && !["tryAgain", "asked"].includes(view.behind)) return behindSheet(view);
       if (view.rekey) {
         return once("rekey", [title("Approve this device again"), h("p", {}, "Mobile here is signed in, but this device's key isn't here: an app on the Home Screen keeps its own storage, apart from Safari. Ask, then approve it in Mobile on another device."), row(h("button", { type: "button", onclick: closeSheet }, "Not now"), button("Ask for approval", () => enrollment.ask({ rekey: true }), { primary: true }))]);
       }
@@ -1112,8 +1209,9 @@
       };
       return h("div", { class: "stack", "data-devices": true }, [
         label ? h("span", { class: "rank-name" }, "Your devices") : null,
-        view.unfinished ? unfinishedRow(view.unfinished) : null,
-        view.isTakenOver ? takenOverRow() : null,
+        view.unfinished ? unfinishedRow(view) : null,
+        view.behind ? behindRow(view) : null,
+        view.isTakenOver && !view.behind ? takenOverRow() : null,
         h("ul", { class: "list" }, view.devices.map((d) => deviceRow(d, () => removeOne(d)))),
         h("div", { class: "row" }, [h("span", { class: "note grow" }, "Lost all your devices?"), h("button", { type: "button", class: "small danger", busy: { label: "Starting over…", key: "devices-reset" }, onclick: resetAll }, "Start over")]),
         h("details", { class: "lost-steps", open: lostOpen, ontoggle: (event) => (lostOpen = event.target.open) }, [
@@ -1124,15 +1222,27 @@
       ]);
     }
 
-    function unfinishedRow({ names }) {
+    function unfinishedRow(view) {
       return h("div", { class: "row" }, [
-        h("span", { class: "note grow" }, `The removal of ${inWords(names)} is not finished: it may still read what you send.`),
-        h("button", { type: "button", class: "small primary", onclick: openUnfinished }, "Finish"),
+        h("span", { class: "note grow" }, `The removal of ${inWords(view.unfinished.names)} is not finished: it may still read what you send.`),
+        cannotTryAgain(view) ? null : h("button", { type: "button", class: "small primary", onclick: openUnfinished }, "Finish"),
+      ]);
+    }
+
+    const askAgain = () => act(() => enrollment.ask({ rekey: true }), "Asked: approve it in Mobile on another device");
+
+    /** For tryAgain the row above it, of the unfinished removal, has the button. */
+    function behindRow(view) {
+      const buttons = { ask: ["Ask for approval", askAgain], otherAsks: ["Ask for approval", askAgain], asked: ["Show the request", reopen] };
+      const [label, onclick] = buttons[view.behind] || [];
+      return h("div", { class: "stack", "data-behind": view.behind }, [
+        h("strong", {}, BEHIND_TITLE),
+        h("span", { class: "note" }, ownNote(view).text),
+        label ? h("div", { class: "row" }, [h("button", { type: "button", class: "small primary", onclick }, label)]) : null,
       ]);
     }
 
     function takenOverRow() {
-      const askAgain = () => act(() => enrollment.ask({ rekey: true }), "Asked: approve it in Mobile on another device");
       return h("div", { class: "row" }, [
         h("span", { class: "note grow" }, "Another page of this device took over its approval. This one must be approved again to get the next key."),
         h("button", { type: "button", class: "small", onclick: askAgain }, "Ask for approval"),
@@ -1256,6 +1366,15 @@
     return [`${inWords(devices.map((d) => d.name))} must be approved again after this, because ${why}.`];
   }
 
+  /** The same for Try again on a phone that is behind: the others were sent the key this one lost, so they can't show it that they hold it. An approved phone that did take it can approve this one instead. */
+  function leftOutByTryAgain({ unproven = [], devices = [] }) {
+    if (!unproven.length) return [];
+    const isLeftOut = (device) => unproven.some(({ id }) => id === device.id);
+    const approver = devices.find((device) => device.kind === "phone" && !device.asking && isLeftOut(device));
+    const instead = approver ? ` To avoid that, open Golemworks on ${approver.name} first: it can then approve this device instead.` : "";
+    return [`${inWords(unproven.map(({ name }) => name))} must be approved again after this.${instead}`];
+  }
+
   /** One sentence for each reason why a new account key leaves devices out. The input is an enrollment view. */
   function leftOutWords({ unproven = [], approvedSinceRemoval = [] }) {
     return [...approveAgainWords(unproven), ...approvedSinceWords(approvedSinceRemoval)];
@@ -1322,6 +1441,21 @@
 
   const OTHER_KEY_LOST = "This browser also forgets the other account's key: that account must approve this browser again.";
 
+  // What a phone that is behind (KeyAccount.isBehind) says, wherever it shows. The steps: behindStep above.
+  const BEHIND_TITLE = "This device can't send right now";
+  const BEHIND_WHY = "Your account has a newer key that this device doesn't have. Nothing is sent from here until that is fixed.";
+  const BEHIND_STEPS = {
+    ask: "Tap Ask for approval, then open Golemworks on another device you use and tap Start. If your other phones and tablets can't send either, press Start over under Settings > Account.",
+    tryAgain: "Tap Finish, then Try again: this device then makes a new key.",
+    otherAsks: "Approval was already asked for on this device. If another page of it asked, such as the app on its Home Screen, finish it there. If not, tap Ask for approval to ask again.",
+    otherWaits: "Another phone or tablet of yours can give it to this one, but it is asking for approval itself right now. Once that is finished, or runs out after 10 minutes, ask here.",
+    otherPage: "Another page of this device has it, such as Safari or the app on its Home Screen: use Golemworks there. If neither can send, press Start over under Settings > Account.",
+    startOver: "No other phone or tablet on your account can give it to this one. Press Start over under Settings > Account.",
+  };
+
+  // The steps whose button asks for approval from this page.
+  const ASKS_FROM_HERE = ["ask", "otherAsks"];
+
   const longDay = (iso) => new Date(iso).toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
 
   const SET_UP = "Encryption is off. Set it up to lock everything the hub keeps; Mobile makes the key on this device, then each workshop confirms by safety code.";
@@ -1367,6 +1501,10 @@
 
   /** What this device itself still needs before anything can show, for the Fleet: a title, the words and its button (ask: asks for approval; else shows the request again). Null once it holds the key. */
   function ownNote(view) {
+    if (view?.on && view.behind) {
+      const next = behindWords(view);
+      return { own: true, behind: view.behind, ask: ASKS_FROM_HERE.includes(view.behind), title: BEHIND_TITLE, nextStep: next, text: `${BEHIND_WHY} ${next}` };
+    }
     if (!view?.on || view.holdsKey || view.handsOver) return null;
     if (view.otherAccount) return { own: true, otherAccount: true, ...KeyAccount.OTHER_ACCOUNT };
     if (view.rekey) {
@@ -1377,7 +1515,7 @@
       // With no approved device there is none to ask: this one is about to be the first.
       if (!view.devices?.length) return null;
       const text = "You are signed in, but your golems stay hidden until a device you already use approves this one. Ask, then open Golemworks there and tap Start.";
-      return { own: true, ask: true, title: "This device is not approved yet", text };
+      return { own: true, ask: true, title: "This device is not approved yet", text, nextStep: "Tap Ask for approval, then open Golemworks on a device you already use and tap Start." };
     }
     if (!PENDING.includes(view.mine?.state)) return null;
     if (view.approverChanged) {
@@ -1385,6 +1523,12 @@
       return { own: true, ask: false, title: "Another device answered", text };
     }
     return { own: true, ask: false, title: "This device is waiting for approval", text: `${nextStep(view)} Your golems show here once it is approved.` };
+  }
+
+  /** What to do next on a phone that is behind. */
+  function behindWords(view) {
+    if (view.behind !== "asked") return BEHIND_STEPS[view.behind];
+    return view.approverChanged ? "Another device answered your request. Tap Show the request to start over." : nextStep(view);
   }
 
   /** Where a request this device has made stands, as what to do next. */
@@ -1431,6 +1575,6 @@
 
   return {
     create, inTurnAcrossTabs, NEW_KEYS, mayNeedNewKey, mount, showCode, localMemo, status, seen, older, ownNote, cannotSend, fleetNote,
-    MAY_STILL_READ, START_OVER, OTHER_KEY_LOST, HOME_SCREEN,
+    MAY_STILL_READ, BEHIND_TITLE, START_OVER, OTHER_KEY_LOST, HOME_SCREEN,
   };
 });

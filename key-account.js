@@ -7,6 +7,8 @@
   /** What a browser that holds only another account's key says, on every screen that says it. */
   const OTHER_ACCOUNT = { title: "This browser is set up for another Golemworks account.", text: "Open this account in a different browser." };
   const otherAccount = () => new Error(`${OTHER_ACCOUNT.title} ${OTHER_ACCOUNT.text}`);
+  // The states of a device that asked for approval and has no key yet.
+  const PENDING = ["committed", "approving", "revealed", "keyed"];
 
   function newestOf(accountKeys) {
     const epochs = Object.keys(accountKeys).map(Number);
@@ -55,7 +57,38 @@
   /** Whether the hub's list shows that this device, by its public key (from), stored the key it made for this epoch. */
   function isTaken(epoch, { accountId, from }, list) {
     const own = list?.accountId === accountId && list.devices?.find((d) => d.mine);
-    return Boolean(own) && own.publicKey === from && own.sealed?.epoch === Number(epoch);
+    const isAsStored = Boolean(own) && own.publicKey === from && own.sealed?.epoch === Number(epoch);
+    // While this phone's other page asks for approval, the record it keeps says the same.
+    const isAsKept = Boolean(own?.held) && own.held.publicKey === from && own.held.epoch === Number(epoch);
+    return isAsStored || isAsKept;
+  }
+
+  /** This device's record in the hub's list, or null. A computer's record is never this phone's. */
+  const ownRecord = (list) => list?.devices?.find((d) => d.mine && d.kind !== "workshop") || null;
+
+  /** This device's approved record in the hub's list, or null. While it asks again, the one it keeps (held) counts. */
+  function approvedRecord(list) {
+    const own = ownRecord(list);
+    return PENDING.includes(own?.state) ? own.held || null : own;
+  }
+
+  /** Whether the hub's list shows a newer key in use than the newest one this device can use. It then lost that key, another page of it has it, or the key left it out: then the list has no approved record for it. While it asks again, the list doesn't say that a newer key waits for it, so the account's own epoch counts too. keys: without the untaken ones. Never true with no key at all. */
+  function isBehind(keys, list, accountId) {
+    const newest = newestFor(keys, accountId);
+    if (!newest || !list || isOtherAccountsList(list, accountId)) return false;
+    const own = ownRecord(list);
+    const isApproved = Boolean(own) && !PENDING.includes(own.state);
+    const inUse = isApproved ? [own.epoch] : [approvedRecord(list)?.epoch, list.epoch, list.floor];
+    return inUse.some((epoch) => epoch > newest.epoch);
+  }
+
+  const isOtherAccountsList = (list, accountId) => Boolean(list.accountId) && list.accountId !== accountId;
+
+  /** Whether the hub holds a newer key that another device made for this one: the next sync takes it. */
+  function isNewerKeyWaiting(keys, list, accountId) {
+    const newest = newestFor(keys, accountId);
+    if (!newest || !list || isOtherAccountsList(list, accountId)) return false;
+    return approvedRecord(list)?.rotation?.epoch > newest.epoch;
   }
 
   /** Whether no key held may be used for this account: this browser then makes no key for this account, asks for none and gives none. */
@@ -75,5 +108,5 @@
     return store.nameKey(epoch, key, accountId);
   }
 
-  return { OTHER_ACCOUNT, otherAccount, newestHeld, isNamedFor, keysFor, newestFor, newestNamedEpoch, withoutUntaken, isTaken, holdsOnlyOthers, holdsOthers, isLinkForAnother, nameFromSummary };
+  return { OTHER_ACCOUNT, otherAccount, newestHeld, isNamedFor, keysFor, newestFor, newestNamedEpoch, withoutUntaken, isTaken, approvedRecord, isBehind, isNewerKeyWaiting, holdsOnlyOthers, holdsOthers, isLinkForAnother, nameFromSummary };
 });

@@ -44,8 +44,8 @@
 <td>It was pressed a minute ago and Golemworks has not answered yet; the buttons came back, but the request may still finish. Look whether it took effect (for example, the revoked computer is gone from the list) before pressing again</td>
 </tr>
 <tr>
-<td>golemd does not answer at all, and <code>gw restart</code> says &quot;golemd is not running&quot;</td>
-<td>Run <code>gw restart --force</code>. When golemd still holds its port but has not answered for 30 seconds, it ends that one process (your golems keep running) and starts a fresh golemd. With <code>gw watchdog install</code> and <code>&quot;watchdog&quot;: { &quot;endSilent&quot;: true }</code> in config.json, the watchdog does the same by itself after about 2 minutes of silence and tells the Overlord; that is off by default, and off the watchdog only alerts</td>
+<td>golemd does not answer at all, and <code>gw doctor</code> or <code>gw restart</code> says it is &quot;running but not answering&quot;</td>
+<td>Wait a minute and try again: a busy golemd often comes back by itself. Never end golemd or its broker by hand, since the broker holds your golems' terminals. Still no answer: run <code>gw restart --force</code>. When golemd still holds its port but has not answered for 30 seconds, it ends that one process (your golems keep running) and starts a fresh golemd. With <code>gw watchdog install</code> and <code>&quot;watchdog&quot;: { &quot;endSilent&quot;: true }</code> in config.json, the watchdog does the same by itself after about 2 minutes of silence and tells the Overlord; that is off by default, and off the watchdog only alerts</td>
 </tr>
 <tr>
 <td>An urgent &quot;could not recover everything&quot; alert from the watchdog</td>
@@ -57,7 +57,11 @@
 </tr>
 <tr>
 <td>Stray processes slow the computer</td>
-<td>Run <code>gw doctor</code></td>
+<td>Run <code>gw doctor</code>. It prints a command only for an old process whose starter is gone and that has no golem under it. If you run a second Golemworks on its own data folder, check that the process is not that one first. &quot;Can't tell whether&quot; means it may be in use: leave it running, and run <code>gw doctor</code> again once golemd answers</td>
+</tr>
+<tr>
+<td>Something says the running programs could not be listed</td>
+<td>Windows did not answer. Nothing was ended or deleted: wait a minute, then run the same command again</td>
 </tr>
 <tr>
 <td><code>gw doctor</code> says &quot;process numbers: golemd not held&quot; or &quot;broker not held&quot; (Windows)</td>
@@ -108,8 +112,20 @@
 <td>The settings file is damaged, often by a hand edit such as a missing comma. Golemworks changes nothing in it, so your settings are still there. The message names the line when it can. Settings &gt; golemd shows the data folder: open <code>config.json</code> there, fix that line, then save the setting again. If golemd started while the file was damaged, it runs on its defaults and saves nothing: fix the file, run <code>gw restart</code>, then save the setting</td>
 </tr>
 <tr>
+<td>&quot;config.json is in use by another program, so this was not saved&quot; when you save a setting</td>
+<td>Another Golemworks command was saving a setting at the same moment, or another program has the file open. Save the setting again</td>
+</tr>
+<tr>
 <td>Settings &gt; General shows Confirm your settings, or <code>gw settings</code> says state.json could not be read</td>
 <td>Golemworks' saved state was damaged, for example by a power cut or a full disk. Until you answer, no repo's tests run at night and every guard is on. Read the list: it is what <code>config.json</code> asks for, and a golem can change that file. If every line is your own choice, press Use what config.json asks for. If not, press Use Golemworks' defaults, which removes the repos listed, then set up your repos' nightly tests again on the Repos page. A guard that is off in Golemworks' defaults is on until you answer, and both answers turn it off: to keep one on, first press Keep it on beside it. Only you can answer; a golem or the Overlord cannot. The damaged file stays in the data folder, as <code>state.damaged-</code> and the time. Golems that were open may be missing from the Board</td>
+</tr>
+<tr>
+<td>Golemworks doesn't start, and golemd's log says &quot;database disk image is malformed&quot; or &quot;file is not a database&quot;</td>
+<td>Its database is damaged. See <a href="/docs/golemd.html">golemd, the background service</a>, under Daily copies of your data: it says how to put a copy back</td>
+</tr>
+<tr>
+<td>A Waiting on you card says Golemworks' database is damaged, or that Golemworks can't copy its database</td>
+<td>See <a href="/docs/golemd.html">golemd, the background service</a>, under Daily copies of your data: it says how to put a copy back. When the card names disk space, free some: the next copy is made within an hour, and the card goes by itself</td>
 </tr>
 <tr>
 <td>An update failed</td>

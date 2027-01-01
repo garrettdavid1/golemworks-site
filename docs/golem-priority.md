@@ -89,6 +89,21 @@ A test or build that waits 60 minutes for a slot moves up 2 places, and one wait
 
 `gw slot` lists who holds the slots and who waits, with each waiter's bucket and place.
 
+## A quiet window for a big test run
+
+A nightly or release test run gives cleaner results with nothing else running beside it. You, the Overlord, or the standing merge steward can book a quiet window:
+
+    gw slot quiet --for 60 --why "release tests"
+    gw slot quiet --end
+
+Jobs already running finish. Until the window ends, new tests, builds and installs wait, and each says whose window it waits for and until when. Only the booker's own jobs start, and those of a golem set to Urgent: by you, by the Overlord, or by a bucket rule with priority 1 in `config.json`. A golem that is Urgent only because of its task waits like the rest. `gw slot` shows the open window, who booked it, and why.
+
+To let a golem that runs a release book one too, name it. It may book until it closes:
+
+    gw slot quiet --allow release-golem
+
+A window lasts 90 minutes at most, or 120 for the nightly run. A nightly you start by hand books its own only from a Golemworks terminal. It also ends when the golem or the Golemworks terminal that booked it closes, and after the computer restarts. One booked from a terminal outside Golemworks lasts until its time or until you end it. `gw slot quiet --end --all` ends every open window. The nightly run books its own window and ends it when its tests are done. `gw release e2e` does the same when someone who may book runs it.
+
 ## The launch queue
 
 A golem launched with `gw launch --queue` waits for room instead of being refused at its workspace's cap. The Overlord's launches wait this way unless it passes `--now`. When there is room and nothing waits ahead in that workspace, the golem starts at once.

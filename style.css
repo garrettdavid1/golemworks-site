@@ -1000,6 +1000,11 @@ a.task-email { display: inline-flex; align-items: center; min-height: 36px; padd
 
 /* Admin: a banned account says so in the warning color. */
 .note.banned { color: var(--blocked); }
+/* Admin: the places on sale; the figures wrap on a narrow phone or at a large text size, never into each other. */
+.sale-figures { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.sale-figures > div { min-width: 3.5rem; }
+.sale-figures dt { font-size: 0.8125rem; color: var(--muted); }
+.sale-figures dd { margin: 0; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Admin: an account's Name it, Ban and Delete go on their own line, so its counts keep the row's width on a phone. */
 .list li[data-account] { flex-wrap: wrap; }
 .list li[data-account] > .grow { flex: 1 1 100%; }

@@ -62,3 +62,5 @@ Golems with a project go by the project's priority instead. See "Golem priority"
 Run `gw move <golem> --workspace <name>`. The golem keeps running.
 
 Only you or the Overlord can move a golem into or out of a workspace whose pages stay apart.
+
+The same goes for starting one there. Golems already in that workspace can start helpers, and those start beside them. So do the commands and watches they open with `gw open` and `gw watch`. A closed golem's conversation resumes in that workspace. Only you or the Overlord can resume it in another.

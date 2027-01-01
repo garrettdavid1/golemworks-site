@@ -85,7 +85,9 @@ A Claude Artifact page opens only for the account that published it. Chrome's Cl
 - **When Chrome does not answer.** One item on Waiting on you names the account to sign in to, and closes once Chrome works. Chrome answers the same when it is closed, has no extension or is signed in to another account, so Golemworks cannot say which. A routine golem's run whose browser work did not run counts as "needs you", never as OK.
 - **Usage.** Golems using the browser never move to another account at a limit, since Chrome would not work there. You are warned at 85% and again at 95% of that account's week.
 
-Golems on your other accounts hand their pages to it, so every link opens in the same browser. Each page handed over uses a little of that account's usage. An update keeps the page's link. A golem you move to another account can still change the pages it made with `gw artifacts publish`: Golemworks keeps the newest files of each on this computer for 30 days after its last change (1 GB in all), and `gw artifacts source <link> <new folder>` gives a golem a copy.
+Golems on your other accounts hand their pages to it, so every link opens in the same browser.
+
+A claude.ai account holds 1,000 pages, so golems' new pages share one private page per repository and month: each has its own link (`…#entry`), and the Artifacts page lists the shared page once. A page keeps a page of its own when it keeps data (a database or your selections), when it is a pull request walkthrough, or when the golem uses `--own` (one you will share, or one you asked to have apart). Sharing a shared page shares everything on it. Pages that already exist do not move. Each page handed over uses a little of that account's usage. An update keeps the page's link. A golem you move to another account can still change the pages it made with `gw artifacts publish`: Golemworks keeps the newest files of each on this computer for 30 days after its last change (1 GB in all), and `gw artifacts source <link> <new folder>` gives a golem a copy.
 
 | Pages that stay on the account that made them | Why |
 |---|---|

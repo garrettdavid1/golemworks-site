@@ -90,6 +90,16 @@
 <h2>Waiting moves a job up</h2>
 <p>A test or build that waits 60 minutes for a slot moves up 2 places, and one waiting 120 minutes moves up 4. After 3 hours it goes to the top of its own bucket. You can change these numbers on the Golem Priority page. It never moves into a higher bucket, so old work cannot pass an urgent fix.</p>
 <p><code>gw slot</code> lists who holds the slots and who waits, with each waiter's bucket and place.</p>
+<h2>A quiet window for a big test run</h2>
+<p>A nightly or release test run gives cleaner results with nothing else running beside it. You, the Overlord, or the standing merge steward can book a quiet window:</p>
+<pre><code>gw slot quiet --for 60 --why &quot;release tests&quot;
+gw slot quiet --end
+</code></pre>
+<p>Jobs already running finish. Until the window ends, new tests, builds and installs wait, and each says whose window it waits for and until when. Only the booker's own jobs start, and those of a golem set to Urgent: by you, by the Overlord, or by a bucket rule with priority 1 in <code>config.json</code>. A golem that is Urgent only because of its task waits like the rest. <code>gw slot</code> shows the open window, who booked it, and why.</p>
+<p>To let a golem that runs a release book one too, name it. It may book until it closes:</p>
+<pre><code>gw slot quiet --allow release-golem
+</code></pre>
+<p>A window lasts 90 minutes at most, or 120 for the nightly run. A nightly you start by hand books its own only from a Golemworks terminal. It also ends when the golem or the Golemworks terminal that booked it closes, and after the computer restarts. One booked from a terminal outside Golemworks lasts until its time or until you end it. <code>gw slot quiet --end --all</code> ends every open window. The nightly run books its own window and ends it when its tests are done. <code>gw release e2e</code> does the same when someone who may book runs it.</p>
 <h2>The launch queue</h2>
 <p>A golem launched with <code>gw launch --queue</code> waits for room instead of being refused at its workspace's cap. The Overlord's launches wait this way unless it passes <code>--now</code>. When there is room and nothing waits ahead in that workspace, the golem starts at once.</p>
 <p>Golemworks starts queued golems in the list's order: bucket first, then place. It waits while golems are paused, while memory is short, while the CPU has been at 85% or more for 5 minutes, or while too many tests wait for slots. It starts at most one a minute from the queue. A launch that has waited 3 hours goes to the top of its bucket, and one waiting 2 hours is reported to the Overlord. A queued golem has no pane yet, so <code>gw say</code> or <code>gw wait</code> on its name says it is queued. If a start is refused for a reason that passes, such as token saving or the usage hold, it stays queued and tries again 5 minutes later. Any other refusal takes it off the queue and tells the Overlord.</p>

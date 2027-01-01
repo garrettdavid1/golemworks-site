@@ -11,22 +11,27 @@
   /** The refusal of a device with no account key in an account with encryption on. */
   const notApproved = () => Object.assign(new Error(NOT_APPROVED), { code: "no-key" });
 
+  // Without its first words, so a line that starts with it in a capital still shows it.
+  const OLD_KEY = "doesn't have your account's newest key.";
+  /** The refusal of a device that is behind (KeyAccount.isBehind). nextStep: what the person does about it. */
+  const oldKey = (nextStep = "Open Settings > Account to see what to do.") => Object.assign(new Error(`Not sent: this device ${OLD_KEY} ${nextStep}`), { code: "old-key" });
+
   /** One phone's sealing without the page. account() is GET /api/devices; shown() is the account id on the page, not compared when left out; newKeys() are the keys this device made and the hub has not answered for (enroll.js), if any; mayNeedNewKey: whether a removal on this device waits for its new key or may still need one. */
   function create({ E, store, account, shown = null, newKeys = () => null, mayNeedNewKey = () => false, memo = memoryMemo(), now = () => Date.now(), uuid = () => crypto.randomUUID() }) {
     let keys = null;
     // With the keys this device made and the hub has not answered for.
     let savedKeys = null;
     let accountId = null;
+    // Whether the last check saw that the account has a newer key than the ones held here.
+    let lastCheckSawNewerKey = false;
     const newest = () => KeyAccount.newestFor(keys, accountId);
-    const where = (workshopId, kind, id) => ({ accountId, workshopId, kind, id: String(id) });
 
     /** Null only for an account with encryption off. With it on, a phone that holds the account key always seals, whatever the hub says, and one that holds none throws. */
     async function sealing() {
       const list = await account();
       // After the list: the hub can hold that back until this phone has a newer key.
-      const saved = await store.load();
-      savedKeys = saved;
-      keys = KeyAccount.withoutUntaken(saved, newKeys(), list);
+      savedKeys = await store.load();
+      keys = KeyAccount.withoutUntaken(savedKeys, newKeys(), list);
       const firstUsedFor = memo.get("account");
       if (!KeyAccount.newestHeld(keys)) return withoutKey(list, firstUsedFor);
 
@@ -34,10 +39,14 @@
       if (!accountId) throw new Error("the hub did not say which account this is; nothing was sent");
       if (!newest()) throw new Error("the hub names a different account than this device's key belongs to; nothing was sent");
       if (isStuckOnOldKey(list)) throw KeyAccount.otherAccount();
+      const isBehind = KeyAccount.isBehind(keys, list, accountId);
+      const isNewerKeyWaiting = KeyAccount.isNewerKeyWaiting(keys, list, accountId);
+      const sawNewerKey = isBehind || isNewerKeyWaiting;
+      lastCheckSawNewerKey = sawNewerKey;
 
       if (firstUsedFor !== accountId) memo.set("account", accountId);
       markEncrypted(memo, [accountId]);
-      return api;
+      return sealerFor({ accountId, key: newest(), isBehind, isNewerKeyWaiting, sawNewerKey });
     }
 
     /** The account a send goes to, refused where the hub's word and what this phone knows disagree. firstUsedFor: the account a key was first used for in this browser, if any. */
@@ -84,17 +93,53 @@
       return null;
     }
 
-    /** An act for a workshop, sealed with this phone's clock as its seq (golemd refuses an old or repeated one). */
-    function seal(workshopId, kind, id, body) {
-      const { epoch, key } = newest();
-      return E.encryptRecord(key, where(workshopId, kind, id), body, { epoch, seq: now() });
-    }
+    /** What one check allows. A later check never loosens it, and only adds newer keys to open with. check.isBehind: seals nothing, because a removed device may have the older keys. check.isNewerKeyWaiting: another device made a newer key, which the page's next sync takes from the hub. */
+    function sealerFor(check) {
+      const place = (workshopId, kind, id) => ({ accountId: check.accountId, workshopId, kind, id: String(id) });
 
-    /** A file for a workshop (secretstream), bound to a ref of its own; the message names the ref inside its seal. */
-    function sealFile(workshopId, bytes) {
-      const ref = uuid();
-      const { epoch, key } = newest();
-      return { ref, blob: E.encryptFile(key, where(workshopId, "attachment", ref), bytes, { epoch }) };
+      function keyToSealWith() {
+        if (check.isBehind) throw oldKey();
+        return check.key;
+      }
+
+      /** An act for a workshop, sealed with this phone's clock as its seq (golemd refuses an old or repeated one). */
+      function seal(workshopId, kind, id, body) {
+        const { epoch, key } = keyToSealWith();
+        return E.encryptRecord(key, place(workshopId, kind, id), body, { epoch, seq: now() });
+      }
+
+      /** A file for a workshop (secretstream), bound to a ref of its own; the message names the ref inside its seal. */
+      function sealFile(workshopId, bytes) {
+        const ref = uuid();
+        const { epoch, key } = keyToSealWith();
+        return { ref, blob: E.encryptFile(key, place(workshopId, "attachment", ref), bytes, { epoch }) };
+      }
+
+      const newestNow = () => KeyAccount.newestFor(keys, check.accountId);
+
+      /** What a sealed record holds, or null when it does not open here (another key, moved, or changed). */
+      function open(workshopId, kind, id, envelope) {
+        return openWith(KeyAccount.keysFor(keys, check.accountId), place(workshopId, kind, id), envelope);
+      }
+
+      /** As open, under this account's newest key alone: a removed device still holds the older ones. Null while a newer one is not made, not in use yet, or not held here. */
+      function openNewest(workshopId, kind, id, envelope) {
+        const held = newestNow();
+        const isInUse = Boolean(held) && KeyAccount.newestFor(savedKeys, check.accountId)?.epoch === held.epoch;
+        // One sign of a newer key is enough: from this check, from a later one, or from a removal made on this phone.
+        const mayBeOldKey = check.sawNewerKey || lastCheckSawNewerKey || mayNeedNewKey();
+        if (!isInUse || mayBeOldKey) return null;
+        return openWith({ [held.epoch]: held.key }, place(workshopId, kind, id), envelope);
+      }
+
+      return {
+        seal, sealFile, open, openNewest, uuid,
+        isBehind: () => check.isBehind,
+        isNewerKeyWaiting: () => check.isNewerKeyWaiting,
+        // The account this key seals for and its newest key, for the task reader's memo (public/task-merge.js).
+        accountId: () => check.accountId,
+        epoch: () => newestNow()?.epoch ?? null,
+      };
     }
 
     function openWith(accountKeys, context, envelope) {
@@ -106,21 +151,7 @@
       }
     }
 
-    /** What a sealed record holds, or null when it does not open here (another key, moved, or changed). */
-    function open(workshopId, kind, id, envelope) {
-      return keys ? openWith(KeyAccount.keysFor(keys, accountId), where(workshopId, kind, id), envelope) : null;
-    }
-
-    /** As open, under this account's newest key alone: a removed device still holds the older ones. Null while a newer one is not made or not in use yet. */
-    function openNewest(workshopId, kind, id, envelope) {
-      const held = newest();
-      const isInUse = Boolean(held) && KeyAccount.newestFor(savedKeys, accountId)?.epoch === held.epoch;
-      return isInUse && !mayNeedNewKey() ? openWith({ [held.epoch]: held.key }, where(workshopId, kind, id), envelope) : null;
-    }
-
-    // accountId and epoch: the account this key seals for and its newest key, for the task reader's memo (public/task-merge.js).
-    const api = { seal, sealFile, open, openNewest, uuid, accountId: () => accountId, epoch: () => newest()?.epoch ?? null };
-    return { sealing, api };
+    return { sealing };
   }
 
   /** Opens a golem's thread in place (a reply only under its own message and golem); with a key held, or none on an account known to be encrypted, unsealed words are marked unverified. */
@@ -295,5 +326,5 @@
     };
   }
 
-  return { create, notApproved, NOT_APPROVED, markEncrypted, wasEncrypted, openThread, localMemo, plainFor, projectMove, workspaceMove, taskStart, priorityApply, priorityAsk, queueAct, threadsMove };
+  return { create, notApproved, NOT_APPROVED, oldKey, OLD_KEY, markEncrypted, wasEncrypted, openThread, localMemo, plainFor, projectMove, workspaceMove, taskStart, priorityApply, priorityAsk, queueAct, threadsMove };
 });

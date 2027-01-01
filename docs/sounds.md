@@ -12,9 +12,13 @@ These sounds play on your computer only. On your phone, Mobile's notifications u
 
 When several come together you hear only the first in this table. What was already waiting when you open Golemworks makes no sound, and neither does a task you add yourself.
 
+## The first sound
+
+The first time a sound plays on a computer, a one-line note at the top of the window says it came from Golemworks and what it was for, with a link to Settings > Sounds. It shows once, never takes the keyboard, and goes when you click it or after 15 seconds in front of you.
+
 ## Change the sounds
 
-Settings > General has these:
+Settings > Sounds has these:
 
 - **Sounds when you are needed** turns every sound off or on.
 - **Sound volume** sets how loud they are.
@@ -28,7 +32,7 @@ Press **Upload** beside a sound and pick a file. It can be a WAV, MP3, OGG or M4
 
 ## When Golemworks stays silent
 
-- During your quiet hours, 21:00 to 08:00 by default. Set them just above the sounds in Settings > General, the same every day or for each day ([Quiet hours](overlord.md#quiet-hours)).
+- During your quiet hours, 21:00 to 08:00 by default. Set them in Settings > General, the same every day or for each day ([Quiet hours](overlord.md#quiet-hours)).
 - While a reply is being read out or you are dictating.
 - While the desktop app is closed.
 

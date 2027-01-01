@@ -9,14 +9,18 @@ const LicenseNotice = (() => {
   };
   const days = (n) => `${n} day${n === 1 ? "" : "s"}`;
 
+  /** What renewing costs, where the hub sells it and says so (license.renewPrice); an older hub sends no price. */
+  const price = (license) => (license?.renew && license.renewPrice ? `Renewing is optional and never automatic: ${license.renewPrice} for another 12 months, plus sales tax where it applies.` : null);
+  const withPrice = (words, license) => [words, price(license)].filter(Boolean).join(" ");
+
   /** The reminder banner, or null: only while a reminder is due (/api/me license.remind). */
   function banner(license) {
     if (!license?.remind) return null;
     const action = license.renew ? "Renew" : null;
     if (license.stage === "grace") {
-      return { key: `grace:${license.servicesUntil}`, title: `Updates ended on ${day(license.updatesUntil)}`, detail: `Mobile, Chat, notifications and speech to text stop in ${days(license.daysLeft)}, on ${day(license.servicesUntil)}, unless you renew. The desktop app keeps working.`, action };
+      return { key: `grace:${license.servicesUntil}`, title: `Updates ended on ${day(license.updatesUntil)}`, detail: withPrice(`Mobile, Chat, notifications and speech to text stop in ${days(license.daysLeft)}, on ${day(license.servicesUntil)}, unless you renew. The desktop app keeps working.`, license), action };
     }
-    return { key: `${license.remind}:${license.updatesUntil}`, title: `Your year of updates ends in ${days(license.daysLeft)}`, detail: `On ${day(license.updatesUntil)}. Renew to keep getting new versions, and to keep Mobile after a ${license.graceDays ?? 14}-day grace period.`, action };
+    return { key: `${license.remind}:${license.updatesUntil}`, title: `Your year of updates ends in ${days(license.daysLeft)}`, detail: withPrice(`On ${day(license.updatesUntil)}. Renew to keep getting new versions, and to keep Mobile after a ${license.graceDays ?? 14}-day grace period.`, license), action };
   }
 
   /** Whether the hub's services ended for this account: Mobile shows only the lapsed page. */
@@ -30,7 +34,7 @@ const LicenseNotice = (() => {
       lines: [
         `Your updates ended on ${day(license.updatesUntil)}, and after the grace period Mobile, Chat on the phone, notifications and speech to text stopped on ${day(license.servicesUntil)}.`,
         "The desktop app keeps working, with the version you have. You can still download and reinstall the newest version your year covered.",
-        "Renew to get a new year of updates and turn everything back on.",
+        withPrice("Renew to get a new year of updates and turn everything back on.", license),
       ],
       renew: Boolean(license?.renew),
     };

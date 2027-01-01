@@ -6,6 +6,8 @@ Your version is shown at the bottom of the Help menu, in the sidebar, as "Versio
 
 If Golemworks runs from a git checkout, it also checks that the packages it uses are the ones its version needs. When some are not, Settings > golemd shows a Packages line that names them, and so does `gw update`. Golemworks keeps working on the installed ones, but a security fix in a newer one is not in use yet. Press **Install and restart** there, or on Waiting on you, to install them: golemd restarts once they are ready, your golems keep going, and if it does not start on them the old ones come back. To have it done without asking, turn on "Install packages by itself" in the same row (or run `gw settings package-install on` in a terminal outside Golemworks); only you can. With it on, packages golemd did not start on in two updates are left out of later ones, and Waiting on you has **Try them again**. With it off, an update that changes packages still installs them, in place. Electron and node-pty, which the open app uses, are not part of this. An installed app always has the right packages, because they come with it.
 
+After Golemworks updates itself, the What's new note at the top of the window says so, with the date and time, and either "Nothing to do" or the one thing left: installing packages, or restarting the app. The note shows when the new version has changes to list. An update you made yourself, such as running the install command again, gets no such line.
+
 To tell whether two computers run the same build, compare the whole version: the letters and digits after the dash change with every build.
 
 | Control | What it does |

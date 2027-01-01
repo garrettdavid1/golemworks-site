@@ -59,7 +59,7 @@ const Thread = (() => {
 
   /** "Not sent." and the reason as one sentence-case line: "Not sent. That workshop is not updating; answer on the desktop." */
   function notSent(reason) {
-    const text = String(reason ?? "").trim();
+    const text = String(reason ?? "").trim().replace(/^Not sent: /, "");
     if (!text) return "Not sent.";
     const line = text[0].toUpperCase() + text.slice(1);
     return `Not sent. ${/[.!?]$/.test(line) ? line : `${line}.`}`;

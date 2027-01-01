@@ -133,6 +133,9 @@
   let toastExpire = null; // what an action toast does when it goes unanswered
   /** What a tap just did, for a few seconds above the tab bar; errors stay a little longer. An action adds one button. */
   function toast(text, error = false, action = null) {
+    // A refused send names its next step: here with the button for it.
+    const step = error && !action ? approvalFor(String(text)) : null;
+    if (step) action = { ...step, ms: 10_000 };
     const expire = toastExpire;
     toastExpire = null;
     expire?.(); // a new toast replaces an unanswered action
@@ -246,9 +249,15 @@
 
   /** Ask for approval beside a send refused for want of the account key (or Show the request, once asked); null for any other error. */
   function askApproval(error) {
-    if (typeof Acts === "undefined" || typeof Enroll === "undefined" || !error.includes(Acts.NOT_APPROVED)) return null;
+    const step = approvalFor(error);
+    return step ? stepButton(step) : null;
+  }
+
+  /** The step to press for such a refusal, as approvalStep gives it, or null. */
+  function approvalFor(error) {
+    if (typeof Acts === "undefined" || typeof Enroll === "undefined" || ![Acts.NOT_APPROVED, Acts.OLD_KEY].some((why) => error.includes(why))) return null;
     const note = Enroll.ownNote(enroll?.view());
-    return note ? approvalButton(note) : null;
+    return note ? approvalStep(note) : null;
   }
 
   /** The inline row where an error for these keys shows: above the message box or inside the card, never over either. */
@@ -536,6 +545,20 @@
     return acts;
   }
 
+  /** The sealer for anything this phone sends: as sealer(), but refused on a phone that is behind (KeyAccount.isBehind) or can't take the newer key that waits for it, which can still show what its older keys open. */
+  async function sendingSealer() {
+    const holdsOldKey = (acts) => Boolean(acts?.isBehind() || acts?.isNewerKeyWaiting());
+    const before = await sealer();
+    if (!holdsOldKey(before)) return before;
+    // The sync may bring or make the newer key by itself; else the page then knows the next step.
+    await enroll?.refresh();
+    const after = await sealer();
+    if (!holdsOldKey(after)) return after;
+    const note = Enroll.ownNote(enroll?.view());
+    const retry = after.isBehind() ? undefined : "Send it again in a moment.";
+    throw Acts.oldKey(note?.nextStep || note?.text || retry);
+  }
+
   const actsMemo = () => Acts.localMemo(localStorage);
   /** The account this page shows; before a first feed, the one signed in. */
   const accountShown = () => feed?.accountId || me?.account || null;
@@ -556,9 +579,10 @@
     if (emptyFleet || (screen === "start" && view.otherAccount)) quietRender();
   }
 
-  /** The line above a message box that says a removed device may still read. Empty when no removal is unfinished, and filled again at each step of the enrollment. */
-  function mayStillReadLine() {
+  /** The line above a message box that says this phone can't send, or that a removed device may still read. Empty when neither is so, and filled again at each step of the enrollment. keepWords saves what is typed, because the sheet it opens takes the form's place. */
+  function mayStillReadLine(keepWords = () => {}) {
     const slot = h("div", { "data-may-still-read": true });
+    slot.addEventListener("click", keepWords, { capture: true });
     fillMayStillReadLine(slot);
     return slot;
   }
@@ -566,9 +590,11 @@
   const refillMayStillReadLines = () => document.querySelectorAll("[data-may-still-read]").forEach(fillMayStillReadLine);
 
   function fillMayStillReadLine(slot) {
-    if (!enroll?.unfinishedRemoval()) return slot.replaceChildren();
-    const openSheet = () => enroll.openUnfinished();
-    slot.replaceChildren(h("button", { type: "button", class: "may-still-read", onclick: openSheet }, Enroll.MAY_STILL_READ));
+    const behind = enroll?.view()?.behind;
+    const isUnfinished = Boolean(enroll?.unfinishedRemoval());
+    if (!behind && !isUnfinished) return slot.replaceChildren();
+    const openSheet = () => (behind && behind !== "tryAgain" ? enroll.reopen() : enroll.openUnfinished());
+    slot.replaceChildren(h("button", { type: "button", class: "may-still-read", onclick: openSheet }, behind ? Enroll.BEHIND_TITLE : Enroll.MAY_STILL_READ));
   }
 
   /** The account id this phone's devices list says is encrypted, or null. */
@@ -611,7 +637,7 @@
 
   /** The sealer for an act to one workshop: none for a workshop that holds no account key yet (Acts.plainFor), else as sealer(). */
   async function sealerFor(workshopId) {
-    const acts = await sealer();
+    const acts = await sendingSealer();
     if (!acts) {
       // The feed may no longer list it, or list it under another account.
       if (Acts.wasEncrypted(actsMemo(), workshopId)) throw cannotSend();
@@ -1855,24 +1881,27 @@
     return Enroll.fleetNote(feed, enroll?.view() || null, { strict, desktopMode });
   }
 
-  /** The one thing to press for that note (Enroll.fleetNote), or null. */
-  function approvalButton(note) {
-    const primary = (label, onclick, busy) => h("button", { type: "button", class: "small primary", busy, onclick }, label);
-    if (note.setUp) return primary("Set up this computer", () => (location.hash = "#start"));
-    if (note.browser || note.otherAccount) return null;
-    if (note.ask) return primary("Ask for approval", () => enroll.ask(), "Asking…");
-    return primary("Show the request", () => enroll.reopen());
+  /** The one thing to press for that note (Enroll.fleetNote): its label and what it does, or null. */
+  function approvalStep(note) {
+    if (note.setUp) return { label: "Set up this computer", run: () => (location.hash = "#start") };
+    if (note.browser || note.otherAccount || note.behind === "otherWaits") return null;
+    if (note.ask) return { label: "Ask for approval", run: () => enroll.ask(), busy: "Asking…" };
+    if (note.behind === "tryAgain") return { label: "Finish", run: () => enroll.openUnfinished() };
+    if (note.behind && note.behind !== "asked") return { label: "Open Settings", run: () => (location.hash = "#settings/account") };
+    return { label: "Show the request", run: () => enroll.reopen() };
   }
+
+  const stepButton = (step) => h("button", { type: "button", class: "small primary", busy: step.busy, onclick: step.run }, step.label);
 
   /** The whole Fleet of a signed-in device not approved yet: the note, its button, and the Home Screen app, which may be approved already (a browser page cannot tell). */
   function notApproved(note) {
-    const button = approvalButton(note);
+    const step = approvalStep(note);
     const card = h("div", { class: "card attention", "data-approval": "own" }, [
       h("strong", {}, note.title),
       h("p", {}, note.text),
-      button ? h("div", { class: "row" }, [button]) : null,
+      step ? h("div", { class: "row" }, [stepButton(step)]) : null,
     ]);
-    if (note.browser || note.otherAccount || onHomeScreen()) return [card];
+    if (note.browser || note.otherAccount || note.behind || onHomeScreen()) return [card];
     return [card, h("div", { class: "panel stack" }, [h("div", { class: "note" }, Enroll.HOME_SCREEN)])];
   }
 
@@ -3073,7 +3102,7 @@
         if (repliesOpen === open && page.thread !== askedRoot) moveReplies(g, page.thread);
       }
     } catch (error) {
-      const message = error.name === "TimeoutError" ? "the hub did not answer" : error.message;
+      const message = error.name === "TimeoutError" ? "the hub did not answer" : whyNotLoaded(error);
       // "cut": this phone itself is offline, so the page is asked for again when its connection is back.
       problem = navigator.onLine === false ? { state: "cut", isEarlier } : { state: "failed", isEarlier, message };
     }
@@ -3152,7 +3181,8 @@
         cut: `This device is offline. ${missing} will load when it is back.`,
         failed: `${missing} did not load: ${load.message}`,
       };
-      return note(reasons[load.state], h("button", { type: "button", class: "small", onclick: () => askReplies(g, { isEarlier: Boolean(load.isEarlier) }) }, "Try again"));
+      const approve = askApproval(reasons[load.state]);
+      return note(reasons[load.state], approve || h("button", { type: "button", class: "small", onclick: () => askReplies(g, { isEarlier: Boolean(load.isEarlier) }) }, "Try again"));
     }
     if (fetched?.earlier) return h("div", { class: "replies-note" }, h("button", { type: "button", class: "small", onclick: () => askReplies(g, { isEarlier: true }) }, "Load earlier replies"));
     return thread.first ? null : note("This thread's first message is no longer in the chat.");
@@ -3728,6 +3758,9 @@
     field.focus({ preventScroll: true });
   }
 
+  /** What kept a thread or a search from loading. Both ask the computer, so a refusal says "Not sent", which would puzzle here. */
+  const whyNotLoaded = (error) => error.message.replace(/^Not sent: /, "");
+
   /** golemd's results for what the box holds: the words sealed under a fresh id, the answer opened under the same; an answer for older words is dropped. */
   async function runChatSearch(open) {
     clearTimeout(open.timer);
@@ -3748,7 +3781,7 @@
       const found = await sealed.chatFound(feed?.accountId, g.workshopId, id, got);
       if (open.asked === q) open.found = found;
     } catch (error) {
-      if (open.asked === q) Object.assign(open, { found: null, failed: error.message });
+      if (open.asked === q) Object.assign(open, { found: null, failed: error.code === "old-key" ? `Nothing was searched: ${whyNotLoaded(error)}` : error.message });
     } finally {
       if (open.reading === q) open.reading = null;
       if (searchOpen === open && open.asked === q) drawChatSearch(open);
@@ -3760,6 +3793,8 @@
     const typed = open.field.value.trim();
     const words = ChatSearch.status({ typed, asked: open.asked, reading: open.reading, found: open.asked === typed ? open.found : null, failed: open.failed });
     open.status.textContent = words;
+    const approve = words && words === open.failed ? askApproval(words) : null;
+    if (approve) open.status.append(approve);
     open.status.hidden = !words || !open.reader.hidden;
     const name = open.g.label || open.g.name;
     const results = typed ? open.found?.results || [] : [];
@@ -4444,7 +4479,7 @@
     if (part === "device") return group("Passkeys", phonePanel());
     if (part === "services") return services?.length ? group("Services", servicesPanel()) : [];
     // The operator's Admin: every account, ban and unban, and the log of them (README "Banning an account").
-    if (part === "accounts") return operator ? group("Accounts", accountsPanel()) : [];
+    if (part === "accounts") return operator ? [...(operator.sale ? group("Places on sale", salePanel(operator.sale)) : []), ...group("Accounts", accountsPanel())] : [];
     // Send a request (public/requests.js), also the Send feedback page: a hub not set up for requests says so instead of showing nothing.
     if (part === "requests") return me && requestForm ? [h("h2", { class: "group", id: "requests" }, "Send a request"), me.requests ? requestForm.panel() : requestForm.off(me.operator)] : [];
     const changes = h("div", { class: "panel stack" }, [h("p", { class: "note" }, "What changed in Golemworks on the desktop, in Mobile and in the fleet."), h("button", { type: "button", busy: "Opening…", onclick: openChangelog }, "See what changed")]);
@@ -5143,6 +5178,63 @@
     return panel;
   }
 
+  /** Admin's Places on sale (README "Buying"): the hub's own counts, the button that changes the number, and its changes. */
+  function salePanel(sale) {
+    const figure = (label, value) => h("div", {}, [h("dt", {}, label), h("dd", { "data-sale": label.toLowerCase() }, String(value))]);
+    const panel = h("div", { class: "panel stack", id: "sale-panel" }, [
+      h("dl", { class: "sale-figures" }, [figure("On sale", sale.places), figure("Sold", sale.sold), figure("Held", sale.held), figure("Left", sale.left)]),
+      h("p", { class: "note" }, `Held is a buyer at the checkout: the place is theirs for 30 minutes. ${sale.left ? "" : "No place is left, so the site offers the waitlist."}${sale.setInAdmin ? "" : " This is the hub's starting number."}`),
+      DESKTOP ? h("p", { class: "note", id: "sale-read-only" }, "Change the number in Mobile.") : h("div", { class: "row" }, [h("button", { type: "button", class: "small", id: "change-places", onclick: () => placesSheet() }, "Change the number")]),
+    ]);
+    if (sale.kept) panel.append(h("p", { class: "note", id: "sale-kept" }, `${sale.kept === 1 ? "1 paid order is" : `${sale.kept} paid orders are`} waiting past the limit, with no place kept. In Polar, refund it, or raise the number here and redeliver it.`));
+    if (sale.changes.length) {
+      panel.append(h("h3", { class: "subgroup" }, "Changes"));
+      panel.append(...pagedList("sale-changes", "Changes to the places on sale", sale.changes, (c) => h("li", {}, [
+        h("div", { class: "grow" }, [h("span", { class: "rank-name" }, `From ${c.from} to ${c.to}`), h("span", { class: "note" }, `${ago(c.at)}${c.by ? ` · by ${c.by}` : ""}`)]),
+      ])));
+    }
+    return panel;
+  }
+
+  /** The new number, then Face ID. The hub checks it again: a place may sell while this is open. */
+  function placesSheet({ asked = false } = {}) {
+    const { sale } = operator;
+    const lowest = sale.sold + sale.held;
+    const places = h("input", { type: "number", inputmode: "numeric", min: String(lowest), max: String(sale.max), step: "1", value: String(sale.places), id: "places-number", "aria-describedby": "places-error", autocomplete: "off", enterkeyhint: "done" });
+    const error = h("p", { class: "error", id: "places-error", role: "status" });
+    const save = h("button", { type: "button", class: "primary", id: "places-save", busy: { label: "Saving…", key: "places" }, onclick: () => submit() }, "Save");
+    const submit = async () => {
+      const wanted = /^\d{1,6}$/.test(places.value.trim()) ? Number(places.value) : null;
+      if (wanted === null || wanted > sale.max) {
+        error.textContent = `Type a whole number from ${lowest} to ${sale.max}.`;
+        return;
+      }
+      // One save at a time: a second tap would start a second Face ID.
+      save.disabled = true;
+      let now;
+      try {
+        now = await withFaceId(() => api("PUT", "/api/operator/places", { places: wanted }));
+      } catch (e) {
+        error.textContent = e.message;
+        save.disabled = false;
+        return;
+      }
+      closeSheet();
+      toast(`${now.places} on sale, ${now.left} left.`);
+      await refreshLists();
+      render();
+    };
+    showSheet([
+      h("h2", { id: "sheet-title" }, "Places on sale"),
+      asked ? h("p", { class: "note" }, ASKED) : null,
+      h("p", { class: "note" }, `${sale.sold} sold and ${sale.held} held now, so the lowest number is ${lowest}. The next visitor to the site gets the new number.`),
+      h("label", { class: "field" }, [h("span", {}, "How many places in all"), places]),
+      error,
+      h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: closeSheet }, "Cancel"), save]),
+    ]);
+    places.focus({ preventScroll: true });
+  }
+
   /** A row's name: tap to rename where it can be. */
   function nameButton(text, onclick) {
     return onclick ? h("button", { type: "button", class: "rank-name link-button", onclick, "aria-label": `Rename ${text}` }, text) : h("span", { class: "rank-name" }, text);
@@ -5152,16 +5244,25 @@
   function labelSheet(item) {
     const making = !item;
     const canSeal = Boolean(operatorActs);
+    // What was not saved stays for the next time this sheet opens: Ask for approval takes its place. Cancel drops it.
+    const key = `label:${item?.link?.id || item?.row?.ref || "new"}`;
+    const kept = drafts.get(key);
+    const cancel = () => {
+      drafts.delete(key);
+      closeSheet();
+    };
     // A bought account's Name it starts from its buyer's name, so one Save names it on the computer too.
-    const name = h("input", { type: "text", maxlength: String(Invites.NAME_MAX), placeholder: "Who is this for?", "aria-label": "Name", value: item?.name || item?.row?.buyerName || "", autocomplete: "off", enterkeyhint: "next" });
-    const note = h("input", { type: "text", maxlength: String(Invites.NOTE_MAX), placeholder: "Note (optional)", "aria-label": "Note", value: item?.note || "", autocomplete: "off", enterkeyhint: "done" });
+    const name = h("input", { type: "text", maxlength: String(Invites.NAME_MAX), placeholder: "Who is this for?", "aria-label": "Name", value: kept?.text ?? item?.name ?? item?.row?.buyerName ?? "", autocomplete: "off", enterkeyhint: "next" });
+    const note = h("input", { type: "text", maxlength: String(Invites.NOTE_MAX), placeholder: "Note (optional)", "aria-label": "Note", value: kept?.note ?? item?.note ?? "", autocomplete: "off", enterkeyhint: "done" });
     const error = h("p", { class: "error", role: "status" });
     const submit = async () => {
       try {
         if (making) await newSignup(canSeal ? { name: name.value, note: note.value } : null);
         else await saveLabel(item, { name: name.value, note: note.value });
+        drafts.delete(key);
       } catch (e) {
-        error.textContent = e.message;
+        drafts.set(key, { option: null, text: name.value, note: note.value });
+        error.replaceChildren(...[e.message, askApproval(e.message)].filter(Boolean));
       }
     };
     const body = showSheet([
@@ -5176,21 +5277,29 @@
       making ? h("p", { class: "note" }, "One new, empty account, one use, for 7 days.") : null,
       error,
       h("div", { class: "row" }, [
-        h("button", { type: "button", class: "sheet-close", onclick: closeSheet }, "Cancel"),
+        h("button", { type: "button", class: "sheet-close", onclick: cancel }, "Cancel"),
         h("button", { type: "button", class: "primary", busy: { label: making ? "Making the link…" : "Saving…", key: "label-sheet" }, onclick: submit }, making ? "Make link" : "Save"),
       ]),
     ]);
     (canSeal ? name : body.querySelector(".primary"))?.focus({ preventScroll: true });
   }
 
+  /** The sealer for a link's or an account's name. */
+  async function labelSealer() {
+    const acts = await sendingSealer();
+    if (!acts) throw new Error("This device doesn't hold the account key yet.");
+    return acts;
+  }
+
   /** A new name and note: on the link that made the account, else on the account itself (Name it). */
   async function saveLabel(item, label) {
     const clean = Invites.clean(label);
-    // withFaceId stays the first await (Safari opens the passkey sheet only from the tap); sealing inside send is synchronous.
-    const acts = operatorActs;
-    if (!acts) throw new Error("This device doesn't hold the account key yet.");
     const link = item.link || null;
-    await withFaceId(() => (link ? api("PUT", `/api/signup-invites/${encodeURIComponent(link.id)}/label`, { sealedLabel: Invites.sealLink(acts, link.id, clean) }) : api("PUT", `/api/operator/accounts/${encodeURIComponent(item.row.ref)}/label`, { sealedLabel: Invites.sealAccount(acts, item.row.ref, clean) })));
+    const where = link ? `/api/signup-invites/${encodeURIComponent(link.id)}/label` : `/api/operator/accounts/${encodeURIComponent(item.row.ref)}/label`;
+    const sealWith = (acts) => (link ? Invites.sealLink(acts, link.id, clean) : Invites.sealAccount(acts, item.row.ref, clean));
+    let body = null;
+    // withFaceId stays the first await (Safari opens the passkey sheet only from the tap).
+    await withFaceId(async () => api("PUT", where, (body ||= { sealedLabel: sealWith(await labelSealer()) })));
     closeSheet();
     toast("Saved.");
     await refreshLists();
@@ -5245,13 +5354,13 @@
   const ASKED = "Asked from a computer or a link: check it was you.";
   let pendingAdminAsk = null; // a request that came while Admin could not load
 
-  /** The Send to phone request in #admin's parameters (act=ban|unban&ref=, act=revoke&link=, act=new-link), or null. */
+  /** The Send to phone request in #admin's parameters (act=ban|unban&ref=, act=revoke&link=, act=new-link|places), or null. */
   function adminAskOf(params) {
     const act = params.get("act");
-    return ["ban", "unban", "revoke", "new-link"].includes(act) ? { act, ref: params.get("ref"), link: params.get("link") } : null;
+    return ["ban", "unban", "revoke", "new-link", "places"].includes(act) ? { act, ref: params.get("ref"), link: params.get("link") } : null;
   }
 
-  /** A Send to phone push from the desktop's Admin page (#admin?act=ban|unban&ref=, act=revoke&link=, act=new-link): opens that action's sheet; its button is the tap Face ID needs. Gone or done already, it says so. */
+  /** A Send to phone push from the desktop's Admin page (#admin?act=ban|unban&ref=, act=revoke&link=, act=new-link|places): opens that action's sheet; its button is the tap Face ID needs. Gone or done already, it says so. */
   function openAdminAsk(ask) {
     if (DESKTOP || !me?.operator) return;
     // Admin did not load (the phone offline, say): keep the request, and the next load opens it.
@@ -5264,6 +5373,7 @@
     history.replaceState(history.state, "", "#admin");
     const named = Invites.view(operator, operatorActs);
     if (ask.act === "new-link") return labelSheet(null);
+    if (ask.act === "places") return operator.sale ? placesSheet({ asked: true }) : toast("This hub sells no licenses.", true);
     if (ask.act === "revoke") {
       const l = named.links.find((x) => x.link.id === ask.link && x.link.state === "open");
       if (!l) return toast("That sign-up link is not open any more.", true);
@@ -5326,11 +5436,10 @@
   /** label: { name, note } from the sheet, sealed to the id this phone picks; null where this device holds no account key. Throws to the sheet. */
   async function newSignup(label) {
     const clean = label ? Invites.clean(label) : null;
-    // withFaceId stays the first await (Safari opens the passkey sheet only from the tap); sealing inside send is synchronous.
-    const acts = clean ? operatorActs : null;
-    if (clean && !acts) throw new Error("This device doesn't hold the account key yet.");
     const linkId = crypto.randomUUID();
-    const { id, url, expiresAt } = await forHolder(() => withFaceId(() => api("POST", "/api/signup-invites", clean ? { id: linkId, sealedLabel: Invites.sealLink(acts, linkId, clean) } : {})));
+    let body = clean ? null : {};
+    // withFaceId stays the first await (Safari opens the passkey sheet only from the tap).
+    const { id, url, expiresAt } = await forHolder(() => withFaceId(async () => api("POST", "/api/signup-invites", (body ||= { id: linkId, sealedLabel: Invites.sealLink(await labelSealer(), linkId, clean) }))));
     closeSheet();
     // After the request (and any Face ID check) the tap is spent: iOS refuses this write, so the link's own Copy button does it.
     const copied = await forHolder(() => tryCopy(url));
@@ -5707,7 +5816,7 @@
     const sent = withFaceId(async () => {
       if (on) return api("POST", "/api/encryption/required", { on });
       // Off is signed with the account key, so every device can tell this Stop requiring from the hub's own claim.
-      const acts = await sealer();
+      const acts = await sendingSealer();
       if (!acts) throw new Error("Mobile here has no encryption key for this account, so it cannot stop requiring encryption; nothing was sent");
       const stop = acts.seal("tasks", "encryption-stop", "stop", { at: new Date().toISOString(), required: false });
       return api("POST", "/api/encryption/required", { on: false, stop });
@@ -6186,6 +6295,8 @@
         : grant ? "Set up this device: it saves a passkey that signs you in from now on." : "See your golems, and what they need from you.")),
       grant?.signup ? h("p", { class: "note", id: "operator-sees" }, OPERATOR_SEES) : null,
       handoff && !grant ? h("p", { class: "note", id: "handoff-waiting" }, "The Golemworks app on this computer is waiting: sign in here, then sign it in.") : null,
+      // Renew on the desktop pays in the computer's browser, which may never have signed in here.
+      !grant && new URLSearchParams(location.search).get("renewed") === "1" ? h("p", { class: "note", id: "renewed-here" }, "Thanks for renewing. You can close this page: Golemworks shows your new date by itself.") : null,
       button,
       grant?.invite && !DESKTOP && forDevice() ? h("p", { class: "note", id: "already-here" }, "Is Golemworks on your Home Screen already? You don't need this link: open it there. To add a computer, press Add a computer there.") : null,
       // A Mac's app has no passkey of its own (golemworks sign-in-gate.js): Add this computer would wait on Touch ID forever there (G-1469), so Sign in with your browser is its way in.
@@ -6607,8 +6718,9 @@
   function replyPost(item) {
     const key = postKey(item);
     // Words that did not go stay for the next Reply: Ask for approval takes this sheet's place. Cancel drops them.
+    const keepWords = () => drafts.set(key, { option: null, text: box.value });
     const updateKeptWords = () => {
-      if (drafts.has(key)) drafts.set(key, { option: null, text: box.value });
+      if (drafts.has(key)) keepWords();
     };
     const cancel = () => {
       drafts.delete(key);
@@ -6619,7 +6731,7 @@
     const body = showSheet([
       h("h2", { id: "sheet-title" }, item.title),
       h("p", {}, item.ask),
-      mayStillReadLine(),
+      mayStillReadLine(keepWords),
       box,
       errorSlot(key),
       h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: cancel }, "Cancel"), h("button", { type: "button", class: "primary", busy: { label: "Sending…", key: `waiting:${item.workshopId || ""}:${item.id}:text` }, onclick: () => box.value.trim() && answerPost(item, { text: box.value.trim() }, box) }, "Send")]),
@@ -6665,7 +6777,7 @@
 
   /** A create or an edit: sealed as a task op for an account whose tasks are encrypted, else the hub's plaintext routes; never plaintext once this phone has seen them sealed. */
   async function saveTask(taskId, change) {
-    const acts = await sealer();
+    const acts = await sendingSealer();
     if (!tasksSealed()) {
       if (taskReader?.sticky(acts?.accountId())) throw new Error("The hub says tasks are no longer protected. Mobile here does not trust that, so it sent nothing");
       return api("POST", change.create ? "/api/tasks" : `/api/tasks/${encodeURIComponent(taskId)}`, change.create ? { task: change.create } : { set: change.set });
@@ -6794,6 +6906,12 @@
     const account = holder.account;
     // What did not save stays for the next time this form opens: Ask for approval takes this sheet's place. Cancel drops it.
     const key = `task-form:${account || ""}:${task?.id || "new"}`;
+    const keepUnsaved = () => {
+      const fields = fieldsToSave();
+      // A draft counts as unsent words (buildBusy) only while its text is not empty.
+      const text = fields.title || (Object.keys(fields).length ? "changed" : "");
+      drafts.set(key, { option: null, text, fields });
+    };
     const unsavedFields = drafts.get(key)?.fields;
     const startValues = { ...task, ...unsavedFields };
     const cancel = () => {
@@ -6818,7 +6936,7 @@
       field("Waiting on", h("input", { name: "person", value: startValues.waitingOn?.person || "", placeholder: "nobody" })),
       field("Follow up", h("input", { name: "followUp", type: "date", value: startValues.waitingOn?.followUp || "" })),
       field("Notes", h("textarea", { name: "notes", rows: "6" }, startValues.notes || "")),
-      mayStillReadLine(),
+      mayStillReadLine(keepUnsaved),
       problem,
       h("div", { class: "row" }, [h("button", { type: "button", class: "sheet-close", onclick: cancel }, "Cancel"), h("button", { type: "submit", class: "primary" }, task ? "Save" : "Add")]),
     ]);
@@ -6838,12 +6956,6 @@
       const changed = ([name, now]) => JSON.stringify(now ?? null) !== JSON.stringify(task[name] ?? null);
       return Object.fromEntries(Object.entries(fields).filter(changed));
     }
-    const keepUnsaved = () => {
-      const fields = fieldsToSave();
-      // A draft counts as unsent words (buildBusy) only while its text is not empty.
-      const text = fields.title || (Object.keys(fields).length ? "changed" : "");
-      drafts.set(key, { option: null, text, fields });
-    };
     form.addEventListener("input", () => {
       if (drafts.has(key)) keepUnsaved();
     });
@@ -6884,7 +6996,7 @@
     // Face ID before any await. Sealed, the hub cannot read or word the start; built once, since a passkey check covers this exact body.
     const sent = withFaceId(async () => {
       // No computer to seal for: with no key here it is still refused once encryption is on.
-      if (!shop) await sealer();
+      if (!shop) await sendingSealer();
       else if (body && !acts) await stillPlain(shop);
       if (!body) {
         acts = shop ? await sealerFor(shop) : null;

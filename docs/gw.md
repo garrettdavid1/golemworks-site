@@ -234,7 +234,7 @@ A golem saves the pictures with its other files for you. Run from your own termi
 | `gw autostart on` | Starts golemd when you log in |
 | `gw update` | Shows the version and the last update |
 | `gw update wait --pr <n>` | Waits until Golemworks runs a merged pull request (`--timeout <minutes>`) |
-| `gw doctor` | Runs the setup checks, then looks for stray processes and says how to end them |
+| `gw doctor` | Runs the setup checks, says when golemd runs but does not answer, then looks for stray processes and says how to end them |
 | `gw tokens save on` | Turns token saving on |
 
 Golems use many more commands among themselves. You can ignore those.

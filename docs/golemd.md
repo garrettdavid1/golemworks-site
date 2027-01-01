@@ -50,6 +50,21 @@ It works in the Golemworks app only. It shows what each golem is doing, then ask
 
 On a Mac there is no button: open a new Terminal window and run `gw restart`. Settings shows the command with a Copy button. To turn the button off, set `"restart": { "clean": false }` in config.json and restart golemd.
 
+## Daily copies of your data
+
+Your tasks, Chat, projects, notes, flows and routines are in one file, `golemworks.db`. Once a day, while golemd runs, Golemworks copies it into `database-copies` in its data folder (Settings > golemd shows the folder), opens the copy and checks it. It keeps the last three, fewer when they are large (2 GB in all), and for a month also the one from before the file lost more than half its size. It makes none when less than 10 GB would be left on the disk.
+
+- The copies are on the same disk as the data. They help when the file is damaged, not when the disk dies or the computer is lost: for that, include the data folder in your own backups.
+- A copy holds everything the file held that day. What you delete in Golemworks is gone from the copies about three days later, or up to a month when it was most of the data.
+- When no copy could be made for two days, or the file is found damaged, a Waiting on you card says so.
+
+To put a copy back, which loses what changed since it was made:
+
+1. Settings > golemd > "Stop Golemworks", then "Stop golems too". On a Mac, or when the file is so damaged that Golemworks doesn't start, close the Golemworks window and run `gw stop --all` in a terminal.
+2. In the data folder, move `golemworks.db`, `golemworks.db-wal` and `golemworks.db-shm` (those that are there) to a new folder, and keep it. Move all three: a log left beside another file damages it.
+3. Copy the newest file from `database-copies` into the data folder, and name the new one `golemworks.db`.
+4. Open Golemworks.
+
 ## What the app tells you
 
 | You see | What it means |
