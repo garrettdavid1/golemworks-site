@@ -94,6 +94,8 @@ If Mobile then says "The removal is not finished", the lost phone may still read
 
 After a removal, a device may say "Has not confirmed the new key yet: a removed device may still read what it sends" in Your devices. That ends once you open Mobile on it, or once that computer is on and connected. If it stays, update Golemworks on that computer.
 
+If a phone says "This device can't send right now", your account has a newer key that this phone doesn't have. It can still show older items, but nothing is sent from it, and what you typed stays in its box. Do what it says: usually, press "Ask for approval" and approve it from another device you use. If this is your only phone or tablet, it says to press "Start over" under Settings > Account, unless it can still make a new key itself with "Try again".
+
 If another of your devices uses the same passkey, for example through a password manager, it is signed out too. Sign in there with another passkey. If it has none, press "Invite a device" under Settings > Account, choose "Phone or tablet" and open the link on it.
 
 "Remove" may first name a device that must be approved again after this. That is a computer on an older Golemworks, or a phone that has not opened Mobile since the update. To avoid it, press "Cancel", update the computer or open Mobile on that phone, then press "Remove" again. If the lost phone can still open your account, remove it at once instead: the computer asks for approval again by itself, and the phone shows "Ask for approval".

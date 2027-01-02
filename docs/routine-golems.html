@@ -74,6 +74,7 @@
 <pre><code>gw routine add &quot;Weekly measure&quot; --weekly mon --at 09:00 --command &quot;node measure.js&quot; --cwd &lt;folder&gt;
 </code></pre>
 <p>A scheduled command keeps running after the golem closes, so it starts as a <strong>proposal</strong>. A proposal never runs, on its timetable or with Run now, until you or your Overlord approve it. The Overlord gets a message with the exact command, the folder, the schedule and the golem that saved it, and the Board shows the routine as &quot;waiting for approval&quot;. To answer it, open <strong>Routine Golems</strong> at the bottom of the Board and press <strong>Approve or decline</strong> on its row. The window shows the exact command, its folder, its schedule, who proposed it and what a golem gets when the command finds something. <strong>Approve</strong> lets it run; <strong>Decline</strong> deletes the routine golem.</p>
+<p>An approval counts only from you or from your Overlord's own terminal. The Overlord's token used anywhere else approves nothing.</p>
 <p>An approved command runs with your rights, and it runs whatever its files contain at the time, so approve only a folder you trust.</p>
 <p>Any change the golem makes to the routine afterwards (its command, folder, schedule or instructions) turns it back into a proposal with a new number, and an approval with the old number is refused. Your own changes and your Overlord's do not need approval. A golem can pause, resume or delete its own routine, but cannot approve it or touch another golem's.</p>
 <h2>One golem that stays</h2>

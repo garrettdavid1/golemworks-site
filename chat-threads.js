@@ -183,6 +183,21 @@
     return { title: `Archive up to ${threads}?`, text: `Any with work going on stay. ${back}`, go: "Archive" };
   }
 
+  /** The threads the Overlord marked as looking finished (finished: { reason, at }); one with something new in it has no mark. */
+  const finished = (view) => list(view).filter((t) => t.finished && !t.asking && !t.working);
+
+  /** How many look finished, as the line over the list says it; more: others the record had no room for, which come once these are archived. */
+  function finishedCount(n, more = 0) {
+    if (more) return `${n + more} threads look finished, the newest ${n} are here`;
+    return n === 1 ? "1 thread looks finished" : `${n} threads look finished`;
+  }
+
+  /** Archive all's question for the n threads that look finished: { title, text, go }. */
+  function finishedQuestion(n) {
+    if (n === 1) return { title: "Archive 1 thread that looks finished?", text: "New replies in it count as read. It comes back when a new reply or question arrives.", go: "Archive 1" };
+    return { title: `Archive ${n} threads that look finished?`, text: "New replies in them count as read. They come back when a new reply or question arrives.", go: `Archive ${n}` };
+  }
+
   /** The record with this phone's own archives and Undos in it before golemd's next one says so. holds: by first message's seq, { archived, lastSeq, until, rev }, dropped once the record is as new as golemd's answer (rev, against its archiveRev), past until, or once something newer is in the thread. Till then one stays even when the record agrees: an older record may still be on its way after an Undo. */
   function held(view, holds, now = Date.now()) {
     if (!holds?.size || !view?.archives || !Array.isArray(view.threads)) return view;
@@ -237,5 +252,5 @@
     };
   }
 
-  return { threaded, main, of, withFetched, isOutOfDate, holdsNewest, oldestReply, join, rootOf, landing, count, newest, read, list, unread, arrange, viewPrefs, stateOf, archivable, archiveQuestion, held, ACK_WORDS };
+  return { threaded, main, of, withFetched, isOutOfDate, holdsNewest, oldestReply, join, rootOf, landing, count, newest, read, list, unread, arrange, viewPrefs, stateOf, archivable, archiveQuestion, finished, finishedCount, finishedQuestion, held, ACK_WORDS };
 });

@@ -61,7 +61,7 @@
 </tr>
 <tr>
 <td>Something says the running programs could not be listed</td>
-<td>Windows did not answer. Nothing was ended or deleted: wait a minute, then run the same command again</td>
+<td>The computer did not answer. Nothing was ended or deleted: wait a minute, then run the same command again. <code>gw restart</code> waits up to 30 minutes for an answer, then calls the restart off; <code>gw restart --force</code> restarts without that check, which ends any background job golems run outside the broker</td>
 </tr>
 <tr>
 <td><code>gw doctor</code> says &quot;process numbers: golemd not held&quot; or &quot;broker not held&quot; (Windows)</td>
@@ -109,7 +109,11 @@
 </tr>
 <tr>
 <td>&quot;config.json could not be read&quot;, and a setting will not save</td>
-<td>The settings file is damaged, often by a hand edit such as a missing comma. Golemworks changes nothing in it, so your settings are still there. The message names the line when it can. Settings &gt; golemd shows the data folder: open <code>config.json</code> there, fix that line, then save the setting again. If golemd started while the file was damaged, it runs on its defaults and saves nothing: fix the file, run <code>gw restart</code>, then save the setting</td>
+<td>The settings file is damaged, often by a hand edit such as a missing comma. Golemworks changes nothing in it, so your settings are still there. The message names the line when it can. Settings &gt; golemd shows the data folder: open <code>config.json</code> there, fix that line, then save the setting again. If golemd started while the file was damaged, see the next row, or fix the file and run <code>gw restart</code></td>
+</tr>
+<tr>
+<td>Settings &gt; General shows Restore your settings</td>
+<td>Golemworks could not read its settings file when it started, for example after a power cut, so it runs on the settings saved before it. Until you answer, nothing can be saved, every guard is on, no repo's tests run at night, and an account that may have been turned off is not used. The card says from when those settings are and lists what restoring turns back. If the list is right, press Restore the settings. The damaged file is kept in the data folder as <code>config.damaged-</code> and the time</td>
 </tr>
 <tr>
 <td>&quot;config.json is in use by another program, so this was not saved&quot; when you save a setting</td>
@@ -245,6 +249,10 @@
 <tr>
 <td>A golem says Golemworks stopped some of its processes</td>
 <td>Programs the golem started kept using the processor, or held 8 GB of memory or more together, for minutes after the command that started them ended (3 minutes; 15 for ones still running under the golem's own command, and for memory only while the computer is low on it), so Golemworks ended just those programs and told the golem and the Overlord which ones and why. It never ends your browser, your editor, Golemworks itself, a golem's Claude, or anything a golem didn't start. Long processor-heavy work run with <code>gw slot run -- &lt;command&gt;</code> is never ended this way. <code>gw analytics machine</code> lists what was ended</td>
+</tr>
+<tr>
+<td>A golem or the Overlord says the disk is filling fast, or is under 10 GB free</td>
+<td>More than 5 GB went within 5 minutes, or little space is left. Golemworks looks every minute and names the golem whose temporary folder grew, when one holds most of it. That golem is asked to stop and clean up. Golemworks deletes nothing itself, so when no golem is named, free some space yourself</td>
 </tr>
 <tr>
 <td>The Overlord says the computer is overloaded</td>

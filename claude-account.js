@@ -4,6 +4,9 @@
 const ClaudeAccount = (() => {
   const MAX_NAME = 30;
   const MAX_ACCOUNTS = 8;
+  const MAX_WINDOWS = 4;
+  const MAX_LABEL = 24;
+  const CODEX_LIMITS = ["read", "unread", "none"];
   const TIP_MS = 8000;
 
   /** The name as Mobile shows it: one line, trimmed, at most 30 characters; else null (one account, or an older golemd). A sealed summary skips the hub's cleaning (src/summary.js), so the phone checks again. */
@@ -17,10 +20,26 @@ const ClaudeAccount = (() => {
 
   const label = (account) => `AI account: ${account}`;
 
+  /** Words in place of a Codex account's bars, with no reading or no plan limits; null when it has bars. */
+  function codexWords(codex) {
+    if (codex.limits === "none") return "No plan limits: Codex reports none for this account, as for a sign-in with a key.";
+    return codex.windows.length ? null : "No reading yet: Codex gives one with a golem's next reply.";
+  }
+
+  const dateText = (value) => (typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : null);
+
+  /** A Codex account's limits, checked again: a sealed summary skips the hub's cleaning. */
+  function codexOf(codex) {
+    if (!CODEX_LIMITS.includes(codex?.limits)) return {};
+    const named = (Array.isArray(codex.windows) ? codex.windows : []).filter((window) => typeof window?.label === "string");
+    const windows = named.slice(0, MAX_WINDOWS).map((window) => ({ ...window, label: window.label.slice(0, MAX_LABEL), resetsAt: dateText(window.resetsAt) }));
+    return { codex: { limits: codex.limits, windows, updatedAt: dateText(codex.updatedAt) } };
+  }
+
   /** Each AI account's plan bars from usage.accounts, at most 8 with a name; null with none (one account): the workshop's own weekly and 5-hour bars then. */
   function groups(usage) {
     if (!Array.isArray(usage?.accounts)) return null;
-    const kept = usage.accounts.slice(0, MAX_ACCOUNTS).map((a) => ({ account: name(a?.name), kind: ["personal", "company"].includes(a?.kind) ? a.kind : null, off: a?.off === true, weekly: a?.weekly ?? null, fiveHour: a?.fiveHour, stale: a?.stale === true })).filter((a) => a.account);
+    const kept = usage.accounts.slice(0, MAX_ACCOUNTS).map((a) => ({ account: name(a?.name), kind: ["personal", "company"].includes(a?.kind) ? a.kind : null, off: a?.off === true, weekly: a?.weekly ?? null, fiveHour: a?.fiveHour, stale: a?.stale === true, ...codexOf(a?.codex) })).filter((a) => a.account);
     return kept.length ? kept : null;
   }
 
@@ -53,7 +72,7 @@ const ClaudeAccount = (() => {
     return items.flatMap((item, i) => (i ? [" · ", item] : [item]));
   }
 
-  return { name, label, groups, tag, meta, MAX_NAME, MAX_ACCOUNTS };
+  return { name, label, groups, codexWords, tag, meta, MAX_NAME, MAX_ACCOUNTS };
 })();
 
 if (typeof module !== "undefined") module.exports = ClaudeAccount;

@@ -284,6 +284,8 @@
               // The Threads list, newest reply first: each thread's summary and a line of its first message and newest reply.
               ...(Array.isArray(body.threads) ? { threads: listed(body.threads) } : {}),
               ...(Number.isInteger(body.threadsUnread) ? { threadsUnread: body.threadsUnread } : {}),
+              // How many more threads look finished than the list had room for.
+              ...(Number.isInteger(body.finishedMore) && body.finishedMore > 0 ? { finishedMore: body.finishedMore } : {}),
               // A golemd that takes quiet-unread says so; Mobile shows Mark unread only then.
               ...(body.marksUnread === true ? { marksUnread: true } : {}),
               // The same for quiet-archive; the newest archived threads come apart, with how many there are.

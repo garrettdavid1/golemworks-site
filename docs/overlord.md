@@ -30,6 +30,8 @@ The Overlord's tab has two views.
 | Chat | Your messages, its replies, notes it raises for you and its question cards |
 | Terminal | Its full Claude Code screen, including messages from golems |
 
+A report from a golem, Golemworks or a routine can leave the Overlord with nothing to tell you. It marks that reply "(quiet)", at its start or on a last line of its own, and the reply stays in the Terminal view. A reply to a message of yours is not hidden by a last line, and a yes or no question always shows.
+
 To talk to it:
 
 1. Open the Overlord from the Board.
@@ -132,6 +134,12 @@ When the Overlord starts a golem for something you asked in a thread, that golem
 
 The Overlord fills this in for you. To pick the thread yourself, start the golem with `gw launch --thread <n>`, or file the task with `gw task add "<title>" --thread <n>`: a golem started on that task posts in that thread. The number is the one a thread's header shows. To turn the lines off, clear **Post a line in Chat at each milestone** in Settings > Overlord, or run `gw settings --golem-milestones off` (`on` turns them back on).
 
+### Messages passed on from Slack and other places
+
+A golem that watches another service for you, such as Slack, can put each message it finds for you in Chat as a message of its own, with who wrote it, where, the words and a link. Your phone gets a notification that says who and where, never the words. Your Overlord can do this too, for a message a golem reported to it; later messages of the same conversation then go in the same thread.
+
+No other golem can do this until you allow it: in Settings > General, under "Golems that pass messages on to Chat", pick the golem and press Allow. Remove takes it back. Your Overlord can do the same with `gw chat-message allow <golem>`. To keep the messages without the notifications, turn off "Mobile: messages passed on to Chat" in Settings > General.
+
 ### Yes and Acknowledge
 
 Each of the Overlord's messages has one button under it. **Acknowledge** tells it you saw the message, with no answer needed: "Acknowledged" goes in that message's thread and shows in place of the button, on your phone too. It approves nothing.
@@ -142,7 +150,7 @@ When the Overlord asks you one yes or no question, the button on that message re
 
 Click **Search**, beside Threads at the top of the Overlord's Chat, or press Ctrl+F (Cmd+F on a Mac) while Chat shows, and type a few words. Chat lists every message that holds all of them, in the main chat and in threads, newest first: who wrote it, when, "In a thread" for a reply, and a line of it with your words marked. Case doesn't matter. Click a result, or press Enter for the newest, to go to that message: a reply opens its thread, and the message is marked for a moment. Up and Down move through the results; Esc or ✕ closes Search, and opening it again keeps your words. Search covers what Chat keeps, about the last 3,000 messages.
 
-You can also chat from a terminal with `gw chat`. `gw chat --search "<words>"` prints the messages that hold them. `gw chat --thread <n>` shows one thread and replies in it: the Overlord's answer lands in that thread, not at the bottom of the chat. To chat from your phone:
+You can also chat from a terminal with `gw chat`. `gw chat --search "<words>"` prints the messages that hold them. `gw chat --thread <n>` shows one thread and replies in it: the Overlord's answer lands in that thread, not at the bottom of the chat. Golems can't read your Chat with `gw chat`; only you and the Overlord can. To chat from your phone:
 
 See "Phone".
 

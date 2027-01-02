@@ -33,7 +33,7 @@ Before you pair, the app uses shorter starter instructions. Golemworks keeps the
 
 ## The year of updates
 
-A purchase includes 12 months of updates and hub service, and renewing is optional. Settings > golemd shows the date under License.
+A purchase includes 12 months of updates and hub service. Renewing after that is optional: $199 for another 12 months, plus sales tax where it applies. It is a one-time payment and is never charged automatically. Settings > golemd shows the date under License.
 
 | When | What you see | What changes |
 |---|---|---|

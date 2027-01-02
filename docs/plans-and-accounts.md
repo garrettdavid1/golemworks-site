@@ -87,7 +87,7 @@ A Claude Artifact page opens only for the account that published it. Chrome's Cl
 
 Golems on your other accounts hand their pages to it, so every link opens in the same browser.
 
-A claude.ai account holds 1,000 pages, so golems' new pages share one private page per repository and month: each has its own link (`…#entry`), and the Artifacts page lists the shared page once. A page keeps a page of its own when it keeps data (a database or your selections), when it is a pull request walkthrough, or when the golem uses `--own` (one you will share, or one you asked to have apart). Sharing a shared page shares everything on it. Pages that already exist do not move. Each page handed over uses a little of that account's usage. An update keeps the page's link. A golem you move to another account can still change the pages it made with `gw artifacts publish`: Golemworks keeps the newest files of each on this computer for 30 days after its last change (1 GB in all), and `gw artifacts source <link> <new folder>` gives a golem a copy.
+A claude.ai account holds 1,000 pages, so golems' new pages share one private page per repository and month: each has its own link (`…#entry`), and the Artifacts page lists the shared page, which opens its newest entry, and, under its own title, each page in it. A shared page that holds one page is a single row with that page's title, and opens straight on it. A page keeps a page of its own when it keeps data (a database or your selections), or when the golem uses `--own` (one you will share, or one you asked to have apart). Sharing a shared page shares everything on it. Pages that already exist do not move. Each page handed over uses a little of that account's usage. An update keeps the page's link. A golem you move to another account can still change the pages it made with `gw artifacts publish`: Golemworks keeps the newest files of each on this computer for 30 days after its last change (1 GB in all), and `gw artifacts source <link> <new folder>` gives a golem a copy.
 
 | Pages that stay on the account that made them | Why |
 |---|---|
@@ -96,6 +96,8 @@ A claude.ai account holds 1,000 pages, so golems' new pages share one private pa
 | Pages made while the picked account is off, signed out or out of usage | The golem publishes from its own account and says so, so the page can be copied later |
 
 A page that shows a password, a key or someone's private records is refused, and the golem is told why. To let golems publish from their own accounts again, turn off `pages-account`; to let them use Chrome from any account, turn off `browser-account` (see "What runs by itself").
+
+The Artifacts page counts an account's pages toward that limit once you ask a golem to count your pages on claude.ai, press **Set page count** and enter that number (or the golem runs `gw artifacts count <number>`): it adds each new page it sees from then, and your Overlord hears at 900 and every 25 after. Pages deleted on claude.ai are not taken off, so enter the number again after deleting.
 
 A page's link carries that account's name in a small chip, in Artifacts, Chat and Waiting on you, on the desktop and in Mobile, so you know which account to switch claude.ai to. A golem moved to another account keeps the chip it had on pages it published before the move.
 

@@ -2256,13 +2256,34 @@
     return h("section", { class: "usage-shop", "aria-label": `${w.name} usage` }, [
       head,
       ...accounts.map((a) => {
+        const words = a.codex ? ClaudeAccount.codexWords(a.codex) : null;
+        // Each account by its own reading's age: u.stale is the built-in account's alone.
+        const grayed = old || a.stale;
+        const bars = a.codex ? codexBars(a.codex, grayed) : plan(a, grayed);
         const whose = a.kind ? ` · ${a.kind} plan` : "";
-        const marks = [a.off ? "off" : "", a.stale && !gray ? "stale" : ""].filter(Boolean).join(", ");
+        const marks = [a.off ? "off" : "", old ? "" : readingAge(a)].filter(Boolean).join(", ");
         const head = h("div", { class: "usage-account-head" }, [h("span", {}, [w.name, " · ", ClaudeAccount.tag(h, a.account), whose]), marks ? h("span", { class: "usage-heard" }, marks) : null]);
-        return h("div", { class: "usage-account", role: "group", "aria-label": `${w.name} usage, ${ClaudeAccount.label(a.account)}` }, [head, h("div", { class: "usage-bars" }, plan(a, gray || a.stale))]);
+        return h("div", { class: "usage-account", role: "group", "aria-label": `${w.name} usage, ${ClaudeAccount.label(a.account)}` }, [head, words ? h("div", { class: "usage-note" }, words) : h("div", { class: "usage-bars" }, bars)]);
       }),
       h("div", { class: "usage-bars usage-machine" }, machine),
     ]);
+  }
+
+  /** What an account's group says of its reading's age: a Codex account's own time, since the workshop's heading gives Claude's. */
+  function readingAge({ stale, codex }) {
+    const at = codex?.windows.length ? codex.updatedAt : null;
+    if (stale) return at ? `stale, ${ago(at)}` : "stale";
+    return at ? `updated ${clockTime(at)}` : "";
+  }
+
+  /** A Codex account's bars, one for each limit window Codex names. */
+  function codexBars(codex, gray) {
+    const note = (window) => {
+      if (!window.resetsAt) return "";
+      if (windowEnded(window)) return `reset ${resetDay(window.resetsAt)}, no reading since`;
+      return `resets ${window.minutes && window.minutes < 1440 ? clockTime(window.resetsAt) : resetDay(window.resetsAt)}`;
+    };
+    return codex.windows.map((window) => usageBar(window.label, window, gray, note(window)));
   }
 
   /** One bar: percent and fill (gray when stale), the pace mark, a note; no number is an empty dashed track with "–", never 0%. */
@@ -2897,6 +2918,7 @@
   function bubbleNode(b, name, replied = new Set(), voiceFrom = null, onReply = null, onAck = null, onUnread = null) {
     if (b.kind === "notice") return noticeNode(b);
     if (b.kind === "ask") return askNode(b, name, onReply);
+    const speaker = b.source || name;
     const meta = [h("time", { datetime: b.at }, clockTime(b.at))];
     if (b.side === "me") {
       if (b.from === "desktop") meta.unshift(h("span", {}, "Desktop"));
@@ -2912,16 +2934,16 @@
     if (onUnread && Number.isInteger(b.seq) && !output && !b.command && b.state !== "queued" && b.state !== "failed") meta.unshift(h("button", { type: "button", class: "bubble-mark-unread", "aria-label": "Mark unread: the thread shows as unread until you open it again", onclick: (e) => ((e.currentTarget.disabled = true), onUnread(b.seq, e.currentTarget)) }, "Mark unread"));
     const target = b.replyTo || (b.said?.id && !replied.has(b.said.id) ? b.said.id : null);
     return h("div", { class: `bubble ${b.side}${b.kind === "note" ? " note" : output ? " output" : b.command ? " command" : ""}${b.first ? " first" : ""}${b.last ? " last" : ""}`, "data-state": b.state || null, "data-said": target, "data-seq": Number.isInteger(b.seq) ? String(b.seq) : null }, [
-      h("span", { class: "sr-only" }, b.side === "me" ? "You:" : output ? "Command output:" : `${name}:`),
+      h("span", { class: "sr-only" }, b.side === "me" ? "You:" : output ? "Command output:" : `${speaker}:`),
       // Reply at the top as well as by the time, so a long message needs no scroll to reach one.
       threads ? h("button", { type: "button", class: "bubble-reply-top", "aria-label": "Reply in thread", onclick: () => onReply(b.seq) }, "Reply") : null,
-      b.kind === "note" ? h("div", { class: "bubble-tag" }, `Note from ${name}`) : null,
+      b.kind === "note" ? h("div", { class: "bubble-tag" }, b.source || `Note from ${name}`) : null,
       b.answer ? h("div", { class: "bubble-tag" }, "Your answer") : null,
       // A photo this phone kept shows as its thumbnail; a file sent from another device, by name.
       b.files ? h("div", { class: "bubble-files" }, sentFiles({ id: b.said?.id ?? "feed", files: b.files })) : null,
       !b.text.trim() ? null : output ? h("pre", { class: "chat-output" }, b.text) : b.command ? h("code", { class: "chat-command" }, b.text) : bubbleText(b.text),
       // A command's printed text has no Listen row.
-      output ? null : b.side !== "them" ? null : voiceFrom && b.seq ? playControls(voiceFrom, b.seq, name) : readControls(`chat:${b.at}|${b.text.length}`, b.text, name),
+      output ? null : b.side !== "them" ? null : voiceFrom && b.seq ? playControls(voiceFrom, b.seq, speaker) : readControls(`chat:${b.at}|${b.text.length}`, b.text, speaker),
       h("div", { class: "bubble-meta" }, meta),
       threads && typeof b.replies?.latest?.text === "string" ? latestAnswer(b, name) : null,
       threads && b.replies ? repliesRow(b, onReply) : null,
@@ -2966,7 +2988,7 @@
     const newest = items.filter((i) => i.side === "them").at(-1);
     const heard = newest && `${newest.at}|${newest.text.length}`;
     const fresh = panel.quietAnnounced !== undefined && heard && heard !== panel.quietAnnounced;
-    if (fresh) document.getElementById("sheet-quiet-news")?.replaceChildren(`${name}: ${newest.text.slice(0, 300)}`);
+    if (fresh) document.getElementById("sheet-quiet-news")?.replaceChildren(`${newest.source || name}: ${newest.text.slice(0, 300)}`);
     panel.quietAnnounced = heard || null;
     const top = panel.scrollTop;
     panel.querySelector(":scope > .chat-new")?.remove();
@@ -3258,7 +3280,7 @@
       player?.paint();
       const newest = items.filter((i) => i.side === "them").at(-1);
       const heard = newest ? `${newest.at}|${newest.text.length}` : null;
-      if (open.heard !== null && heard && heard !== open.heard) open.news.replaceChildren(`${name}: ${newest.text.slice(0, 300)}`);
+      if (open.heard !== null && heard && heard !== open.heard) open.news.replaceChildren(`${newest.source || name}: ${newest.text.slice(0, 300)}`);
       open.heard = heard || "";
     }
     return readOpenThread(g, view, thread);
@@ -3356,18 +3378,28 @@
     const allRead = h("button", { type: "button", class: "threads-pill", hidden: "", busy: archiving, onclick: () => askArchiveAllRead(g) }, "Archive all read");
     const toArchived = h("button", { type: "button", class: "threads-pill", hidden: "", onclick: () => showArchived(g, true) }, "Archived");
     const bar = h("div", { class: "threads-bar" }, [sort, unreadOnly, allRead, toArchived]);
+    // The threads the Overlord marked as looking finished: how many, a filter for them (off again with each visit), and one button that archives them all.
+    const finishedText = h("span", { class: "threads-finished-count" });
+    const showOnlyFinished = (isOn) => {
+      threadsOpen.finishedOnly = isOn;
+      redraw();
+      list.scrollTop = 0;
+    };
+    const finishedOnly = h("button", { type: "button", class: "threads-pill threads-unread-only", "aria-pressed": "false", onclick: () => showOnlyFinished(!threadsOpen.finishedOnly) }, "Show only these");
+    const finishedAll = h("button", { type: "button", class: "threads-pill", busy: { label: "Archiving…", key: `archive-finished:${g.workshopId}` }, onclick: () => askArchiveFinished(g) }, "Archive all");
+    const finishedBar = h("div", { class: "threads-bar threads-finished-bar", hidden: "" }, [finishedText, finishedOnly, finishedAll]);
     // What just happened, with Undo: in this dialog and before its rows, so a screen reader or a keyboard reaches it.
     const statusText = h("span", { role: "status" });
     const undo = h("button", { type: "button", class: "threads-pill", hidden: "", onclick: () => undoThreads() }, "Undo");
     const status = h("div", { class: "threads-status empty" }, [statusText, undo]);
-    const node = h("div", { class: "replies-view threads-view", role: "dialog", "aria-modal": "true", "aria-labelledby": "threads-title" }, [h("div", { class: "replies-head" }, [back, title]), bar, status, list]);
+    const node = h("div", { class: "replies-view threads-view", role: "dialog", "aria-modal": "true", "aria-labelledby": "threads-title" }, [h("div", { class: "replies-head" }, [back, title]), bar, finishedBar, status, list]);
     node.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation(); // the page's own Escape closes the whole chat
       leaveThreads(g);
     });
-    threadsOpen = { key: quietKey(g), node, list, back, title, bar, allRead, toArchived, status, statusText, undo, onUndo: null, statusTimer: null, archived: false, swipe: null };
+    threadsOpen = { key: quietKey(g), node, list, back, title, bar, allRead, toArchived, finishedBar, finishedText, finishedButton: finishedOnly, finishedAll, finishedOnly: false, status, statusText, undo, onUndo: null, statusTimer: null, archived: false, swipe: null };
     threadsOpen.swipe = RowSwipe.attach(list, {
       rowSelector: ".threads-row.can-archive",
       itemSelector: ".threads-item",
@@ -3450,6 +3482,7 @@
         ? h("span", { class: "threads-first threads-name" }, [badge(), h("span", { class: "threads-text" }, t.title)])
         : h("span", { class: "threads-first" }, [badge(), h("span", { class: "threads-who" }, who(t.first)), h("span", { class: "threads-text" }, t.first.text)]),
       last ? h("span", { class: "threads-last" }, [h("span", { class: "threads-who" }, `${who(last)}:`), h("span", { class: "threads-text" }, last.text)]) : null,
+      t.finished && !archived ? h("span", { class: "threads-finished" }, `Looks finished: ${t.finished.reason}`) : null,
       h("span", { class: "threads-meta" }, [
         h("span", { class: "threads-count" }, ChatThreads.count(t.count)),
         t.lastAt ? h("time", { datetime: t.lastAt }, dayTime(t.lastAt)) : null,
@@ -3473,7 +3506,7 @@
   }
 
   /** Everything a row shows, as one string: the same key, the same row. */
-  const threadRowKey = (t, { archives, archived, today }) => JSON.stringify([archived, archives, today, t.seq, t.count, t.unread > 0, t.lastAt, t.asking, t.title, t.first.text, t.last?.text]);
+  const threadRowKey = (t, { archives, archived, today }) => JSON.stringify([archived, archives, today, t.seq, t.count, t.unread > 0, t.lastAt, t.asking, t.title, t.first.text, t.last?.text, t.finished?.reason]);
 
   /** The open view's rows, in the order and filter chosen. A row that did not change is kept, with its focus and a swipe left open; while a finger moves one, nothing is drawn until it lets go. */
   function drawThreadsList(g, raw) {
@@ -3483,8 +3516,14 @@
     const archives = Boolean(view?.archives);
     if (open.archived && !archives) return showArchived(g, false);
     const all = open.archived ? view.archivedThreads : ChatThreads.list(view);
-    const prefs = threadsView.get();
-    const threads = open.archived ? all : ChatThreads.arrange(all, prefs);
+    const finished = open.archived || !archives ? [] : ChatThreads.finished(view);
+    if (!finished.length && !open.archived) open.finishedOnly = false;
+    const isFinishedOnly = open.finishedOnly && !open.archived;
+    const prefs = isFinishedOnly ? { ...threadsView.get(), unreadOnly: false } : threadsView.get();
+    const threads = open.archived ? all : ChatThreads.arrange(isFinishedOnly ? finished : all, prefs);
+    open.finishedBar.hidden = !finished.length;
+    open.finishedText.textContent = ChatThreads.finishedCount(finished.length, view?.finishedMore);
+    open.finishedButton.setAttribute("aria-pressed", String(isFinishedOnly));
     const away = view?.archivedCount || 0;
     open.allRead.hidden = !archives || !all.length;
     open.toArchived.hidden = !archives || !away;
@@ -3616,22 +3655,33 @@
 
   const nothingToArchive = (g) => sayThreads(g, "Nothing to archive: every thread here has new replies, a question waiting or work going on.");
 
+  const nothingFinished = (g) => sayThreads(g, "Nothing to archive: something new came in, so no thread looks finished now.");
+
+  /** Archive all, for the threads that look finished, asks first too. */
+  function askArchiveFinished(g) {
+    const threads = ChatThreads.finished(threadsOf(g, quietShown?.view));
+    if (!threads.length) return nothingFinished(g);
+    const { title, text, go } = ChatThreads.finishedQuestion(threads.length);
+    const onGo = () => archiveMany(g, threads, { body: "finished", onNone: nothingFinished });
+    askThreads({ title, text, go, busy: { label: "Archiving…", key: `archive-finished:${g.workshopId}` }, from: threadsOpen.finishedAll, onGo });
+  }
+
   /** Archive all read asks first, with how many it takes: so many threads are never gone by one stray tap. */
   function askArchiveAllRead(g) {
     const { threads, exact } = ChatThreads.archivable(threadsOf(g, quietShown?.view));
     if (!threads.length) return nothingToArchive(g);
     const { title, text, go } = ChatThreads.archiveQuestion(threads.length, exact);
-    askThreads({ title, text, go, busy: { label: "Archiving…", key: `archive-read:${g.workshopId}` }, onGo: () => archiveAllRead(g, threads) });
+    askThreads({ title, text, go, busy: { label: "Archiving…", key: `archive-read:${g.workshopId}` }, from: threadsOpen.allRead, onGo: () => archiveMany(g, threads, { body: "allRead", onNone: nothingToArchive }) });
   }
 
-  /** A question over the open Threads list, which stays as it is behind it. Cancel has the focus; Escape and a tap outside are Cancel. */
-  function askThreads({ title, text, go, busy, onGo }) {
+  /** A question over the open Threads list, which stays as it is behind it. Cancel has the focus; Escape and a tap outside are Cancel. from: the button that asked, focused again after. */
+  function askThreads({ title, text, go, busy, from, onGo }) {
     const open = threadsOpen;
     const behind = [...open.node.children];
     const close = () => {
       ask.remove();
       for (const node of behind) node.inert = false;
-      open.allRead.focus({ preventScroll: true });
+      from.focus({ preventScroll: true });
     };
     const cancel = h("button", { type: "button", onclick: close }, "Cancel");
     const yes = h("button", { type: "button", class: "primary", busy, onclick: () => (close(), onGo()) }, go);
@@ -3653,10 +3703,10 @@
   }
 
   /** Archives shown, the threads the question named, but those golemd knows have work going on or something newer; Undo brings back just what it took. */
-  async function archiveAllRead(g, shown) {
+  async function archiveMany(g, shown, { body, onNone }) {
     try {
-      const { parents, archiveRev } = await postThreads(g, "archive", { allRead: shown.map((t) => [t.seq, t.lastSeq]) });
-      if (!parents.length) return nothingToArchive(g);
+      const { parents, archiveRev } = await postThreads(g, "archive", { [body]: shown.map((t) => [t.seq, t.lastSeq]) });
+      if (!parents.length) return onNone(g);
       const taken = ChatThreads.list(threadsOf(g, quietShown?.view)).filter((t) => parents.includes(t.seq));
       holdThreads(g, taken, true).settle(archiveRev);
       const text = parents.length === 1 ? "Thread archived." : `${parents.length} threads archived.`;
@@ -6498,7 +6548,7 @@
       snippet ? h("div", { class: "card-meta artifact-snippet" }, [h("span", { class: "artifact-snippet-field" }, SNIPPET_FIELD[snippet.field] || snippet.field), " ", ...searchMarked(snippet.text)]) : null,
       item.namesOnly ? h("div", { class: "card-status" }, "Names only: open it on the desktop") : null,
       item.state === "failed" && item.error ? h("div", { class: "card-attention" }, item.error) : null,
-      gone ? null : h("div", { class: "row artifact-actions" }, [
+      gone || item.openOnly ? null : h("div", { class: "row artifact-actions" }, [
         item.pinnable ? h("button", { type: "button", class: "small artifact-pin", "aria-pressed": item.pinnedAt ? "true" : "false", busy: { label: item.pinnedAt ? "Unpinning…" : "Pinning…", key: `pin:${w.id}:${item.id}` }, onclick: () => pin(w, item, !item.pinnedAt) }, item.pinnedAt ? "Unpin" : "Pin") : null,
         !item.state || item.state === "failed" ? h("button", { type: "button", class: "small danger", onclick: () => confirmMark(w, item) }, item.state === "failed" ? "Try again" : "Mark for deletion") : null,
         item.state === "marked" ? h("button", { type: "button", class: "small", busy: { label: "Unmarking…", key: `mark:${w.id}:${item.id}` }, onclick: () => unmark(w, item) }, "Unmark") : null,

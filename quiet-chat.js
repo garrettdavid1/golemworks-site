@@ -156,6 +156,8 @@
       const bubble = { side, kind: entry.kind, text: String(entry.text), at: entry.at, first: true, last: true };
       // A bubble keeps its feed id: it plays a reply, and opens any message's thread.
       if (Number.isInteger(entry.seq) && (side === "them" || !entry.queued)) bubble.seq = entry.seq;
+      // Someone else's words that a golem passed on: where they are from, such as Slack.
+      if (entry.source) bubble.source = String(entry.source);
       // A thread's first message: its reply count, newest time and unread (golemd's replySummary).
       if (entry.replies?.count) bubble.replies = entry.replies;
       // The operator's thumbs-up on the Overlord's message (golemd's acked mark).
@@ -177,7 +179,7 @@
       } else if (entry.replyTo) bubble.replyTo = entry.replyTo;
       // The final reply of a turn a golem started is a turn of its own: it stands alone.
       if (entry.golemTurn) bubble.golemTurn = true;
-      if (prev && prev.side === side && prev.kind === bubble.kind && !bubble.golemTurn && !prev.golemTurn && !prev.replies && Date.parse(bubble.at) - Date.parse(prev.at) < GROUP_MS) {
+      if (prev && prev.side === side && prev.kind === bubble.kind && prev.source === bubble.source && !bubble.golemTurn && !prev.golemTurn && !prev.replies && Date.parse(bubble.at) - Date.parse(prev.at) < GROUP_MS) {
         prev.last = false;
         bubble.first = false;
       }

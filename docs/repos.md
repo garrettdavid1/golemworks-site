@@ -24,6 +24,10 @@ The top left shows **Repos › owner/repo**, with a title naming the repo and th
 
 ## Git settings in a repo
 
-A golem can change its repo's git settings and hooks, and git runs the programs they name. When Golemworks runs git or gh there for itself, it turns those off, or uses your own setting instead. Your own hooks in the repo do not run for those calls either. A filter set only in one repo is off too, so files it handles look changed to Golemworks. A repo that names its own upload, receive, merge driver or hook command program gets no git from Golemworks until you set the same setting for yourself.
+A golem can change its repo's git settings and hooks, and git runs the programs they name. When Golemworks runs git or gh there for itself, it uses its own copy of the repo's settings, without the ones that name a program, so a golem cannot change them while git runs. Your own settings (`git config --global`) still count. Your own hooks in the repo do not run for those calls.
 
-The limit: this stops a setting left in place, not one rewritten in a race. A golem that rewrites the settings over and over can slip a program in between Golemworks' check and git's read: in testing, a filter still ran in 21 to 30 of 100 tries.
+A setting made only in one repo that names a program is left out too, such as `core.sshCommand`, `credential.helper` or a filter like Git LFS. When that may be why a fetch failed, or why files show as changed, Golemworks says so and names the setting: in the error, above the files in the Files view and a golem's file list, and as a ⚠ beside the changed files in Chat's status bar (point at it to read which). To have Golemworks use the setting, set it for yourself with `git config --global`.
+
+Golemworks' own git fetches from, pulls from and clones only https and ssh addresses, such as `https://github.com/acme/shop.git` or `git@github.com:acme/shop.git`, because a golem could point a repo at a folder or at a program. A repo whose remote is an http address or a folder, such as one on a network drive, is not updated in Golemworks: the error says what the remote is. To change it, run `git remote set-url origin <address>` in the repo with an https or ssh address. Your own git, and golems' git in their terminals, still reach every address. A folder you added as a plugin source still works, unless it is a partial clone (made with `git clone --filter`) with files missing.
+
+The limit: golems run as the same Windows user as Golemworks, so a program that hunts for the copy while git runs could still change it.

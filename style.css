@@ -720,6 +720,10 @@ a.task-email { display: inline-flex; align-items: center; min-height: 36px; padd
 .threads-sort { min-height: 44px; padding: 4px 8px; border-radius: 18px; color: var(--text); font: inherit; font-size: max(16px, 1rem); } /* 16px: iOS zooms into a smaller select */
 .threads-pill { min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 18px; background: none; color: var(--text); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
 .threads-unread-only[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel-raised)); color: var(--accent); }
+.threads-finished-bar { padding: 6px 4px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.threads-finished-count { flex: 1 1 100%; font-size: 0.9375rem; font-weight: 700; }
+.threads-finished-count::before, .threads-finished::before { content: "✓" / ""; margin-right: 6px; color: var(--done); font-weight: 800; }
+.threads-finished { min-width: 0; overflow-wrap: anywhere; font-size: 0.8125rem; }
 .threads-list { gap: 2px; padding: 6px 4px; }
 .replies-view .threads-list > :first-child { margin-top: 0; }
 .threads-item { flex: none; display: flex; flex-direction: column; gap: 3px; width: 100%; min-height: 44px; padding: 10px 10px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; color: var(--text); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer; }

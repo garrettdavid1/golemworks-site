@@ -44,7 +44,7 @@ The same setting tidies up three other leftovers. The first two ship off, and yo
 - A terminal whose command has finished (a CI run, a test, a sign-in tab) closes after the same 10 minutes, unless it would leave unsaved work or a running container behind. Its last screen is saved first, in the closed-screens folder inside Golemworks' data folder (the newest 100 are kept), so a failed run's output is still there to read. A watch that Golemworks still restarts or reports on stays until it is finished.
 - A watcher golem closes once the PR its STATUS names is merged or closed, or once it reports the same error five times in a row. If Golemworks cannot tell which repo the PR is in, your Overlord is told once, and the watcher stays until someone closes it. A refused close shows on the card as "Watch over, couldn't close" with the reason.
 - A golem started without a task is never closed. If no message gives it one within 30 minutes, your Overlord is told once, as urgent, and its card reads "No task since launch at" and the time. Send it its task or close it.
-- A golem whose task never reached it as it started is flagged: its card says its kickoff did not go in, or sits unsent. Open its terminal. If the task sits in the input line, press Enter; if not, send the task again or close the golem and launch it again.
+- A golem whose task never reached it as it started is flagged: its card says its kickoff did not go in, or sits unsent. Open its terminal; if the pane is too short to show the whole input line, make it taller first. If the task sits in the input line, press Enter; if not, send the task again or close the golem and launch it again.
 
 ## Long lists
 
@@ -84,7 +84,7 @@ Lower down are "Pause all golems", "Launch Golem" (the arrow beside it offers a 
 
 ## The Artifacts page
 
-Artifacts lists the Claude Artifact pages golems published and the Markdown reports they wrote, newest first. A page opens at its link; a Markdown file opens read only beside the list.
+Artifacts lists the Claude Artifact pages golems published and the Markdown reports they wrote, newest first. A page opens at its link; a Markdown file opens read only beside the list. Golems' pages mostly share one Claude Artifact page per repository and month (see "Plans and Claude accounts"): the list shows that shared page, and each page in it by its own title, which opens that part. A row for one page in a shared one has no Pin, Delete or project button: those act on the shared page's row.
 
 With more than one Claude account, each Claude Artifact page shows the account it was published from in a small chip beside its title, such as "Work". A page opens only for that account. To rarely need to switch, pick one account that pages come from (see "Plans and Claude accounts"). The same chip follows the page's link in Chat and Waiting on you, on the desktop and in Mobile. A link Golemworks did not see a golem publish has no chip.
 
