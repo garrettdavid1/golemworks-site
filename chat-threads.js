@@ -137,7 +137,7 @@
     if (!threaded(view)) return [];
     if (Array.isArray(view.threads)) return view.threads;
     const bySeq = new Map([...Object.values(view.roots || {}), ...(view.entries || [])].map((e) => [e.seq, e]));
-    const line = (e) => e && { seq: e.seq, kind: e.kind, at: e.at, text: String(e.text || "") };
+    const line = (e) => e && { seq: e.seq, kind: e.kind, at: e.at, text: String(e.text || ""), ...(e.source ? { source: String(e.source) } : {}) };
     return Object.entries(view.replies)
       .map(([seq, summary]) => ({ seq: Number(seq), ...summary, first: line(bySeq.get(Number(seq))), last: line(bySeq.get(summary.lastSeq)) }))
       .filter((t) => t.first && t.count > 0 && !t.archived)

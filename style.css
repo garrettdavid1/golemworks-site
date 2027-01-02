@@ -1125,3 +1125,12 @@ a.task-email { display: inline-flex; align-items: center; min-height: 36px; padd
 .lost-steps > summary { min-height: 36px; font-size: 0.8125rem; font-weight: 600; cursor: pointer; }
 .lost-steps ol { margin: 4px 0 8px; padding-left: 20px; font-size: 0.8125rem; }
 .lost-steps li + li { margin-top: 6px; }
+
+/* A waiting dialog (golemworks request #1273): its whole text in a scroll box, its choices as large full-width buttons. */
+.item-detail.dialog-text { max-height: 45vh; overflow: auto; overscroll-behavior: contain; font-size: 0.8125rem; }
+.dialog-says { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+:is(.item.ask, .ask-first):is(.kind-permission, .kind-plan, .kind-dialog, .kind-question) .item-options .option.pick,
+.item.ask:is(.kind-permission, .kind-plan, .kind-dialog, .kind-question) button { min-height: 44px; }
+.item.ask:is(.kind-permission, .kind-plan, .kind-dialog, .kind-question) .item-options .option.pick { flex: 1 1 100%; text-align: left; }
+/* A question card drawn inside a golem's card: hide the golem picture it draws beside itself, since the outer card already shows that golem, and the dialog text gets the full width. */
+.card-main > .item.ask.has-golem > :not(.card-main) { display: none; }

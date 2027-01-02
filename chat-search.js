@@ -37,7 +37,10 @@
   };
 
   /** Who wrote it, as the result list names them. */
-  const who = (r, name) => (r.kind === "you" ? (r.note ? "Your note" : "You") : name);
+  const who = (r, name) => {
+    if (r.kind !== "you") return r.source || name;
+    return r.note ? "Your note" : "You";
+  };
 
   /** The line over the results: typed, the words searched, golemd's answer for them (null while none), and the error when it failed. */
   function status({ typed, asked, reading, found, failed }) {

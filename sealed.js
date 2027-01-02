@@ -413,6 +413,7 @@
           snippet: words(r.snippet),
           ...(Number.isSafeInteger(r.parent) && r.parent > 0 ? { parent: r.parent } : {}),
           ...(typeof r.via === "string" ? { via: r.via } : {}),
+          ...(typeof r.source === "string" ? { source: r.source } : {}),
           ...(r.note === true ? { note: true } : {}),
           // Only for a message this phone's chat does not hold: read here in its place.
           ...(typeof r.text === "string" ? { text: r.text } : {}),

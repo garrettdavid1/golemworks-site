@@ -1202,6 +1202,54 @@
     return h("div", { class: "detail-wrap" }, [pre, more]);
   }
 
+  // A dialog on the golem's screen: its text shows whole, in its own scroll box.
+  const DIALOG_KINDS = new Set(["permission", "plan", "question", "dialog"]);
+  const dialogPre = (text) => h("pre", { class: "item-detail dialog-text", tabindex: "0" }, linked(text));
+  // golemd's need line for an open dialog, which says that one waits and none of its words.
+  const DIALOG_LINE = /^(?:a |an )(?:question dialog|approval dialog|dialog|plan) waits/;
+
+  /** What an ask is about: a dialog's screen words when golemd offers no buttons, else its text. */
+  function askText(ask) {
+    const text = ask.screen || ask.detail;
+    if (!text) return null;
+    return DIALOG_KINDS.has(ask.kind) ? dialogPre(text) : detailBlock(text);
+  }
+
+  /** A golem's open dialog when no question card shows its words: the words, or that they did not arrive. Null when there is nothing more to say. */
+  function dialogSays(g) {
+    if (asksOf(g).some((a) => !a.answeredAt && DIALOG_KINDS.has(a.kind))) return null;
+    if (!g.dialog && !DIALOG_LINE.test(g.needsYou || "")) return null;
+    const words = g.dialog?.text;
+    let note = "Its words didn't arrive here. Read it and answer it at the computer.";
+    if (g.dialog?.behind) note = "Something else comes first here, so answer this dialog at the computer.";
+    else if (words) note = "No buttons for it here yet. If none appear in a moment, answer it at the computer.";
+    return h("div", { class: "dialog-says" }, [
+      h("strong", {}, g.dialog?.title || "A dialog is open"),
+      words ? dialogPre(words) : null,
+      h("p", { class: "item-why" }, note),
+    ]);
+  }
+
+  /** A snoozed dialog on its golem's card: its words, without the answer buttons the operator put off. */
+  const snoozedDialog = (ask) => h("div", { class: "dialog-says" }, [h("strong", {}, ask.question), askText(ask)]);
+
+  /** What a golem's card shows under it while a dialog is open: its question card with the buttons, or its words. */
+  function dialogOnCard(g) {
+    const unanswered = asksOf(g).filter((a) => !a.answeredAt && DIALOG_KINDS.has(a.kind));
+    // The Overlord's questions are answered in its queue, not on its card.
+    const cards = g.type === "overlord" ? [] : unanswered.filter((a) => !a.snoozedUntil).map(askItem);
+    const snoozed = unanswered.filter((a) => a.snoozedUntil).map(snoozedDialog);
+    return [...cards, ...snoozed, dialogSays(g)].filter(Boolean);
+  }
+
+  /** What a dialog with no buttons here says to do, or null when the ask's own line holds (a question takes typed words). */
+  function noButtonsSay(ask) {
+    if (!ask.screen || ask.options?.length || ask.kind === "question") return null;
+    if (!ask.reply) return "No buttons for this dialog here: answer it at the computer.";
+    const reply = ask.kind === "plan" ? "Reply with what to change" : "Start a reply with No to turn it down";
+    return `No buttons for this dialog here. ${reply}, or answer it at the computer.`;
+  }
+
   /** Why a need is not answerable here while its workshop is connected but not updating. */
   const staleNote = (x) => `Not updating: last heard from ${x.workshop} ${ago(x.receivedAt)}; ${x.stale}. It may already be answered; check on the desktop.`;
 
@@ -1212,7 +1260,8 @@
     const [label, kindDoes] = KIND[ask.kind] || KIND.unknown;
     // A question with no options to pick takes words only; its why says so.
     const questions = answerable && ask.reply ? AskContext.menu(ask) : null;
-    const does = ask.kind === "question" && !ask.options?.length && !questions ? "Answer in your own words." : kindDoes;
+    let does = ask.kind === "question" && !ask.options?.length && !questions ? "Answer in your own words." : kindDoes;
+    does = noButtonsSay(ask) || does;
     // A gate waits on a yes, not on trouble: amber, not red.
     const state = ask.kind === "gate" ? "waiting" : "blocked";
     const subject = ask.golemType === "overlord" ? `${ask.golem} · overlord` : ask.golem;
@@ -1222,7 +1271,7 @@
       h("div", { class: "item-text" }, linked(ask.question)),
       askListen(ask, context, AskContext.menu(ask)),
       AskContext.about(h, context.about, { key: askKeyOf(ask) }),
-      ask.detail && !questions ? detailBlock(ask.detail) : null,
+      questions ? null : askText(ask),
       ask.context ? h("div", { class: "item-context" }, ["Its status: ", ...linked(ask.context)]) : null,
       answerable ? h("div", { class: "item-does" }, does) : null,
       ask.why && !ask.answeredAt && !questions ? h("div", { class: "item-why" }, linked(ask.why)) : null,
@@ -1300,7 +1349,7 @@
       h("div", { class: "chat-need-head" }, [h("span", { class: `kind ask${ask.kind === "gate" ? " gate" : ""}` }, ask.answeredAt ? "Answered" : label), h("span", { class: "chat-need-text" }, linked(ask.question)), h("time", { datetime: ask.at }, ago(ask.at))]),
       askListen(ask, context, AskContext.menu(ask)),
       AskContext.about(h, context.about, { key: askKeyOf(ask) }),
-      ask.detail ? detailBlock(ask.detail) : null,
+      askText(ask),
       ask.why && !ask.answeredAt && !AskContext.menu(ask) ? h("div", { class: "chat-need-why" }, linked(ask.why)) : null,
       answerFoot(ask) ? h("div", { class: "item-foot" }, answerFoot(ask)) : null,
       errorSlot(askKeyOf(ask)),
@@ -1312,7 +1361,8 @@
     const askKey = askKeyOf(ask);
     const [label, kindDoes] = KIND[ask.kind] || KIND.unknown;
     const questions = ask.reply ? AskContext.menu(ask) : null;
-    const does = ask.kind === "question" && !ask.options?.length && !questions ? "Answer in your own words below." : kindDoes;
+    let does = ask.kind === "question" && !ask.options?.length && !questions ? "Answer in your own words below." : kindDoes;
+    does = noButtonsSay(ask) || does;
     const busy = sending.has(askKey);
     const of = AskFirst.position(count);
     const context = AskContext.of(ask);
@@ -1361,7 +1411,7 @@
       askListen(ask, context, questions),
       // Answering is all this card lets the operator do (the chat dimmed behind it): its context whole.
       AskContext.about(h, context.about, { full: true }),
-      ask.detail && !questions ? detailBlock(ask.detail) : null,
+      questions ? null : askText(ask),
       h("div", { class: "chat-need-does" }, does),
       ask.why && !questions ? h("div", { class: "chat-need-why" }, linked(ask.why)) : null,
       options,
@@ -2443,11 +2493,14 @@
     const state = g.state;
     // An overlord's need asks the operator; a golem's names the overlord it went to.
     const need = Needs.line(feed, g.workshopId, { ...g, id: g.golemId });
-    const node = h("button", {
+    const dialogParts = dialogOnCard(g);
+    const hasDialog = dialogParts.length > 0;
+    const cardClass = `card${hasDialog ? " need" : ""}${g.type === "overlord" ? " overlord orchestrator" : ""}${need?.you ? " attention" : ""}`;
+    // The card's own facts: on the button when it is the whole card, on the wrapper when a dialog sits under it.
+    const cardAttrs = { class: cardClass, "data-state": state, "data-pane": g.name };
+    const openButton = h("button", {
       type: "button",
-      class: `card${g.type === "overlord" ? " overlord orchestrator" : ""}${need?.you ? " attention" : ""}`,
-      "data-state": state,
-      "data-pane": g.name,
+      ...(hasDialog ? { class: "card-open" } : cardAttrs),
       onclick: () => openGolem(g),
     }, [
       h("div", { class: "card-top" }, [h("span", { class: "card-name" }, g.label || g.name), g.type === "overlord" && (g.label || g.name) !== "Overlord" ? h("span", { class: "tag" }, "Overlord") : null, pill(state, g)]),
@@ -2455,6 +2508,7 @@
       stepsOf(g),
       waitLine(g) ? h("div", { class: "card-status" }, waitLine(g)) : need ? h("div", { class: need.you ? "card-attention" : "card-status" }, need.text) : cardLine(g) ? h("div", { class: "card-status" }, cardLine(g)) : null,
     ]);
+    const node = hasDialog ? h("article", cardAttrs, [openButton, ...dialogParts]) : openButton;
     return withGolem(node, g, ghost);
   }
 
@@ -2472,6 +2526,7 @@
       const queue = queueBody(g, queuedOn(g));
       return [
         g.needsYou ? h("p", { class: "card-attention" }, ["Needs you: ", ...linked(g.needsYou)]) : null,
+        dialogSays(g),
         // A sheet opened from a push leads with the question queue's first, to answer here as on its card (See all for the rest).
         ...(queue.length ? [h("h3", {}, "Needs you"), h("div", { class: "stack" }, queue)] : []),
       ].filter(Boolean);
@@ -2480,6 +2535,7 @@
     const asks = asksOf(g);
     return [
       g.needsYou ? h("p", { class: "card-status" }, [`Waiting on ${overlordOf(g)}: `, ...linked(g.needsYou)]) : null,
+      dialogSays(g),
       ...(asks.length ? [h("h3", {}, `Asked of ${overlordOf(g)}`), h("p", { class: "note" }, `${overlordOf(g)} handles this or asks you. Answer here only if it can't.`), h("div", { class: "stack" }, asks.map(askItem))] : []),
     ].filter(Boolean);
   }
@@ -2765,8 +2821,20 @@
     for (const w of feed?.workshops || []) for (const item of w.parked || []) live.add(`later:${w.id}:${item.id}`);
     AskContext.prune(live);
   }
+  /** What else the chat's needs are drawn from: the golem's need line and dialog, an answer on its way, parked golems. */
+  function golemMark(g) {
+    const golem = golemOf(g.workshopId, g.golemId);
+    const parked = feed?.workshops?.find((w) => w.id === g.workshopId)?.parked || [];
+    const parts = [
+      golem?.needsYou || "",
+      JSON.stringify(golem?.dialog || null),
+      answerGoing(g),
+      parked.map((p) => p.id).join(","),
+    ];
+    return parts.map((part) => `#${part}`).join("");
+  }
   // The chat's needs as drawn, so a refresh that changes them draws the sheet again.
-  const needsMark = (g) => chatAsks(g).map((a) => `${a.id}:${(a.heldParts || []).join(".")}:${a.answeredAt || ""}:${a.waitedAt || ""}:${answeredAsks.has(askKeyOf(a))}:${gone(a)}:${Boolean(a.stale)}:${unsentOf(a)?.state || ""}`).join("|") + `#${golemOf(g.workshopId, g.golemId)?.needsYou || ""}#${answerGoing(g)}#${(feed?.workshops?.find((w) => w.id === g.workshopId)?.parked || []).map((p) => p.id).join(",")}`;
+  const needsMark = (g) => chatAsks(g).map((a) => `${a.id}:${(a.heldParts || []).join(".")}:${a.answeredAt || ""}:${a.waitedAt || ""}:${answeredAsks.has(askKeyOf(a))}:${gone(a)}:${Boolean(a.stale)}:${unsentOf(a)?.state || ""}`).join("|") + golemMark(g);
 
   /** The Orchestrator's Quiet feed opened for its sheet, or null: not the overlord, names only, a plaintext workshop (it never sends one), none or an empty one, or no key. */
   async function loadQuiet(g) {
@@ -3471,7 +3539,7 @@
   /** One thread's row: its title (else who wrote its first message and its words), the newest reply, the count and time, its mark and that mark's word; Archive behind it, or Move back in the Archived view. */
   function threadRow(g, t, { archives, archived }) {
     const name = g.label || g.name;
-    const who = (line) => (line.kind === "you" ? "You" : name);
+    const who = (line) => (line.kind === "you" ? "You" : line.source || name);
     const last = t.last && t.last.seq !== t.seq ? t.last : null;
     const state = ChatThreads.stateOf(t);
     const badge = () => h("span", { class: "thread-mark", "aria-hidden": "true" }, state === "ask" ? "?" : null);
@@ -4179,7 +4247,7 @@
         ]),
       ]),
       // The chat's needs sit over its message row (messageForm); a line only for a need with no card.
-      ...(parts.chat ? [g.needsYou && !asks.length ? h("p", { class: "card-attention chat-attention" }, ["Needs you: ", ...linked(g.needsYou), ". No card here: answer on the desktop."]) : null]
+      ...(parts.chat ? [g.needsYou && !asks.length ? h("p", { class: "card-attention chat-attention" }, ["Needs you: ", ...linked(g.needsYou), ". No card here: answer on the desktop."]) : null, dialogSays(g)].filter(Boolean)
         : [h("div", { class: "sheet-needs" }, sheetNeeds(g))]),
       // The Orchestrator's chat as its desktop Quiet view shows it, when its workshop sends the feed (sealed only).
       ...(quiet ? [carried || h("div", { class: "chat", id: "sheet-quiet", "data-golem": quietKey(g), role: "log", "aria-live": "off", "aria-label": `Conversation with ${g.label || g.name}` }), h("div", { class: "sr-only", id: "sheet-quiet-news", "aria-live": "polite" })] : []),
